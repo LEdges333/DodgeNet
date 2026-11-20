@@ -121,7 +121,43 @@
       "dark": "Oscuro"
     },
     "password": "Contraseña",
-    "changePassword": "Cambiar contraseña"
+    "changePassword": "Cambiar contraseña",
+    "tabs": {
+      "general": "General",
+      "audio": "Sonido",
+      "notifications": "Notificaciones",
+      "security": "Seguridad"
+    },
+    "audio": {
+      "input": "Micrófono",
+      "output": "Altavoces o auriculares",
+      "systemDefault": "Predeterminado del sistema",
+      "inputNumber": "Micrófono {{n}}",
+      "outputNumber": "Salida {{n}}",
+      "needAccessHint": "El navegador muestra los nombres de tus dispositivos solo después de que permitas el acceso al micrófono.",
+      "allowAccess": "Permitir acceso",
+      "outputUnsupported": "Este navegador no puede elegir dónde se reproduce el sonido. Se usa el predeterminado del sistema.",
+      "testMic": "Probar el micrófono",
+      "stopTest": "Detener la prueba",
+      "testHint": "Di algo: la barra de abajo debería moverse.",
+      "testSpeaker": "Reproducir un sonido de prueba"
+    },
+    "notifications": {
+      "desktop": "Notificaciones emergentes",
+      "desktopHelp": "Mostrar una notificación cuando llegue un mensaje y esta ventana esté en segundo plano.",
+      "sound": "Sonido de mensaje",
+      "soundHelp": "Reproducir un sonido corto cuando llegue un mensaje y no estés mirando ese chat.",
+      "preview": "Mostrar el texto en las notificaciones",
+      "previewHelp": "Desactivado por defecto: las notificaciones pueden quedarse en pantalla y en el historial de notificaciones del sistema.",
+      "test": "Enviar una notificación de prueba",
+      "testBody": "Las notificaciones funcionan.",
+      "status": {
+        "granted": "Permitidas",
+        "denied": "Bloqueadas. Permite las notificaciones de este sitio en los ajustes del navegador.",
+        "default": "El navegador pedirá permiso cuando lo actives.",
+        "unsupported": "Este navegador no admite notificaciones."
+      }
+    }
   },
   "errors": {
     "registration": "Error de registro",
@@ -201,5 +237,10 @@
       "no_crypto": "El cifrado no está disponible aquí (se requiere HTTPS)",
       "generic": "No se pudo completar la operación"
     }
+  },
+  "notifications": {
+    "newMessage": "Mensaje nuevo",
+    "voice": "Mensaje de voz",
+    "attachment": "Archivo adjunto"
   }
 }

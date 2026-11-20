@@ -121,7 +121,43 @@
       "dark": "Dunkel"
     },
     "password": "Passwort",
-    "changePassword": "Passwort ändern"
+    "changePassword": "Passwort ändern",
+    "tabs": {
+      "general": "Allgemein",
+      "audio": "Ton",
+      "notifications": "Benachrichtigungen",
+      "security": "Sicherheit"
+    },
+    "audio": {
+      "input": "Mikrofon",
+      "output": "Lautsprecher oder Kopfhörer",
+      "systemDefault": "Systemstandard",
+      "inputNumber": "Mikrofon {{n}}",
+      "outputNumber": "Ausgabe {{n}}",
+      "needAccessHint": "Der Browser zeigt die Namen deiner Geräte erst an, wenn du den Zugriff auf das Mikrofon erlaubst.",
+      "allowAccess": "Zugriff erlauben",
+      "outputUnsupported": "Dieser Browser kann nicht wählen, wo der Ton abgespielt wird. Es wird der Systemstandard verwendet.",
+      "testMic": "Mikrofon testen",
+      "stopTest": "Test beenden",
+      "testHint": "Sag etwas: Der Balken darunter sollte sich bewegen.",
+      "testSpeaker": "Testton abspielen"
+    },
+    "notifications": {
+      "desktop": "Pop-up-Benachrichtigungen",
+      "desktopHelp": "Eine Benachrichtigung zeigen, wenn eine Nachricht eintrifft und dieses Fenster im Hintergrund ist.",
+      "sound": "Nachrichtenton",
+      "soundHelp": "Einen kurzen Ton abspielen, wenn eine Nachricht eintrifft und du diesen Chat nicht ansiehst.",
+      "preview": "Text in Benachrichtigungen zeigen",
+      "previewHelp": "Standardmäßig aus: Benachrichtigungen können auf dem Bildschirm und im Benachrichtigungsverlauf des Systems bleiben.",
+      "test": "Testbenachrichtigung senden",
+      "testBody": "Benachrichtigungen funktionieren.",
+      "status": {
+        "granted": "Erlaubt",
+        "denied": "Blockiert. Erlaube Benachrichtigungen für diese Seite in den Browsereinstellungen.",
+        "default": "Der Browser fragt nach der Erlaubnis, wenn du das einschaltest.",
+        "unsupported": "Dieser Browser unterstützt keine Benachrichtigungen."
+      }
+    }
   },
   "errors": {
     "registration": "Registrierungsfehler",
@@ -201,5 +237,10 @@
       "no_crypto": "Verschlüsselung ist hier nicht verfügbar (HTTPS erforderlich)",
       "generic": "Der Vorgang konnte nicht abgeschlossen werden"
     }
+  },
+  "notifications": {
+    "newMessage": "Neue Nachricht",
+    "voice": "Sprachnachricht",
+    "attachment": "Anhang"
   }
 }

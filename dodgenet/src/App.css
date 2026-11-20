@@ -903,6 +903,64 @@ body,
   cursor: pointer;
 }
 
+/* The panel with the playback speeds */
+
+.speed-menu {
+  position: fixed;
+  z-index: 1000;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background-color: var(--surface);
+  color: var(--text);
+  box-shadow: 0 8px 24px var(--shadow);
+  animation: speed-menu-in 0.14s ease-out;
+}
+
+.speed-menu.opens-up { transform-origin: bottom right; }
+.speed-menu.opens-down { transform-origin: top right; }
+[dir="rtl"] .speed-menu.opens-up { transform-origin: bottom left; }
+[dir="rtl"] .speed-menu.opens-down { transform-origin: top left; }
+
+@keyframes speed-menu-in {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .speed-menu { animation: none; }
+}
+
+.speed-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 36px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.speed-menu-item:hover,
+.speed-menu-item:focus-visible {
+  background-color: var(--field);
+  outline: none;
+}
+
+.speed-menu-item[aria-checked="true"] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
 .voice-bar .send-button {
   flex-shrink: 0;          /* the player is wide; it must not squeeze the send button */
   min-width: 48px;
@@ -1027,4 +1085,163 @@ body,
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+/* Settings in sections */
+
+.settings-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 12px 0 4px;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.settings-tab {
+  flex-shrink: 0;
+  margin-bottom: -1px;
+  padding: 10px 14px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.settings-tab:hover {
+  color: var(--text);
+}
+
+.settings-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+
+.settings-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+
+.settings-panel {
+  padding-top: 12px;
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-field .settings-select {
+  width: 100%;
+  max-width: 420px;
+}
+
+.settings-note {
+  padding: 4px 10px 12px;
+}
+
+.settings-test {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px;
+}
+
+.settings-test .settings-hint {
+  margin: 0;
+}
+
+.settings-level {
+  flex: 1 1 100%;
+  max-width: 420px;
+}
+
+.settings-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-switch-text label {
+  font-weight: 500;
+}
+
+.settings-switch-text .settings-hint {
+  margin: 4px 0 0;
+}
+
+.settings-switch {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 42px;
+  height: 24px;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background-color: var(--field);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.settings-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: inset-inline-start 0.15s;
+}
+
+.settings-switch:checked {
+  border-color: var(--accent);
+  background-color: var(--accent);
+}
+
+.settings-switch:checked::after {
+  inset-inline-start: 20px;
+}
+
+.settings-switch:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.settings-switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-switch,
+  .settings-switch::after { transition: none; }
+}
+
+.settings-status {
+  margin: -4px 10px 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.settings-status.status-granted {
+  color: var(--online);
+}
+
+.settings-status.status-denied {
+  color: #ef4444;
 }

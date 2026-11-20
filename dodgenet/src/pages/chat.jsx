@@ -5,6 +5,7 @@ import {useParams, useLocation} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
 import {sendMessage, getMessage, contactsUser} from '../services/api';
 import Avatar from '../components/Avatar';
+import { onEvent } from '../services/events';
 import Attachment from '../components/Attachment';
 import VoiceBar from '../components/VoiceBar';
 import {useVoiceRecorder} from '../hooks/useVoiceRecorder';
@@ -184,6 +185,27 @@ function Chat() {
     loadMessages();
     return () => { cancelled = true; };
 }, [userId]);
+
+  // Live: a message from the person we are talking to appears at once, without reloading the page.
+  // After a lost connection the whole conversation is read again, in case something was missed.
+  useEffect(() => {
+    let alive = true;
+    const refresh = async () => {
+      try {
+        const data = await getMessage(userId);
+        if (!alive) return;
+        // nothing new: keep the very same list, so nothing is drawn again
+        setChatMessages((prev) => (prev.length === data.length && prev.every((m, i) => m.id === data[i].id) ? prev : data));
+      } catch (err) {
+        console.error(err);
+      }
+    };
+    const unsubscribe = [
+      onEvent('message', (event) => { if (String(event.from) === String(userId)) refresh(); }),
+      onEvent('resync', refresh),
+    ];
+    return () => { alive = false; unsubscribe.forEach((off) => off()); };
+  }, [userId]);
 
   return (
     <div className="messenger-card">

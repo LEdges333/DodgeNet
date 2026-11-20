@@ -1,0 +1,88 @@
+import { useEffect, useRef } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import i18n from '../i18n';
+import { onEvent } from '../services/events';
+import { getMessage } from '../services/api';
+import { getSetting } from '../services/settings';
+import { playMessageSound } from '../services/audioContext';
+import { desktopNotificationsEnabled, showNotification } from '../services/notifications';
+
+const PREVIEW_LENGTH = 120;
+
+// What a notification says when the person allowed the text in it. Null when it cannot be read.
+async function previewOf(senderId, messageId) {
+  try {
+    const messages = await getMessage(senderId);
+    const message = messages.find((m) => m.id === messageId) ?? messages.at(-1);
+    if (!message || message.decrypt_failed || message.unsupported) return null;
+    if (message.text) return message.text.length > PREVIEW_LENGTH ? `${message.text.slice(0, PREVIEW_LENGTH)}…` : message.text;
+    const file = message.files?.[0];
+    if (!file) return null;
+    return file.kind === 'voice' ? i18n.t('notifications.voice') : `${i18n.t('notifications.attachment')}: ${file.name}`;
+  } catch {
+    return null;
+  }
+}
+
+const windowIsInFront = () => document.visibilityState === 'visible' && document.hasFocus();
+
+// Reacts to new messages (events from the server):
+//   - the chat of that person is open and in front: nothing, the message just appears;
+//   - the window is in front but shows something else: a sound (if it is on);
+//   - the window is in the background: a sound, a pop-up (if allowed) and a count in the tab title, "(2) DodgeNet".
+function Notifier() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const path = useRef(location.pathname);
+  const unread = useRef(0);
+  const baseTitle = useRef(document.title);
+
+  useEffect(() => { path.current = location.pathname; }, [location.pathname]);
+
+  useEffect(() => {
+    const title = baseTitle.current;
+    const showCount = () => {
+      document.title = unread.current > 0 ? `(${unread.current}) ${title}` : title;
+    };
+    const seen = () => {
+      if (unread.current > 0 && windowIsInFront()) {
+        unread.current = 0;
+        showCount();
+      }
+    };
+
+    const offMessage = onEvent('message', async (event) => {
+      const sender = String(event.from);
+      const front = windowIsInFront();
+      if (front && path.current === `/chat/${sender}`) return;
+
+      if (getSetting('notify-sound') === 'on') playMessageSound();
+      if (front) return;
+
+      unread.current += 1;
+      showCount();
+      if (desktopNotificationsEnabled()) {
+        let body = i18n.t('notifications.newMessage');
+        if (getSetting('notify-preview') === 'on') body = (await previewOf(sender, event.message_id)) ?? body;
+        showNotification(event.from_username || 'DodgeNet', {
+          body,
+          tag: `message-${sender}`,
+          onClick: () => navigate(`/chat/${sender}`),
+        });
+      }
+    });
+
+    window.addEventListener('focus', seen);
+    document.addEventListener('visibilitychange', seen);
+    return () => {
+      offMessage();
+      window.removeEventListener('focus', seen);
+      document.removeEventListener('visibilitychange', seen);
+      document.title = title;
+    };
+  }, [navigate]);
+
+  return null;
+}
+
+export default Notifier;

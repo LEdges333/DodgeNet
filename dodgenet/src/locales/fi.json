@@ -121,7 +121,43 @@
       "dark": "Tumma"
     },
     "password": "Salasana",
-    "changePassword": "Vaihda salasana"
+    "changePassword": "Vaihda salasana",
+    "tabs": {
+      "general": "Yleiset",
+      "audio": "Ääni",
+      "notifications": "Ilmoitukset",
+      "security": "Turvallisuus"
+    },
+    "audio": {
+      "input": "Mikrofoni",
+      "output": "Kaiuttimet tai kuulokkeet",
+      "systemDefault": "Järjestelmän oletus",
+      "inputNumber": "Mikrofoni {{n}}",
+      "outputNumber": "Lähtö {{n}}",
+      "needAccessHint": "Selain näyttää laitteiden nimet vasta, kun sallit pääsyn mikrofoniin.",
+      "allowAccess": "Salli pääsy",
+      "outputUnsupported": "Tämä selain ei voi valita, minne ääni toistetaan. Käytetään järjestelmän oletusta.",
+      "testMic": "Testaa mikrofoni",
+      "stopTest": "Lopeta testi",
+      "testHint": "Sano jotain: alla olevan palkin pitäisi liikkua.",
+      "testSpeaker": "Toista testiääni"
+    },
+    "notifications": {
+      "desktop": "Ponnahdusilmoitukset",
+      "desktopHelp": "Näytä ilmoitus, kun viesti saapuu ja tämä ikkuna on taustalla.",
+      "sound": "Viestin ääni",
+      "soundHelp": "Toista lyhyt ääni, kun viesti saapuu etkä katso kyseistä keskustelua.",
+      "preview": "Näytä teksti ilmoituksissa",
+      "previewHelp": "Oletuksena pois: ilmoitukset voivat jäädä näytölle ja järjestelmän ilmoitushistoriaan.",
+      "test": "Lähetä testi-ilmoitus",
+      "testBody": "Ilmoitukset toimivat.",
+      "status": {
+        "granted": "Sallittu",
+        "denied": "Estetty. Salli ilmoitukset tälle sivustolle selaimen asetuksissa.",
+        "default": "Selain kysyy lupaa, kun otat tämän käyttöön.",
+        "unsupported": "Tämä selain ei tue ilmoituksia."
+      }
+    }
   },
   "errors": {
     "registration": "Rekisteröintivirhe",
@@ -201,5 +237,10 @@
       "no_crypto": "Salaus ei ole käytettävissä (HTTPS vaaditaan)",
       "generic": "Toimintoa ei voitu suorittaa"
     }
+  },
+  "notifications": {
+    "newMessage": "Uusi viesti",
+    "voice": "Ääniviesti",
+    "attachment": "Liite"
   }
 }

@@ -4,6 +4,7 @@ import { UserPlus, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { contactsUser as getContacts, addContact } from '../services/api';
 import Avatar from '../components/Avatar';
+import { onEvent } from '../services/events';
 import '../App.css';
 
 function ChatList() {
@@ -49,6 +50,15 @@ function ChatList() {
       .catch((err) => console.error(err))
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
+  }, []);
+
+  // Live: a new message changes the preview of a contact, so the list is reloaded when one arrives
+  // (and after a lost connection, when events may have been missed).
+  useEffect(() => {
+    let alive = true;
+    const reload = () => getContacts().then((data) => { if (alive) setContacts(data); }).catch(() => {});
+    const unsubscribe = [onEvent('message', reload), onEvent('resync', reload)];
+    return () => { alive = false; unsubscribe.forEach((off) => off()); };
   }, []);
 
   const handleAddContact = async (e) => {

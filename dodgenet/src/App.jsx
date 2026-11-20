@@ -12,11 +12,15 @@ import ChatList from './pages/chatlist';
 import Registration from './pages/registration';
 import ConnectionStatus from './components/ConnectionStatus';
 import Login from './pages/login';
+import RealtimeBridge from './components/RealtimeBridge';
+import Notifier from './components/Notifier';
 
 function App() {
   const { t } = useTranslation();
   return (
     <div className="app-container">
+      <RealtimeBridge />
+      <Notifier />
       {/* sidebar for navigation */}
       <div className="side-bar">
         <div className="side-bar-brand">

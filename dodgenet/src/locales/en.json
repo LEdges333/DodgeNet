@@ -121,7 +121,43 @@
       "dark": "Dark"
     },
     "password": "Password",
-    "changePassword": "Change password"
+    "changePassword": "Change password",
+    "tabs": {
+      "general": "General",
+      "audio": "Sound",
+      "notifications": "Notifications",
+      "security": "Security"
+    },
+    "audio": {
+      "input": "Microphone",
+      "output": "Speakers or headphones",
+      "systemDefault": "System default",
+      "inputNumber": "Microphone {{n}}",
+      "outputNumber": "Output {{n}}",
+      "needAccessHint": "The browser shows the names of your devices only after you allow access to the microphone.",
+      "allowAccess": "Allow access",
+      "outputUnsupported": "This browser cannot choose where the sound is played. The system default is used.",
+      "testMic": "Test the microphone",
+      "stopTest": "Stop the test",
+      "testHint": "Say something: the bar below should move.",
+      "testSpeaker": "Play a test sound"
+    },
+    "notifications": {
+      "desktop": "Pop-up notifications",
+      "desktopHelp": "Show a notification when a message arrives and this window is in the background.",
+      "sound": "Message sound",
+      "soundHelp": "Play a short sound when a message arrives and you are not looking at that chat.",
+      "preview": "Show the text in notifications",
+      "previewHelp": "Off by default: notifications can stay on the screen and in the notification history of the system.",
+      "test": "Send a test notification",
+      "testBody": "Notifications work.",
+      "status": {
+        "granted": "Allowed",
+        "denied": "Blocked. Allow notifications for this site in the browser settings.",
+        "default": "The browser will ask for permission when you turn this on.",
+        "unsupported": "This browser does not support notifications."
+      }
+    }
   },
   "errors": {
     "registration": "Registration error",
@@ -201,5 +237,10 @@
       "no_crypto": "Encryption is not available here (HTTPS is required)",
       "generic": "Could not complete the operation"
     }
+  },
+  "notifications": {
+    "newMessage": "New message",
+    "voice": "Voice message",
+    "attachment": "Attachment"
   }
 }

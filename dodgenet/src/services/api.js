@@ -29,6 +29,9 @@ async function requestWithFailover(path, options = {}) {
       reportReachable(front);
       return response;
     } catch (error) {
+      // The caller cancelled the request itself (the event loop does when the person logs out): not a failure.
+      if (axios.isCancel(error)) throw error;
+
       // A 4xx answer means the server was reached and refused the request on purpose
       // (wrong password, file too large...). Another front would refuse it too, so do not retry.
       if (error.response && error.response.status < 500) {
@@ -44,6 +47,18 @@ async function requestWithFailover(path, options = {}) {
   reportUnreachable();   // every front failed: this is the only case that shows "Connection lost"
   throw lastError;
 }
+
+// The events for the logged-in person (see services/events.js). With wait > 0 the server keeps the request open
+// until there is an event or the time is up ("long polling"), so the request timeout must be longer than the wait.
+export const fetchEvents = async (after, { wait = 25, signal } = {}) => {
+  const response = await requestWithFailover(`/api/events?after=${after}&wait=${wait}`, {
+    method: 'get',
+    headers: authHeader(),
+    timeout: (wait + 10) * 1000,
+    signal,
+  });
+  return response.data;   // { events: [{ id, type, data }], cursor, reset }
+};
 
 function authHeader() {
   const token = localStorage.getItem('token');

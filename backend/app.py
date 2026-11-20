@@ -1,3 +1,4 @@
+import json
 import os
 import re
 import secrets
@@ -41,6 +42,15 @@ MAX_ATTACHMENTS_PER_MESSAGE = 5
 ORPHAN_ATTACHMENT_TTL_MINUTES = 60
 ORPHAN_CLEANUP_INTERVAL_SECONDS = 600   # how often the cleanup may run while the server is busy
 _last_orphan_cleanup = 0.0
+
+# Events (see the "events" table in init_db.py). A client keeps one request open ("long polling"): the server answers
+# as soon as there is something for it, or with an empty list after MAX_EVENT_WAIT_SECONDS, and the client asks again.
+# This works through a CDN or any proxy (an ordinary request), unlike WebSocket.
+EVENT_TTL_MINUTES = 5
+MAX_EVENT_WAIT_SECONDS = 25
+EVENT_CHECK_INTERVAL_SECONDS = 0.25
+EVENT_CLEANUP_INTERVAL_SECONDS = 60
+_last_event_cleanup = 0.0
 
 # Profile photo: the browser sends a 256x256 image of a few tens of KB. The server still checks everything,
 # because a modified client could send anything.
@@ -169,6 +179,10 @@ def send_message():
 
     if not receiver_id or not text or not nonce:
         return api_error("message_fields_required", "Recipient, text and nonce mandatory", 400)
+    try:
+        receiver_id = int(receiver_id)
+    except (TypeError, ValueError):
+        return api_error("user_not_found", "User not found", 404)
 
     # Files uploaded for this message. The server cannot see inside the encrypted message, so the client lists
     # their ids here: the message and the files are tied together, and the files stop being "leftovers".
@@ -180,6 +194,9 @@ def send_message():
 
     conn = get_db_connection()
     cursor = conn.cursor()
+    if cursor.execute("SELECT 1 FROM users WHERE id = ?", (receiver_id,)).fetchone() is None:
+        conn.close()
+        return api_error("user_not_found", "User not found", 404)
     cursor.execute(
         "INSERT INTO messages (sender_id, receiver_id, text, nonce) VALUES (?, ?, ?, ?)",
         (g.user_id, receiver_id, text, nonce)
@@ -198,6 +215,14 @@ def send_message():
             conn.rollback()
             conn.close()
             return api_error("attachment_invalid", "An attachment is not valid or was already used", 400)
+
+    # Tell the receiver, in the same transaction: either both the message and the event exist, or neither does.
+    sender = cursor.execute("SELECT username FROM users WHERE id = ?", (g.user_id,)).fetchone()
+    add_event(conn, receiver_id, "message", {
+        "from": g.user_id,
+        "from_username": sender["username"] if sender else "",
+        "message_id": message_id,
+    })
 
     conn.commit()
     conn.close()
@@ -500,6 +525,69 @@ def get_avatar(user_id):
     return response
 
 
+def add_event(conn, user_id, event_type, data):
+    """Puts an event in the queue of a user. The caller commits."""
+    conn.execute(
+        "INSERT INTO events (user_id, type, data) VALUES (?, ?, ?)",
+        (user_id, event_type, json.dumps(data))
+    )
+
+
+def cleanup_events(ttl_minutes=EVENT_TTL_MINUTES):
+    """Deletes old events. Returns how many were deleted."""
+    conn = get_db_connection()
+    deleted = conn.execute(
+        "DELETE FROM events WHERE created_at < datetime('now', ?)", (f"-{int(ttl_minutes)} minutes",)
+    ).rowcount
+    conn.commit()
+    conn.close()
+    return deleted
+
+
+def cleanup_events_if_due():
+    global _last_event_cleanup
+    if time.time() - _last_event_cleanup >= EVENT_CLEANUP_INTERVAL_SECONDS:
+        _last_event_cleanup = time.time()
+        cleanup_events()
+
+
+# Events for the logged-in user.
+#   GET /api/events?after=-1                the first call of a client: answers at once with the current cursor
+#   GET /api/events?after=<cursor>&wait=25  the events newer than the cursor; waits up to `wait` seconds for the first one
+# Answer: {"events": [{"id", "type", "data"}], "cursor": <id of the last event>, "reset": <true if the cursor was
+# from before the database was recreated>}. The client keeps the cursor and sends it with the next call.
+@app.route("/api/events", methods=["GET"])
+@token_required
+def get_events():
+    cleanup_events_if_due()
+
+    after = request.args.get("after", default=-1, type=int)
+    wait = min(max(request.args.get("wait", default=0, type=float), 0.0), MAX_EVENT_WAIT_SECONDS)
+
+    conn = get_db_connection()
+    latest = conn.execute("SELECT COALESCE(MAX(id), 0) FROM events").fetchone()[0]
+
+    # First call: start from "now" (what happened before is not news). A cursor from the future means that the
+    # database was recreated: start from "now" as well and say so.
+    if after < 0 or after > latest:
+        conn.close()
+        return jsonify({"events": [], "cursor": latest, "reset": after > latest})
+
+    deadline = time.monotonic() + wait
+    while True:
+        rows = conn.execute(
+            "SELECT id, type, data FROM events WHERE user_id = ? AND id > ? ORDER BY id LIMIT 100",
+            (g.user_id, after)
+        ).fetchall()
+        if rows or time.monotonic() >= deadline:
+            break
+        time.sleep(EVENT_CHECK_INTERVAL_SECONDS)
+    conn.close()
+
+    events = [{"id": r["id"], "type": r["type"], "data": json.loads(r["data"])} for r in rows]
+    return jsonify({"events": events, "cursor": events[-1]["id"] if events else after, "reset": False})
+
+
 # Change password
 
 @app.route("/api/change-password", methods=["POST"])
@@ -701,4 +789,5 @@ def get_user_key(user_id):
 if __name__ == "__main__":
     init_db()
     cleanup_orphan_attachments()   # leftovers of failed sends from before the server was stopped
+    cleanup_events()
     app.run(debug=True, port=5000)

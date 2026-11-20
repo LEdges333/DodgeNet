@@ -2,9 +2,9 @@ import React, { useRef, useState } from 'react';
 import { Play, Pause, Download, Mic, Music } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatDuration } from '../utils/format';
+import SpeedMenu from './SpeedMenu';
+import { applyOutputDevice } from '../services/devices';
 import '../App.css';
-
-const SPEEDS = [1, 1.5, 2];
 
 // A small player: play / pause, a position slider, the time, the speed, and (optionally) a download button.
 // The sound is only loaded when "play" is pressed for the first time, through getUrl() (a function that returns
@@ -36,6 +36,7 @@ function AudioPlayer({ voice = false, label, duration = 0, mime, getUrl, onDownl
         return null;
       }
       audio.src = url;
+      applyOutputDevice(audio);          // the speakers chosen in the settings
       await new Promise((resolve, reject) => {
         audio.onloadedmetadata = resolve;
         audio.onerror = () => reject(new Error('media'));
@@ -87,8 +88,7 @@ function AudioPlayer({ voice = false, label, duration = 0, mime, getUrl, onDownl
     setCurrent(value);
   };
 
-  const changeSpeed = () => {
-    const next = SPEEDS[(SPEEDS.indexOf(rate) + 1) % SPEEDS.length];
+  const changeSpeed = (next) => {
     setRate(next);
     if (audioRef.current) audioRef.current.playbackRate = next;
   };
@@ -131,9 +131,7 @@ function AudioPlayer({ voice = false, label, duration = 0, mime, getUrl, onDownl
                 ? t('chat.loadingFile')
                 : (total > 0 ? `${formatDuration(current)} / ${formatDuration(total)}` : formatDuration(current))}
             </span>
-            <button type="button" className="audio-speed" onClick={changeSpeed} aria-label={t('chat.voice.speed')} title={t('chat.voice.speed')}>
-              {rate}×
-            </button>
+            <SpeedMenu rate={rate} onChange={changeSpeed} />
           </div>
         </div>
 

@@ -121,7 +121,43 @@
       "dark": "Sombre"
     },
     "password": "Mot de passe",
-    "changePassword": "Changer le mot de passe"
+    "changePassword": "Changer le mot de passe",
+    "tabs": {
+      "general": "Général",
+      "audio": "Son",
+      "notifications": "Notifications",
+      "security": "Sécurité"
+    },
+    "audio": {
+      "input": "Microphone",
+      "output": "Haut-parleurs ou casque",
+      "systemDefault": "Par défaut du système",
+      "inputNumber": "Microphone {{n}}",
+      "outputNumber": "Sortie {{n}}",
+      "needAccessHint": "Le navigateur n’affiche les noms de vos appareils qu’une fois l’accès au microphone autorisé.",
+      "allowAccess": "Autoriser l’accès",
+      "outputUnsupported": "Ce navigateur ne permet pas de choisir où le son est joué. Le choix par défaut du système est utilisé.",
+      "testMic": "Tester le microphone",
+      "stopTest": "Arrêter le test",
+      "testHint": "Dites quelque chose : la barre ci-dessous doit bouger.",
+      "testSpeaker": "Jouer un son de test"
+    },
+    "notifications": {
+      "desktop": "Notifications contextuelles",
+      "desktopHelp": "Afficher une notification quand un message arrive et que cette fenêtre est en arrière-plan.",
+      "sound": "Son des messages",
+      "soundHelp": "Jouer un court son quand un message arrive et que vous ne regardez pas cette discussion.",
+      "preview": "Afficher le texte dans les notifications",
+      "previewHelp": "Désactivé par défaut : les notifications peuvent rester à l’écran et dans l’historique des notifications du système.",
+      "test": "Envoyer une notification de test",
+      "testBody": "Les notifications fonctionnent.",
+      "status": {
+        "granted": "Autorisées",
+        "denied": "Bloquées. Autorisez les notifications pour ce site dans les paramètres du navigateur.",
+        "default": "Le navigateur demandera l’autorisation quand vous l’activerez.",
+        "unsupported": "Ce navigateur ne prend pas en charge les notifications."
+      }
+    }
   },
   "errors": {
     "registration": "Erreur d’inscription",
@@ -201,5 +237,10 @@
       "no_crypto": "Le chiffrement n’est pas disponible ici (HTTPS requis)",
       "generic": "Impossible de terminer l’opération"
     }
+  },
+  "notifications": {
+    "newMessage": "Nouveau message",
+    "voice": "Message vocal",
+    "attachment": "Pièce jointe"
   }
 }

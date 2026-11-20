@@ -121,7 +121,43 @@
       "dark": "深色"
     },
     "password": "密码",
-    "changePassword": "修改密码"
+    "changePassword": "修改密码",
+    "tabs": {
+      "general": "常规",
+      "audio": "声音",
+      "notifications": "通知",
+      "security": "安全"
+    },
+    "audio": {
+      "input": "麦克风",
+      "output": "扬声器或耳机",
+      "systemDefault": "系统默认",
+      "inputNumber": "麦克风 {{n}}",
+      "outputNumber": "输出 {{n}}",
+      "needAccessHint": "只有在你允许访问麦克风后，浏览器才会显示设备名称。",
+      "allowAccess": "允许访问",
+      "outputUnsupported": "此浏览器无法选择声音的播放位置，将使用系统默认设备。",
+      "testMic": "测试麦克风",
+      "stopTest": "停止测试",
+      "testHint": "说点什么：下面的条应该会动。",
+      "testSpeaker": "播放测试音"
+    },
+    "notifications": {
+      "desktop": "弹出通知",
+      "desktopHelp": "当消息到达而此窗口在后台时显示通知。",
+      "sound": "消息提示音",
+      "soundHelp": "当消息到达而你没有在看该聊天时，播放一声短促的提示音。",
+      "preview": "在通知中显示内容",
+      "previewHelp": "默认关闭：通知可能会留在屏幕上和系统的通知记录中。",
+      "test": "发送测试通知",
+      "testBody": "通知正常工作。",
+      "status": {
+        "granted": "已允许",
+        "denied": "已阻止。请在浏览器设置中允许此网站发送通知。",
+        "default": "开启时浏览器会请求权限。",
+        "unsupported": "此浏览器不支持通知。"
+      }
+    }
   },
   "errors": {
     "registration": "注册错误",
@@ -201,5 +237,10 @@
       "no_crypto": "此处无法使用加密功能（需要 HTTPS）",
       "generic": "无法完成操作"
     }
+  },
+  "notifications": {
+    "newMessage": "新消息",
+    "voice": "语音消息",
+    "attachment": "附件"
   }
 }

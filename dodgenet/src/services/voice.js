@@ -11,6 +11,8 @@
 // 'too_short'. The interface turns them into text (chat.voice.errors.<code>).
 
 import { MAX_VOICE_SECONDS } from './envelope';
+import { acquireAudio, releaseAudio } from './audioContext';
+import { microphoneConstraints } from './devices';
 
 export { MAX_VOICE_SECONDS };
 export const MIN_VOICE_SECONDS = 0.6;       // shorter is an accidental click, not a message
@@ -45,23 +47,6 @@ function pickMimeType() {
   return MIME_CANDIDATES.find((type) => MediaRecorder.isTypeSupported(type)) ?? '';
 }
 
-// ONE audio context for the whole page, used only for the level indicator. A new one per recording used to be
-// created and closed; browsers allow only a few (Chrome: 6) and free closed ones late, so after a few recordings
-// the indicator silently stopped working (the recording itself was fine).
-let sharedContext = null;
-function getAudioContext() {
-  if (typeof window.AudioContext === 'undefined') return null;
-  if (!sharedContext || sharedContext.state === 'closed') {
-    try {
-      sharedContext = new window.AudioContext();
-    } catch (error) {
-      console.warn('[voice] the level indicator is not available:', error);
-      sharedContext = null;
-    }
-  }
-  return sharedContext;
-}
-
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Opens the microphone. Right after a recording the device can still be "busy" (typical with Bluetooth headsets,
@@ -72,9 +57,7 @@ const RETRY_DELAYS_MS = [250, 700];
 async function openMicrophone() {
   for (let attempt = 0; ; attempt++) {
     try {
-      return await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-      });
+      return await navigator.mediaDevices.getUserMedia(await microphoneConstraints());   // the microphone chosen in the settings
     } catch (error) {
       const busy = error?.name === 'NotReadableError' || error?.name === 'AbortError';
       if (!busy || attempt >= RETRY_DELAYS_MS.length) throw error;
@@ -134,13 +117,12 @@ export async function startRecording({ onLevel, onEnd, maxSeconds = MAX_VOICE_SE
   };
 
   // level indicator (it never affects the recording itself)
-  const audioContext = onLevel ? getAudioContext() : null;
+  const audioContext = onLevel ? acquireAudio() : null;
   let source = null;
   let analyser = null;
   let frame = null;
   if (audioContext) {
     try {
-      if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
       analyser = audioContext.createAnalyser();
       analyser.fftSize = 256;
       source = audioContext.createMediaStreamSource(stream);
@@ -172,7 +154,7 @@ export async function startRecording({ onLevel, onEnd, maxSeconds = MAX_VOICE_SE
     if (frame !== null) cancelAnimationFrame(frame);
     source?.disconnect();
     analyser?.disconnect();
-    audioContext?.suspend?.().catch(() => {});   // the shared context rests until the next recording
+    if (audioContext) releaseAudio();            // the shared context rests when nobody uses it
     releaseMicrophone();
   };
 

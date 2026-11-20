@@ -121,7 +121,43 @@
       "dark": "ダーク"
     },
     "password": "パスワード",
-    "changePassword": "パスワードを変更"
+    "changePassword": "パスワードを変更",
+    "tabs": {
+      "general": "一般",
+      "audio": "サウンド",
+      "notifications": "通知",
+      "security": "セキュリティ"
+    },
+    "audio": {
+      "input": "マイク",
+      "output": "スピーカーまたはヘッドホン",
+      "systemDefault": "システムの既定",
+      "inputNumber": "マイク {{n}}",
+      "outputNumber": "出力 {{n}}",
+      "needAccessHint": "ブラウザは、マイクへのアクセスを許可するまでデバイス名を表示しません。",
+      "allowAccess": "アクセスを許可",
+      "outputUnsupported": "このブラウザでは音の出力先を選べません。システムの既定を使います。",
+      "testMic": "マイクをテスト",
+      "stopTest": "テストを停止",
+      "testHint": "何か話してください。下のバーが動くはずです。",
+      "testSpeaker": "テスト音を再生"
+    },
+    "notifications": {
+      "desktop": "ポップアップ通知",
+      "desktopHelp": "このウィンドウがバックグラウンドのときにメッセージが届いたら通知を表示します。",
+      "sound": "メッセージ音",
+      "soundHelp": "そのチャットを見ていないときにメッセージが届いたら、短い音を鳴らします。",
+      "preview": "通知に本文を表示",
+      "previewHelp": "既定ではオフです。通知は画面やシステムの通知履歴に残ることがあります。",
+      "test": "テスト通知を送信",
+      "testBody": "通知は動作しています。",
+      "status": {
+        "granted": "許可済み",
+        "denied": "ブロックされています。ブラウザの設定でこのサイトの通知を許可してください。",
+        "default": "オンにするとブラウザが許可を求めます。",
+        "unsupported": "このブラウザは通知に対応していません。"
+      }
+    }
   },
   "errors": {
     "registration": "登録エラー",
@@ -201,5 +237,10 @@
       "no_crypto": "ここでは暗号化を利用できません（HTTPS が必要です）",
       "generic": "操作を完了できませんでした"
     }
+  },
+  "notifications": {
+    "newMessage": "新しいメッセージ",
+    "voice": "音声メッセージ",
+    "attachment": "添付ファイル"
   }
 }

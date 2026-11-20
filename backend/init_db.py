@@ -65,6 +65,21 @@ def init_db():
             FOREIGN KEY (recipient_id) REFERENCES users (id)
         )
     ''')
+    # Events for the clients: "you have a new message", later "someone is calling you". A client asks for the events
+    # that are newer than the last one it has seen (GET /api/events). They are short-lived: see EVENT_TTL_MINUTES.
+    # The data of an event never contains message text: only who wrote and which message it is.
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS events (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            type TEXT NOT NULL,
+            data TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users (id)
+        )
+    ''')
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_events_user ON events (user_id, id)")
+
     # "claimed" = the file belongs to a sent message. An upload starts as 0 (not claimed) and becomes 1 when the
     # message that contains it is sent; files that stay at 0 are leftovers of a failed send and are cleaned up.
     # DEFAULT 1 on purpose: files that already exist are assumed to be in use (their messages are encrypted,

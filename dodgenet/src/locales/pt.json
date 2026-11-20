@@ -121,7 +121,43 @@
       "dark": "Escuro"
     },
     "password": "Senha",
-    "changePassword": "Alterar senha"
+    "changePassword": "Alterar senha",
+    "tabs": {
+      "general": "Geral",
+      "audio": "Som",
+      "notifications": "Notificações",
+      "security": "Segurança"
+    },
+    "audio": {
+      "input": "Microfone",
+      "output": "Alto-falantes ou fones de ouvido",
+      "systemDefault": "Padrão do sistema",
+      "inputNumber": "Microfone {{n}}",
+      "outputNumber": "Saída {{n}}",
+      "needAccessHint": "O navegador só mostra os nomes dos seus dispositivos depois que você permite o acesso ao microfone.",
+      "allowAccess": "Permitir acesso",
+      "outputUnsupported": "Este navegador não consegue escolher onde o som é reproduzido. O padrão do sistema é usado.",
+      "testMic": "Testar o microfone",
+      "stopTest": "Parar o teste",
+      "testHint": "Diga algo: a barra abaixo deve se mover.",
+      "testSpeaker": "Reproduzir um som de teste"
+    },
+    "notifications": {
+      "desktop": "Notificações pop-up",
+      "desktopHelp": "Mostrar uma notificação quando chegar uma mensagem e esta janela estiver em segundo plano.",
+      "sound": "Som de mensagem",
+      "soundHelp": "Tocar um som curto quando chegar uma mensagem e você não estiver olhando para essa conversa.",
+      "preview": "Mostrar o texto nas notificações",
+      "previewHelp": "Desativado por padrão: as notificações podem ficar na tela e no histórico de notificações do sistema.",
+      "test": "Enviar uma notificação de teste",
+      "testBody": "As notificações funcionam.",
+      "status": {
+        "granted": "Permitidas",
+        "denied": "Bloqueadas. Permita as notificações deste site nas configurações do navegador.",
+        "default": "O navegador pedirá permissão quando você ativar isto.",
+        "unsupported": "Este navegador não oferece suporte a notificações."
+      }
+    }
   },
   "errors": {
     "registration": "Erro de cadastro",
@@ -201,5 +237,10 @@
       "no_crypto": "A criptografia não está disponível aqui (é necessário HTTPS)",
       "generic": "Não foi possível concluir a operação"
     }
+  },
+  "notifications": {
+    "newMessage": "Nova mensagem",
+    "voice": "Mensagem de voz",
+    "attachment": "Anexo"
   }
 }
