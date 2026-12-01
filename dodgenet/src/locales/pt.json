@@ -126,7 +126,8 @@
       "general": "Geral",
       "audio": "Som",
       "notifications": "Notificações",
-      "security": "Segurança"
+      "security": "Segurança",
+      "calls": "Chamadas"
     },
     "audio": {
       "input": "Microfone",
@@ -157,6 +158,19 @@
         "default": "O navegador pedirá permissão quando você ativar isto.",
         "unsupported": "Este navegador não oferece suporte a notificações."
       }
+    },
+    "calls": {
+      "camera": "Câmera",
+      "cameraNumber": "Câmera {{n}}",
+      "testCamera": "Testar a câmera",
+      "stopCamera": "Parar o teste da câmera",
+      "relayOnly": "Ocultar meu endereço (somente por retransmissão)",
+      "relayOnlyHelp": "As chamadas passam somente por um servidor de retransmissão, então a outra pessoa nunca vê o seu endereço. Requer um relay TURN no servidor.",
+      "relayUnavailable": "Indisponível: o servidor não tem um relay TURN configurado.",
+      "serversTitle": "Servidores para chamadas",
+      "serversNone": "Nenhum servidor STUN ou TURN está configurado: as chamadas funcionam dentro de uma mesma rede (por exemplo, o mesmo Wi-Fi).",
+      "serversStun": "Um servidor STUN está configurado: as chamadas costumam funcionar pela internet. O servidor STUN vê o seu endereço.",
+      "serversTurn": "Um relay TURN está configurado: as chamadas funcionam quase em qualquer lugar."
     }
   },
   "errors": {
@@ -202,7 +216,8 @@
     "avatar_invalid": "A imagem não é válida",
     "avatar_too_large": "A imagem é muito grande",
     "avatar_not_found": "Sem foto",
-    "attachment_invalid": "Um anexo não é válido ou já foi usado"
+    "attachment_invalid": "Um anexo não é válido ou já foi usado",
+    "too_many_requests": "Muitas solicitações, tente novamente em um minuto"
   },
   "changePassword": {
     "title": "Alterar senha",
@@ -242,5 +257,42 @@
     "newMessage": "Nova mensagem",
     "voice": "Mensagem de voz",
     "attachment": "Anexo"
+  },
+  "calls": {
+    "voiceCall": "Chamada de voz",
+    "videoCall": "Chamada de vídeo",
+    "incomingVoice": "Chamada de voz recebida",
+    "incomingVideo": "Chamada de vídeo recebida",
+    "calling": "Chamando…",
+    "connecting": "Conectando…",
+    "answer": "Atender",
+    "answerVoiceOnly": "Atender sem vídeo",
+    "answerVideo": "Atender com vídeo",
+    "decline": "Recusar",
+    "cancel": "Cancelar a chamada",
+    "hangUp": "Desligar",
+    "mute": "Silenciar o microfone",
+    "unmute": "Reativar o microfone",
+    "cameraOn": "Ligar a câmera",
+    "cameraOff": "Desligar a câmera",
+    "noCamera": "A câmera não está disponível, a chamada continua sem vídeo.",
+    "routeDirect": "Direta",
+    "routeRelay": "Por relay",
+    "peerMuted": "{{name}} está com o microfone silenciado",
+    "callWith": "Chamada com {{name}}",
+    "incomingNotification": "Chamada recebida",
+    "ended": {
+      "hangup": "Chamada encerrada",
+      "declined": "Chamada recusada",
+      "busy": "Ocupado",
+      "no_answer": "Sem resposta",
+      "cancelled": "Chamada cancelada",
+      "missed": "Chamada perdida",
+      "connection_failed": "Conexão perdida",
+      "mic_denied": "O acesso ao microfone ou à câmera está bloqueado",
+      "no_mic": "Nenhum microfone encontrado",
+      "relay_unavailable": "O modo «somente relay» está ativado, mas o servidor não tem relay",
+      "failed": "A chamada falhou"
+    }
   }
 }

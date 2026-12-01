@@ -126,7 +126,8 @@
       "general": "Yleiset",
       "audio": "Ääni",
       "notifications": "Ilmoitukset",
-      "security": "Turvallisuus"
+      "security": "Turvallisuus",
+      "calls": "Puhelut"
     },
     "audio": {
       "input": "Mikrofoni",
@@ -157,6 +158,19 @@
         "default": "Selain kysyy lupaa, kun otat tämän käyttöön.",
         "unsupported": "Tämä selain ei tue ilmoituksia."
       }
+    },
+    "calls": {
+      "camera": "Kamera",
+      "cameraNumber": "Kamera {{n}}",
+      "testCamera": "Testaa kamera",
+      "stopCamera": "Lopeta kameran testi",
+      "relayOnly": "Piilota osoitteeni (vain välityspalvelimen kautta)",
+      "relayOnlyHelp": "Puhelut kulkevat vain välityspalvelimen kautta, joten toinen osapuoli ei koskaan näe osoitettasi. Vaatii TURN-välityspalvelimen palvelimella.",
+      "relayUnavailable": "Ei käytettävissä: palvelimelle ei ole määritetty TURN-välityspalvelinta.",
+      "serversTitle": "Puheluiden palvelimet",
+      "serversNone": "STUN- tai TURN-palvelimia ei ole määritetty: puhelut toimivat yhden verkon sisällä (esimerkiksi samassa Wi-Fi-verkossa).",
+      "serversStun": "STUN-palvelin on määritetty: puhelut toimivat yleensä internetin yli. STUN-palvelin näkee osoitteesi.",
+      "serversTurn": "TURN-välityspalvelin on määritetty: puhelut toimivat lähes kaikkialla."
     }
   },
   "errors": {
@@ -202,7 +216,8 @@
     "avatar_invalid": "Kuva ei kelpaa",
     "avatar_too_large": "Kuva on liian suuri",
     "avatar_not_found": "Ei kuvaa",
-    "attachment_invalid": "Liite ei kelpaa tai se on jo käytetty"
+    "attachment_invalid": "Liite ei kelpaa tai se on jo käytetty",
+    "too_many_requests": "Liikaa pyyntöjä, yritä minuutin kuluttua uudelleen"
   },
   "changePassword": {
     "title": "Salasanan vaihto",
@@ -242,5 +257,42 @@
     "newMessage": "Uusi viesti",
     "voice": "Ääniviesti",
     "attachment": "Liite"
+  },
+  "calls": {
+    "voiceCall": "Äänipuhelu",
+    "videoCall": "Videopuhelu",
+    "incomingVoice": "Saapuva äänipuhelu",
+    "incomingVideo": "Saapuva videopuhelu",
+    "calling": "Soitetaan…",
+    "connecting": "Yhdistetään…",
+    "answer": "Vastaa",
+    "answerVoiceOnly": "Vastaa ilman videota",
+    "answerVideo": "Vastaa videolla",
+    "decline": "Hylkää",
+    "cancel": "Peruuta puhelu",
+    "hangUp": "Lopeta puhelu",
+    "mute": "Mykistä mikrofoni",
+    "unmute": "Poista mikrofonin mykistys",
+    "cameraOn": "Kytke kamera päälle",
+    "cameraOff": "Sammuta kamera",
+    "noCamera": "Kamera ei ole käytettävissä, puhelu jatkuu ilman videota.",
+    "routeDirect": "Suora",
+    "routeRelay": "Välityspalvelimen kautta",
+    "peerMuted": "{{name}} on mykistetty",
+    "callWith": "Puhelu: {{name}}",
+    "incomingNotification": "Saapuva puhelu",
+    "ended": {
+      "hangup": "Puhelu päättyi",
+      "declined": "Puhelu hylättiin",
+      "busy": "Varattu",
+      "no_answer": "Ei vastausta",
+      "cancelled": "Puhelu peruttiin",
+      "missed": "Vastaamatta jäänyt puhelu",
+      "connection_failed": "Yhteys katkesi",
+      "mic_denied": "Mikrofonin tai kameran käyttö on estetty",
+      "no_mic": "Mikrofonia ei löytynyt",
+      "relay_unavailable": "Vain välityspalvelin -tila on päällä, mutta palvelimella ei ole sellaista",
+      "failed": "Puhelu epäonnistui"
+    }
   }
 }

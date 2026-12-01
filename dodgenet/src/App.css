@@ -1245,3 +1245,276 @@ body,
 .settings-status.status-denied {
   color: #ef4444;
 }
+
+/* Calls */
+
+.chat-header-actions {
+  display: flex;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+
+.header-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.header-icon-button:hover:not(:disabled),
+.header-icon-button:focus-visible {
+  background-color: var(--field);
+  outline: none;
+}
+
+.header-icon-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.call-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  pointer-events: none;      /* the page stays usable during a call; only the call windows catch clicks */
+}
+
+.call-overlay > * {
+  pointer-events: auto;
+}
+
+.call-incoming {
+  position: fixed;
+  top: 16px;
+  inset-inline-end: 16px;
+  width: 300px;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background-color: var(--surface);
+  color: var(--text);
+  box-shadow: 0 12px 32px var(--shadow);
+}
+
+.call-incoming h3,
+.call-who h3 {
+  margin: 4px 0 0;
+}
+
+.call-incoming p,
+.call-who p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.call-buttons,
+.call-controls {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.call-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border: none;
+  border-radius: 50%;
+  background-color: var(--field);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.call-button.off {
+  background-color: var(--text);
+  color: var(--surface);
+}
+
+.call-button.answer {
+  background-color: #16a34a;
+  color: #ffffff;
+}
+
+.call-button.decline {
+  background-color: #ef4444;
+  color: #ffffff;
+}
+
+.call-button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.call-window {
+  position: fixed;
+  inset-inline-end: 16px;
+  bottom: 16px;
+  width: 440px;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background-color: var(--surface);
+  color: var(--text);
+  box-shadow: 0 12px 32px var(--shadow);
+}
+
+.call-stage {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background-color: #0b1220;
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.call-remote {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.call-remote.hidden {
+  display: none;
+}
+
+.call-who {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  z-index: 1;
+}
+
+.call-who p,
+.call-who .call-timer {
+  color: #cbd5e1;
+}
+
+.call-self {
+  position: absolute;
+  inset-inline-end: 10px;
+  bottom: 10px;
+  width: 28%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  border-radius: 10px;
+  background-color: #000000;
+  transform: scaleX(-1);       /* like a mirror: the usual way to see oneself */
+  z-index: 2;
+}
+
+.call-info {
+  position: absolute;
+  inset-inline-start: 10px;
+  top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  z-index: 2;
+}
+
+.call-info > * {
+  padding: 2px 8px;
+  border-radius: 10px;
+  background-color: rgba(0, 0, 0, 0.55);
+  color: #ffffff;
+}
+
+.call-timer {
+  font-variant-numeric: tabular-nums;
+}
+
+.call-controls {
+  margin: 0;
+  padding: 12px;
+}
+
+.call-note {
+  margin: 0;
+  padding: 0 12px 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.call-ended {
+  position: fixed;
+  inset-inline-end: 16px;
+  bottom: 16px;
+  display: flex;
+  gap: 10px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background-color: var(--text);
+  color: var(--surface);
+  box-shadow: 0 8px 24px var(--shadow);
+}
+
+.camera-preview {
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+  background-color: #000000;
+  transform: scaleX(-1);
+}
+
+.camera-preview.hidden {
+  display: none;
+}
+
+.settings-subtitle {
+  font-weight: 500;
+}
+
+@media (max-width: 760px) {
+  .call-window {
+    inset: 0;
+    width: auto;
+    max-width: none;
+    border: none;
+    border-radius: 0;
+    height: 100dvh;
+  }
+
+  .call-stage {
+    flex: 1;
+    aspect-ratio: auto;
+  }
+
+  .call-self {
+    width: 32%;
+  }
+
+  .call-incoming {
+    top: 8px;
+    inset-inline: 8px;
+    width: auto;
+    max-width: none;
+  }
+}

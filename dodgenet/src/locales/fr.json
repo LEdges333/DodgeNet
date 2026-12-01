@@ -126,7 +126,8 @@
       "general": "Général",
       "audio": "Son",
       "notifications": "Notifications",
-      "security": "Sécurité"
+      "security": "Sécurité",
+      "calls": "Appels"
     },
     "audio": {
       "input": "Microphone",
@@ -157,6 +158,19 @@
         "default": "Le navigateur demandera l’autorisation quand vous l’activerez.",
         "unsupported": "Ce navigateur ne prend pas en charge les notifications."
       }
+    },
+    "calls": {
+      "camera": "Caméra",
+      "cameraNumber": "Caméra {{n}}",
+      "testCamera": "Tester la caméra",
+      "stopCamera": "Arrêter le test de la caméra",
+      "relayOnly": "Masquer mon adresse (uniquement via un relais)",
+      "relayOnlyHelp": "Les appels passent uniquement par un serveur relais, donc l’autre personne ne voit jamais votre adresse. Nécessite un relais TURN sur le serveur.",
+      "relayUnavailable": "Indisponible : le serveur n’a pas de relais TURN configuré.",
+      "serversTitle": "Serveurs pour les appels",
+      "serversNone": "Aucun serveur STUN ou TURN n’est configuré : les appels fonctionnent au sein d’un même réseau (par exemple le même Wi-Fi).",
+      "serversStun": "Un serveur STUN est configuré : les appels fonctionnent généralement par internet. Le serveur STUN voit votre adresse.",
+      "serversTurn": "Un relais TURN est configuré : les appels fonctionnent presque partout."
     }
   },
   "errors": {
@@ -202,7 +216,8 @@
     "avatar_invalid": "L’image n’est pas valide",
     "avatar_too_large": "L’image est trop volumineuse",
     "avatar_not_found": "Aucune photo",
-    "attachment_invalid": "Une pièce jointe n’est pas valide ou a déjà été utilisée"
+    "attachment_invalid": "Une pièce jointe n’est pas valide ou a déjà été utilisée",
+    "too_many_requests": "Trop de requêtes, réessayez dans une minute"
   },
   "changePassword": {
     "title": "Changer le mot de passe",
@@ -242,5 +257,42 @@
     "newMessage": "Nouveau message",
     "voice": "Message vocal",
     "attachment": "Pièce jointe"
+  },
+  "calls": {
+    "voiceCall": "Appel vocal",
+    "videoCall": "Appel vidéo",
+    "incomingVoice": "Appel vocal entrant",
+    "incomingVideo": "Appel vidéo entrant",
+    "calling": "Appel en cours…",
+    "connecting": "Connexion…",
+    "answer": "Répondre",
+    "answerVoiceOnly": "Répondre sans vidéo",
+    "answerVideo": "Répondre avec la vidéo",
+    "decline": "Refuser",
+    "cancel": "Annuler l’appel",
+    "hangUp": "Raccrocher",
+    "mute": "Couper le microphone",
+    "unmute": "Réactiver le microphone",
+    "cameraOn": "Activer la caméra",
+    "cameraOff": "Désactiver la caméra",
+    "noCamera": "La caméra n’est pas disponible, l’appel continue sans vidéo.",
+    "routeDirect": "Direct",
+    "routeRelay": "Via un relais",
+    "peerMuted": "{{name}} a coupé son microphone",
+    "callWith": "Appel avec {{name}}",
+    "incomingNotification": "Appel entrant",
+    "ended": {
+      "hangup": "Appel terminé",
+      "declined": "Appel refusé",
+      "busy": "Occupé",
+      "no_answer": "Pas de réponse",
+      "cancelled": "Appel annulé",
+      "missed": "Appel manqué",
+      "connection_failed": "Connexion perdue",
+      "mic_denied": "L’accès au microphone ou à la caméra est bloqué",
+      "no_mic": "Aucun microphone trouvé",
+      "relay_unavailable": "Le mode « relais uniquement » est activé, mais le serveur n’a pas de relais",
+      "failed": "L’appel a échoué"
+    }
   }
 }

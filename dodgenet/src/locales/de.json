@@ -126,7 +126,8 @@
       "general": "Allgemein",
       "audio": "Ton",
       "notifications": "Benachrichtigungen",
-      "security": "Sicherheit"
+      "security": "Sicherheit",
+      "calls": "Anrufe"
     },
     "audio": {
       "input": "Mikrofon",
@@ -157,6 +158,19 @@
         "default": "Der Browser fragt nach der Erlaubnis, wenn du das einschaltest.",
         "unsupported": "Dieser Browser unterstützt keine Benachrichtigungen."
       }
+    },
+    "calls": {
+      "camera": "Kamera",
+      "cameraNumber": "Kamera {{n}}",
+      "testCamera": "Kamera testen",
+      "stopCamera": "Kameratest beenden",
+      "relayOnly": "Meine Adresse verbergen (nur über Relay)",
+      "relayOnlyHelp": "Anrufe laufen nur über einen Relay-Server, sodass die andere Person deine Adresse nie sieht. Benötigt ein TURN-Relay auf dem Server.",
+      "relayUnavailable": "Nicht verfügbar: Auf dem Server ist kein TURN-Relay eingerichtet.",
+      "serversTitle": "Server für Anrufe",
+      "serversNone": "Es sind keine STUN- oder TURN-Server eingerichtet: Anrufe funktionieren innerhalb eines Netzwerks (zum Beispiel im selben WLAN).",
+      "serversStun": "Ein STUN-Server ist eingerichtet: Anrufe funktionieren meist über das Internet. Der STUN-Server sieht deine Adresse.",
+      "serversTurn": "Ein TURN-Relay ist eingerichtet: Anrufe funktionieren fast überall."
     }
   },
   "errors": {
@@ -202,7 +216,8 @@
     "avatar_invalid": "Das Bild ist ungültig",
     "avatar_too_large": "Das Bild ist zu groß",
     "avatar_not_found": "Kein Foto",
-    "attachment_invalid": "Ein Anhang ist ungültig oder wurde bereits verwendet"
+    "attachment_invalid": "Ein Anhang ist ungültig oder wurde bereits verwendet",
+    "too_many_requests": "Zu viele Anfragen, versuche es in einer Minute erneut"
   },
   "changePassword": {
     "title": "Passwort ändern",
@@ -242,5 +257,42 @@
     "newMessage": "Neue Nachricht",
     "voice": "Sprachnachricht",
     "attachment": "Anhang"
+  },
+  "calls": {
+    "voiceCall": "Sprachanruf",
+    "videoCall": "Videoanruf",
+    "incomingVoice": "Eingehender Sprachanruf",
+    "incomingVideo": "Eingehender Videoanruf",
+    "calling": "Anruf läuft…",
+    "connecting": "Verbindung wird hergestellt…",
+    "answer": "Annehmen",
+    "answerVoiceOnly": "Ohne Video annehmen",
+    "answerVideo": "Mit Video annehmen",
+    "decline": "Ablehnen",
+    "cancel": "Anruf abbrechen",
+    "hangUp": "Auflegen",
+    "mute": "Mikrofon stummschalten",
+    "unmute": "Stummschaltung aufheben",
+    "cameraOn": "Kamera einschalten",
+    "cameraOff": "Kamera ausschalten",
+    "noCamera": "Die Kamera ist nicht verfügbar, der Anruf läuft ohne Video weiter.",
+    "routeDirect": "Direkt",
+    "routeRelay": "Über Relay",
+    "peerMuted": "{{name}} ist stummgeschaltet",
+    "callWith": "Anruf mit {{name}}",
+    "incomingNotification": "Eingehender Anruf",
+    "ended": {
+      "hangup": "Anruf beendet",
+      "declined": "Anruf abgelehnt",
+      "busy": "Besetzt",
+      "no_answer": "Keine Antwort",
+      "cancelled": "Anruf abgebrochen",
+      "missed": "Verpasster Anruf",
+      "connection_failed": "Verbindung verloren",
+      "mic_denied": "Der Zugriff auf Mikrofon oder Kamera ist blockiert",
+      "no_mic": "Kein Mikrofon gefunden",
+      "relay_unavailable": "Der Nur-Relay-Modus ist an, aber der Server hat kein Relay",
+      "failed": "Der Anruf ist fehlgeschlagen"
+    }
   }
 }

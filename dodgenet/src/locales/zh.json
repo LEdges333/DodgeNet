@@ -126,7 +126,8 @@
       "general": "常规",
       "audio": "声音",
       "notifications": "通知",
-      "security": "安全"
+      "security": "安全",
+      "calls": "通话"
     },
     "audio": {
       "input": "麦克风",
@@ -157,6 +158,19 @@
         "default": "开启时浏览器会请求权限。",
         "unsupported": "此浏览器不支持通知。"
       }
+    },
+    "calls": {
+      "camera": "摄像头",
+      "cameraNumber": "摄像头 {{n}}",
+      "testCamera": "测试摄像头",
+      "stopCamera": "停止摄像头测试",
+      "relayOnly": "隐藏我的地址（仅通过中继）",
+      "relayOnlyHelp": "通话只经过中继服务器，因此对方永远看不到你的地址。需要服务器上配置 TURN 中继。",
+      "relayUnavailable": "不可用：服务器未配置 TURN 中继。",
+      "serversTitle": "通话服务器",
+      "serversNone": "未配置 STUN 或 TURN 服务器：通话只能在同一网络内使用（例如同一个 Wi-Fi）。",
+      "serversStun": "已配置 STUN 服务器：通话通常可通过互联网进行。STUN 服务器能看到你的地址。",
+      "serversTurn": "已配置 TURN 中继：通话几乎在任何地方都能使用。"
     }
   },
   "errors": {
@@ -202,7 +216,8 @@
     "avatar_invalid": "图片无效",
     "avatar_too_large": "图片太大",
     "avatar_not_found": "没有照片",
-    "attachment_invalid": "附件无效或已被使用"
+    "attachment_invalid": "附件无效或已被使用",
+    "too_many_requests": "请求过多，请一分钟后再试"
   },
   "changePassword": {
     "title": "修改密码",
@@ -242,5 +257,42 @@
     "newMessage": "新消息",
     "voice": "语音消息",
     "attachment": "附件"
+  },
+  "calls": {
+    "voiceCall": "语音通话",
+    "videoCall": "视频通话",
+    "incomingVoice": "语音来电",
+    "incomingVideo": "视频来电",
+    "calling": "正在呼叫…",
+    "connecting": "正在连接…",
+    "answer": "接听",
+    "answerVoiceOnly": "不开视频接听",
+    "answerVideo": "开视频接听",
+    "decline": "拒绝",
+    "cancel": "取消呼叫",
+    "hangUp": "挂断",
+    "mute": "静音麦克风",
+    "unmute": "取消静音",
+    "cameraOn": "打开摄像头",
+    "cameraOff": "关闭摄像头",
+    "noCamera": "摄像头不可用，通话将在没有视频的情况下继续。",
+    "routeDirect": "直连",
+    "routeRelay": "经中继",
+    "peerMuted": "{{name}} 已静音",
+    "callWith": "与 {{name}} 通话",
+    "incomingNotification": "来电",
+    "ended": {
+      "hangup": "通话已结束",
+      "declined": "通话已被拒绝",
+      "busy": "对方忙线",
+      "no_answer": "无人接听",
+      "cancelled": "呼叫已取消",
+      "missed": "未接来电",
+      "connection_failed": "连接中断",
+      "mic_denied": "麦克风或摄像头访问被阻止",
+      "no_mic": "未找到麦克风",
+      "relay_unavailable": "已开启“仅中继”模式，但服务器没有中继",
+      "failed": "通话失败"
+    }
   }
 }

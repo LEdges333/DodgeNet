@@ -126,7 +126,8 @@
       "general": "General",
       "audio": "Sonido",
       "notifications": "Notificaciones",
-      "security": "Seguridad"
+      "security": "Seguridad",
+      "calls": "Llamadas"
     },
     "audio": {
       "input": "Micrófono",
@@ -157,6 +158,19 @@
         "default": "El navegador pedirá permiso cuando lo actives.",
         "unsupported": "Este navegador no admite notificaciones."
       }
+    },
+    "calls": {
+      "camera": "Cámara",
+      "cameraNumber": "Cámara {{n}}",
+      "testCamera": "Probar la cámara",
+      "stopCamera": "Detener la prueba de la cámara",
+      "relayOnly": "Ocultar mi dirección (solo mediante relé)",
+      "relayOnlyHelp": "Las llamadas pasan solo por un servidor de retransmisión, así que la otra persona nunca ve tu dirección. Requiere un relé TURN en el servidor.",
+      "relayUnavailable": "No disponible: el servidor no tiene un relé TURN configurado.",
+      "serversTitle": "Servidores para llamadas",
+      "serversNone": "No hay servidores STUN ni TURN configurados: las llamadas funcionan dentro de una misma red (por ejemplo, el mismo Wi-Fi).",
+      "serversStun": "Hay un servidor STUN configurado: las llamadas suelen funcionar por internet. El servidor STUN ve tu dirección.",
+      "serversTurn": "Hay un relé TURN configurado: las llamadas funcionan casi en cualquier sitio."
     }
   },
   "errors": {
@@ -202,7 +216,8 @@
     "avatar_invalid": "La imagen no es válida",
     "avatar_too_large": "La imagen es demasiado grande",
     "avatar_not_found": "Sin foto",
-    "attachment_invalid": "Un archivo adjunto no es válido o ya se usó"
+    "attachment_invalid": "Un archivo adjunto no es válido o ya se usó",
+    "too_many_requests": "Demasiadas solicitudes, inténtalo de nuevo en un minuto"
   },
   "changePassword": {
     "title": "Cambiar contraseña",
@@ -242,5 +257,42 @@
     "newMessage": "Mensaje nuevo",
     "voice": "Mensaje de voz",
     "attachment": "Archivo adjunto"
+  },
+  "calls": {
+    "voiceCall": "Llamada de voz",
+    "videoCall": "Videollamada",
+    "incomingVoice": "Llamada de voz entrante",
+    "incomingVideo": "Videollamada entrante",
+    "calling": "Llamando…",
+    "connecting": "Conectando…",
+    "answer": "Responder",
+    "answerVoiceOnly": "Responder sin vídeo",
+    "answerVideo": "Responder con vídeo",
+    "decline": "Rechazar",
+    "cancel": "Cancelar la llamada",
+    "hangUp": "Colgar",
+    "mute": "Silenciar el micrófono",
+    "unmute": "Activar el micrófono",
+    "cameraOn": "Encender la cámara",
+    "cameraOff": "Apagar la cámara",
+    "noCamera": "La cámara no está disponible, la llamada continúa sin vídeo.",
+    "routeDirect": "Directa",
+    "routeRelay": "Mediante relé",
+    "peerMuted": "{{name}} tiene el micrófono silenciado",
+    "callWith": "Llamada con {{name}}",
+    "incomingNotification": "Llamada entrante",
+    "ended": {
+      "hangup": "Llamada finalizada",
+      "declined": "Llamada rechazada",
+      "busy": "Ocupado",
+      "no_answer": "Sin respuesta",
+      "cancelled": "Llamada cancelada",
+      "missed": "Llamada perdida",
+      "connection_failed": "Conexión perdida",
+      "mic_denied": "El acceso al micrófono o a la cámara está bloqueado",
+      "no_mic": "No se encontró ningún micrófono",
+      "relay_unavailable": "El modo «solo relé» está activado, pero el servidor no tiene relé",
+      "failed": "La llamada ha fallado"
+    }
   }
 }

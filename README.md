@@ -9,75 +9,168 @@
 ![React](https://img.shields.io/badge/react-frontend-61DAFB?logo=react&logoColor=black)
 ![Vite](https://img.shields.io/badge/vite-build-646CFF?logo=vite&logoColor=white)
 ![libsodium](https://img.shields.io/badge/libsodium-crypto__box-4B8BBE)
+![WebRTC](https://img.shields.io/badge/WebRTC-calls-333333?logo=webrtc&logoColor=white)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-orange.svg)](LICENSE)
+
+**English** · [Русский](README.ru.md)
 
 </div>
 
 #### Stack:
-- Python (Flask)
-- PyJWT
-- SQLite
-- CSS
-- React
-- Jinja2
-- JavaScript
+- Python (Flask), PyJWT, SQLite
+- React (Vite), React Router, i18next
+- libsodium (`libsodium-wrappers`) for all encryption in the browser
+- WebRTC, MediaRecorder and the Web Audio API for calls and voice messages
+- CSS (custom properties, light and dark themes)
 
 > [!NOTE]
-> **Status: early development.** Registration, login, contacts and encrypted
-> messaging work. Private keys live in the browser's storage, so clearing it or
-> switching devices makes old messages unreadable until key export and import
-> are done.
+> **Status: active development.** Registration, login, contacts, encrypted text messages, encrypted files and
+> photos, voice messages, voice and video calls, live updates and notifications work. Private keys live in the
+> browser's storage, so clearing it or switching devices makes old messages unreadable until the keys are restored
+> from a backup file (**Settings → Security**). Everything was tested in Chromium; Safari and Firefox were not tested.
 
-### Contens
+### Contents
 - [Description](#description)
 - [Features](#features)
+- [What the server can and cannot see](#what-the-server-can-and-cannot-see)
 - [Implementation](#implementation)
-- [Pages](#pages)
-- [Install and start](#installandstart)
+- [Calls and the address of the server](#calls-and-the-address-of-the-server)
+- [Pages and components](#pages-and-components)
+- [Install and start](#install-and-start)
+- [Configuration](#configuration)
+- [Limits](#limits)
+- [Known limitations](#known-limitations)
 - [License](#license)
 
-### Description:
- 
-DodgeNet is an end-to-end encrypted web messenger. It integrates a Flask (Python)-based REST API, a React (Vite) single-page frontend, and an SQLite database. Two aspects were treated as key requirements rather than optional extras during development: ensuring that messages remain unreadable to others even if the server is compromised or a database administrator accesses the data and ensuring application resilience against network interference that blocks standard connections in highly restricted network environments. The failover architecture supports CDN fronting allowing real CDN addresses to be added without structural changes (though automatic rotation among multiple active CDN providers is planned for the future and has not yet been implemented)
+### Description
+
+DodgeNet is an end-to-end encrypted web messenger. It integrates a Flask (Python)-based REST API, a React (Vite) single-page frontend, and an SQLite database. Two aspects were treated as key requirements rather than optional extras during development: ensuring that messages remain unreadable to others even if the server is compromised or a database administrator accesses the data, and ensuring application resilience against network interference that blocks standard connections in highly restricted network environments. The failover architecture supports CDN fronting, allowing real CDN addresses to be added without structural changes (though automatic rotation among multiple active CDN providers is planned for the future and has not yet been implemented).
 
 ### Features
-- User registration and login; an X25519 key pair is generated in the browser during registration, and these keys never leave the device.
-- Adding contacts via username; data is stored as two symmetric records in the database, eliminating the need to handle connection reciprocity within the application logic. 
-- Sending and receiving end-to-end encrypted messages, including the preservation of the full conversation history with each contact.
-- Displaying decrypted snippets of the latest messages in the contact list (loading and decryption occur in a single network request per contact).
-- Connection status indicator ("channel secure" / "connection lost") displayed in the sidebar and chat header.
+
+**Messaging**
+- User registration and login; an X25519 key pair is generated in the browser during registration, and these keys never leave the device. After registration the person is logged in automatically.
+- Adding contacts via username; data is stored as two symmetric records in the database, eliminating the need to handle connection reciprocity within the application logic.
+- End-to-end encrypted messages with the full conversation history, and decrypted snippets of the latest messages in the contact list (loading and decryption occur in a single network request per contact).
+- **Live updates:** a new message appears in the open chat and in the contact list within a fraction of a second, without reloading the page.
+- A message is shown in the chat immediately as "sending"; if the connection is lost it stays there as "not sent" with *Retry* and *Delete*, and the files uploaded for it are removed from the server again.
+
+**Files, photos and voice**
+- Up to 5 files per message, 10 MiB each. Every file is encrypted in the browser before the upload; photos are shown inline, other files are offered for download.
+- **Voice messages:** record, listen before sending, send. Played in the chat with a player (position, time, download) and a **speed panel** (0.25×, 0.5×, 1×, 1.5×, 2×).
+- Profile photos (visible to contacts only); the browser resizes the image and removes its metadata before the upload.
+
+**Calls**
+- **Voice and video calls** between two contacts, directly between the browsers (WebRTC). Mute, camera on/off, "answer without video", ringing tones, a notification for a call that comes while the window is in the background. See [Calls and the address of the server](#calls-and-the-address-of-the-server).
+
+**Settings** (sections: General, Sound, Calls, Notifications, Security)
+- Language (12: Arabic, English, Finnish, French, German, Hindi, Armenian, Japanese, Portuguese, Russian, Spanish, Chinese; Arabic is shown right-to-left) and theme (system, light, dark).
+- Choice of the microphone, speakers and camera, with a test of each; the choice is remembered on this device.
+- Pop-up notifications, a message sound and the optional text of the message in a notification (off by default, see below).
+- Change of the password; **backup and restore of the encryption keys** as a password-protected file.
+
+**Resilience**
+- Connection status indicator ("channel secure" / "connection lost") in the sidebar, based on real requests, with the address that is currently used.
 - The architecture ensures resilience against network blocking through the use of CDN frontends: the `requestWithFailover()` method retries requests by iterating through a configurable list of frontends; this structure allows for the substitution of actual CDN addresses without affecting the rest of the application.
+
+### What the server can and cannot see
+
+| The server stores or sees | The server never sees |
+|---|---|
+| who has an account, the public keys, who is a contact of whom | passwords (only a hash), private keys |
+| who wrote to whom, when, and roughly how big a message is | the text of a message, the names and types of attached files, whether something is a voice message |
+| encrypted blobs of files and profile photos | the content of any file, the length of a voice message |
+| that somebody sent a call signal to somebody, and when | the content of a call signal, the audio and video of a call (they do not pass through the server at all) |
+
+The profile photo is the one thing the server inspects: it checks that it is a plain WebP/JPEG/PNG of a sane size (so that a "photo" cannot be something else). Photos are visible to contacts only, and are not encrypted, because the point of a profile photo is that others see it.
 
 ### Implementation
 
-Each message is encrypted on the sender's device before being sent to the server using the `crypto_box` mechanism from the libsodium library (X25519 key exchange and XSalsa20-Poly1305 authenticated encryption). The Flask application handles authentication, routing, and storage of the ciphertext along with the nonce for each message; the server never gains access to the plaintext. Data storage relies on SQLite with three tables (`users`, `messages`, `contacts`) defined in `init_db.py`; three `CREATE TABLE IF NOT EXISTS` statements are executed upon application startup.
+Each message is encrypted on the sender's device before being sent to the server using the `crypto_box` mechanism from the libsodium library (X25519 key exchange and XSalsa20-Poly1305 authenticated encryption). The Flask application handles authentication, routing, and storage of the ciphertext along with the nonce for each message; the server never gains access to the plaintext. Data storage relies on SQLite with five tables (`users`, `messages`, `contacts`, `attachments`, `events`) defined in `init_db.py`; the `CREATE TABLE IF NOT EXISTS` statements, and the small migrations for databases from older versions, are executed upon application startup.
 
-**`backend/app.py`** contains the entire Flask API code. Authentication is implemented using JWT: the `/login` endpoint issues a token valid for 24 hours, while the `token_required` decorator—wrapping most routes—reads the `Authorization: Bearer <token>` header, verifies the signature using `SECRET_KEY`, and stores the authenticated user's ID in the `g` object (Flask's current request context). The `/registration` endpoint stores the client-generated public key along with a password hash (created using the `generate_password_hash` function from the Werkzeug library; the password is never stored in plaintext). The `/api/send-message` endpoint accepts encrypted text and a nonce, storing them exactly as received. The `/api/messages/<id>` endpoint returns the full conversation history (as encrypted messages) between the current user and another user, sorted by timestamp. The `/api/contacts` endpoint uses correlated subqueries to retrieve—in a single database call—both the encrypted text of the last message and its corresponding nonce for each contact. The `/api/user-key/<id>` endpoint allows the client to retrieve the recipient's public key before encrypting a message for them.
+**`backend/app.py`** contains the entire Flask API code. Authentication is implemented using JWT: the `/login` endpoint issues a token valid for 24 hours, while the `token_required` decorator—wrapping most routes—reads the `Authorization: Bearer <token>` header, verifies the signature using `SECRET_KEY`, and stores the authenticated user's ID in the `g` object (Flask's current request context). The `/registration` endpoint stores the client-generated public key along with a password hash (created using the `generate_password_hash` function from the Werkzeug library; the password is never stored in plaintext). The `/api/send-message` endpoint accepts encrypted text and a nonce, storing them exactly as received, and checks that the receiver exists. The `/api/messages/<id>` endpoint returns the full conversation history (as encrypted messages) between the current user and another user, sorted by timestamp. The `/api/contacts` endpoint uses correlated subqueries to retrieve—in a single database call—both the encrypted text of the last message and its corresponding nonce for each contact. The `/api/user-key/<id>` endpoint allows the client to retrieve the recipient's public key before encrypting a message for them. Errors are answered with a stable `code` (for example `wrong_current_password`) and an English text; the client translates the code, so the server never needs to know the language of the person.
 
-**`src/services/crypto.js`** acts as a wrapper for `libsodium-wrappers`: the `generateKeyPair()` function runs once during registration, `encryptMessage()` and `decryptMessage()` utilize `crypto_box_easy` and `crypto_box_open_easy` respectively, and several helper functions handle reading and writing the local key pair. All keys and encrypted messages are transmitted as base64 strings, ensuring compatibility with JSON serialization and `localStorage` storage. 
+**`src/services/crypto.js`** acts as a wrapper for `libsodium-wrappers`: the `generateKeyPair()` function runs once during registration, `encryptMessage()` and `decryptMessage()` utilize `crypto_box_easy` and `crypto_box_open_easy` respectively, `encryptFile()` / `decryptFile()` use `crypto_secretstream` (see below), and several helper functions handle reading and writing the local key pair. The keys are stored per account (`privateKey_<username>`), so two accounts can be used in one browser. All keys and encrypted messages are transmitted as base64 strings, ensuring compatibility with JSON serialization and `localStorage` storage. The backup file for the keys (the form is `components/KeyBackup.jsx`, the encryption is in `crypto.js`) is encrypted with a key derived from a password (PBKDF2-SHA256, 600 000 rounds) and AES-256-GCM, using the browser's WebCrypto.
 
-The `src/services/api.js` file serves as a central point for all network requests. Its key component is the `requestWithFailover()` function, which iterates through base URLs from a hardcoded `FRONTS` array—allowing four seconds per attempt—until a response is received. The rationale is that if a direct connection to the backend is blocked, a request routed via a CDN (positioned in front of that same backend) might succeed; this avoids the scenario where the browser hangs while awaiting a response after a silent connection drop. Currently, the `FRONTS` array contains only a local development address. Additionally, the `getMessage()` function retrieves the conversation partner's public key once per session and decrypts each message from the retrieved history on the client side before passing the data to the user interface.
-A few design choices are worth explaining. I initially assumed blocked traffic could be routed through a forward proxy, but browser JavaScript has no such capability — a page can't instruct the browser to send a request through a SOCKS proxy. That ruled the idea out and pointed toward CDN fronting instead, which is just an ordinary HTTPS request to a reverse proxy that happens to relay traffic to my real backend, something a browser sandbox handles without any trouble. I also considered hiding the `FRONTS` list inside a `.env` file, but Vite inlines `VITE_*` variables directly into the built JS bundle at compile time, so an env file provides no more secrecy than hardcoding the array — I went with the simpler option since both are equally visible to anyone who opens the bundle. `requestWithFailover()` also deliberately does not distinguish a genuine network failure from an ordinary 4xx response (a wrong password, a bad request) — both currently trigger a "try the next front" retry, which is not quite right for a censorship-resistance feature, but given `FRONTS` only holds one entry for now, it doesn't affect real usage yet.
+**The message envelope.** What is encrypted with `crypto_box` is not the bare text but a small JSON envelope, `{ v, text, files: [...] }` (`src/services/envelope.js`). Everything that describes a message lives inside it: the text, and for each attached file its id, its key, its name, type and size, and for a voice message the marks `kind: "voice"` and its length. So the server learns none of it, and a new kind of content needs no change on the server. A message from an older version of the app (plain text) is still read.
 
-### Pages
+**Files and photos.** Each file is encrypted separately, in the browser, with `crypto_secretstream_xchacha20poly1305` in chunks of 64 KiB and a random key that exists only inside the envelope. Because every chunk is authenticated, a changed, cut or reordered file is noticed. The ciphertext is uploaded to `POST /api/attachments` and stored in `backend/uploads/` under a random id. The upload comes before the message, so a file can be left without a message if the connection breaks between the two: therefore a file is "unclaimed" until the message that lists it is accepted (in one database transaction with the message). The client deletes what it uploaded when a send fails, and the server removes unclaimed files after an hour as a safety net.
 
-The files in `src/pages/*.jsx` each contain a single component representing a screen. `registration.jsx` and `login.jsx` handle authentication forms and pass data to `api.js`. `chatlist.jsx` displays a list of contacts with decrypted message previews and allows users to add new contacts by username. `chat.jsx` is the actual chat screen; it compares `msg.sender_id` with the current user's ID (read from `localStorage`) and aligns messages (chat bubbles) to the left or right using the `message-send` and `message-get` CSS classes. `profile.jsx` displays account information and handles logging out. `App.jsx` connects all these components to `react-router-dom` routes and places them within a persistent sidebar.
+**Voice messages.** `src/services/voice.js` records from the microphone with `MediaRecorder` (Opus, about 32 kbit/s, so a minute is about 160 KB, at most 10 minutes), and the recording goes the same way as any file. The recorded file has no length in its header, so the length is measured by a timer and written into the envelope, and the player (`components/AudioPlayer.jsx`) makes the browser find the real length once, to make the position slider work. The microphone is released as soon as the recording stops, however it stops (and when the page is left). One shared `AudioContext` serves the level indicator, the tests in the settings and the sounds (browsers allow only a few, and a new one per recording used to stop the indicator after several recordings).
 
-`src/components/ConnectionStatus.jsx` is not a separate screen but a small, reusable component; it displays a status indicator ("channel secure" / "connection lost") in both the sidebar (`App.jsx`) and the chat header (`chat.jsx`). This component replaced two duplicate markup snippets that had drifted out of sync over time; now, status text and styles can only fall out of sync in one place rather than two.
+**Live updates.** `GET /api/events` is a "long poll": the server keeps the request open for up to 25 seconds and answers as soon as there is an event for the person (a new message, a call signal), and the client asks again at once (`src/services/events.js`). It is an ordinary HTTP request, so it passes through a CDN or a proxy where WebSocket often does not, and it uses the same `requestWithFailover()` as everything else. Events are kept in the `events` table for 5 minutes and carry no message text: only who wrote and which message it is; the client then fetches and decrypts it. The client keeps a cursor, so a short break of the connection loses nothing, and after a long one the screens reload what they show.
+
+**Notifications.** `components/Notifier.jsx` reacts to new messages: nothing if the chat is open and in front; a sound if the window shows something else; a sound, a pop-up and a counter in the tab title ("(2) DodgeNet") if the window is in the background. Pop-ups work while the page is open. Notifications of a *closed* page need "push", which passes every notification through a server of the browser's maker; that would tell a third party who writes to whom, so it is not used. The text of the message in a pop-up is off by default, because pop-ups stay in the history of the operating system.
+
+**`src/services/api.js`** serves as a central point for all network requests. Its key component is the `requestWithFailover()` function, which iterates through base URLs from a hardcoded `FRONTS` array—allowing four seconds per attempt for an ordinary request (more for an upload, and the live-updates request waits for as long as the server keeps it open)—until a response is received. The rationale is that if a direct connection to the backend is blocked, a request routed via a CDN (positioned in front of that same backend) might succeed; this avoids the scenario where the browser hangs while awaiting a response after a silent connection drop. Currently, the `FRONTS` array contains only a local development address. The status indicator is fed by the same function (`src/services/connection.js`), so it shows what really happens to the requests instead of guessing. Additionally, the `getMessage()` function retrieves the conversation partner's public key once per session and decrypts each message from the retrieved history on the client side before passing the data to the user interface.
+
+A few design choices are worth explaining. I initially assumed blocked traffic could be routed through a forward proxy, but browser JavaScript has no such capability — a page can't instruct the browser to send a request through a SOCKS proxy. That ruled the idea out and pointed toward CDN fronting instead, which is just an ordinary HTTPS request to a reverse proxy that happens to relay traffic to my real backend, something a browser sandbox handles without any trouble. I also considered hiding the `FRONTS` list inside a `.env` file, but Vite inlines `VITE_*` variables directly into the built JS bundle at compile time, so an env file provides no more secrecy than hardcoding the array — I went with the simpler option since both are equally visible to anyone who opens the bundle. `requestWithFailover()` now distinguishes a genuine network failure from an ordinary 4xx response (a wrong password, a bad request): a 4xx answer means the server was reached and refused on purpose, so it is returned at once and does not trigger a retry on the next front, and it does not mark the connection as lost.
+
+### Calls and the address of the server
+
+A call is a direct connection between the two browsers (WebRTC); the sound and the picture are encrypted by the browsers (DTLS-SRTP) and **do not pass through this server at all**. The server only passes "signals" (an offer, an answer, network addresses to try, "hang up") between the two people, as events.
+
+- **The signals are encrypted with the keys of the two people, exactly like messages** (`src/services/calls.js`). So the server cannot read them, and cannot make one up or change one: that would be a man-in-the-middle attack on the call, and a signal that cannot be verified is thrown away. A signal is accepted only from a contact (the server checks it, and answers "no such user" otherwise so that nobody can probe who exists), at most 240 a minute.
+- **Replays are ignored.** Every call has a random id that is remembered, an offer carries the time of the sender, and an offer that reached the receiver late (the phone was off) does not ring: the server tells the age of an event by its own clock.
+- **The addresses of the caller are held back until the callee answers.** Somebody who does not answer learns nothing about where the caller is, and the callee's browser does not even start looking for its addresses before the answer.
+- **The address of this server is not part of a call.** Media goes between the two browsers, and the signals use the same HTTP route as messages (including the CDN fronts), so a call reveals nothing new about where the backend is. Two things can still reveal it, and both are about *people*, not the protocol: (1) if a STUN/TURN server is run on the same machine and put into the configuration, and (2) if the person who runs the backend makes or answers a call from the same network: the other person then sees *that person's* public address, which is the backend's address if it runs at home. Run a TURN server on **another** machine and turn on **"Hide my address (relay only)"** in Settings → Calls: then the other person sees only the relay. Without a configured relay this setting is locked, and a call never quietly falls back to a direct connection.
+- **STUN and TURN** (`ICE_SERVERS`, `TURN_URLS`, `TURN_SECRET`, see [Configuration](#configuration)): nothing is configured by default, so calls work inside one network (for example the same Wi-Fi) and no third party learns anything. STUN lets calls work over the internet in most cases, but the STUN server sees the address of the person who asks. TURN is a relay for the cases where a direct connection is impossible (strict NAT, firewalls): it sees only encrypted packets, but all of them, so it needs a public address and bandwidth. Logins for TURN are temporary (6 hours), made by the server from a shared secret in the format that coturn's `use-auth-secret` checks; the secret never leaves the server. A tunnel for HTTP (cloudflared, ngrok) is not enough for calls: they use UDP.
+
+### Pages and components
+
+The files in `src/pages/*.jsx` each contain a single component representing a screen. `registration.jsx` and `login.jsx` handle authentication forms and pass data to `api.js`. `chatlist.jsx` displays a list of contacts (with photos and decrypted message previews) and allows users to add new contacts by username. `chat.jsx` is the actual chat screen: it compares `msg.sender_id` with the current user's ID (read from `localStorage`) and aligns messages (chat bubbles) to the left or right, keeps the "sending / not sent" messages, and has the composer (text, files, microphone) and the call buttons in its header. `profile.jsx` displays account information, the profile photo, and handles logging out. `changepassword.jsx` changes the password. `settings.jsx` is the settings in sections (the open section is in the address, `#audio`, `#calls`, ...). `App.jsx` connects all these components to `react-router-dom` routes and places them within a persistent sidebar (a bar at the top on a phone).
+
+Components that are not screens: `ConnectionStatus.jsx` (the status in the sidebar; it replaced duplicate markup that had drifted out of sync), `Attachment.jsx` (a file, photo or voice message inside a bubble), `AudioPlayer.jsx` and `SpeedMenu.jsx` (the player and its speed panel), `VoiceBar.jsx` (recording and listening before sending), `Avatar.jsx`, `KeyBackup.jsx`, `CallOverlay.jsx` (the incoming call and the call window, shown on every page), `RealtimeBridge.jsx` (starts and stops the live events with the login), `Notifier.jsx`, and `settings/*` (the sections of the settings). The logic lives in `src/services/` (`crypto`, `envelope`, `api`, `events`, `calls`, `voice`, `devices`, `audioContext`, `notifications`, `settings`, `connection`, `image`), small React hooks in `src/hooks/`.
 
 ### Install and start
 
 **Backend**
 1. `cd backend`
 2. Create and activate virtual environment: `python -m venv venv`, then `source venv/bin/activate` (or `venv\Scripts\activate` on Windows). To exit the virtual environment: `deactivate`.
-3. Install dependencies: `pip install -r requirements.txt`. 
+3. Install dependencies: `pip install -r requirements.txt`.
 4. Copy `key.env.example` to `key.env` and set real value for `SECRET_KEY`.
-5. `python app.py` — this command also runs `init_db()` on startup, creating the `dodgenet.db` file if it does not already exist. The API runs at `http://localhost:5000`.
+5. `python app.py` — this command also runs `init_db()` on startup, creating the `dodgenet.db` file if it does not already exist (and adding what a database from an older version lacks), and removes old leftovers. The API runs at `http://localhost:5000`. The server must be able to handle several requests at once: Flask's development server does (it is threaded); behind another server, use threaded or asynchronous workers (for example `gunicorn --worker-class gthread`), because every logged-in person keeps one request open for the live updates.
 
 **Frontend**
 1. `cd dodgenet`
 2. `npm install`
-3. `npm run dev` and open the local URL displayed in the console (by default in Vite, this is `http://localhost:5173`).
+3. `npm run dev` and open the local URL displayed in the console (by default in Vite, this is `http://localhost:5173`). `npm run build` makes the production files, `npm run lint` checks the code.
+
+**HTTPS.** Browsers allow the microphone, the camera and notifications only on pages served over HTTPS (`localhost` counts as secure). Over plain HTTP on another address, recording, calls and notifications are not available, and the app says so.
+
+`backend/uploads/` holds the encrypted files and is in `.gitignore`.
+
+### Configuration
+
+`backend/key.env` (never committed):
+
+| Setting | Meaning |
+|---|---|
+| `SECRET_KEY` | Required. Signs the login tokens. |
+| `ICE_SERVERS` | Optional. A JSON list for calls, for example `[{"urls": "stun:stun.example.org:3478"}]` (STUN, or TURN with a fixed login). |
+| `TURN_URLS` | Optional. Comma-separated addresses of a TURN server (coturn with `use-auth-secret`), for example `turn:turn.example.org:3478?transport=udp`. |
+| `TURN_SECRET` | The shared secret of that TURN server. Needed together with `TURN_URLS`. |
+
+The addresses of the fronts for the browser are in `dodgenet/src/services/api.js` (`FRONTS`).
+
+### Limits
+
+| | |
+|---|---|
+| Files per message / size of a file | 5 / 10 MiB |
+| Voice message | 10 minutes (about 1.6 MB) |
+| Profile photo | 256 KB, 1024 px (the browser makes it 256×256) |
+| A call rings | 45 seconds |
+| Events are kept | 5 minutes |
+| Unclaimed uploads are removed after | 1 hour |
+
+### Known limitations
+
+- Calls are one person to one person; there is no call history in the chat yet (a missed call leaves only the pop-up, if the person was online).
+- Pop-up notifications work only while the page is open (see above), and some mobile browsers allow notifications only through a service worker.
+- Most translations of the interface were made by machine and should be checked by native speakers.
+- Keys live in the browser: back them up (Settings → Security) before clearing the browser's data or changing the device.
+- Not tested in Safari and Firefox. A voice message recorded in one browser may not play in an old Safari (it says so and offers the download).
 
 ### License
 

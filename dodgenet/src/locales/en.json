@@ -126,7 +126,8 @@
       "general": "General",
       "audio": "Sound",
       "notifications": "Notifications",
-      "security": "Security"
+      "security": "Security",
+      "calls": "Calls"
     },
     "audio": {
       "input": "Microphone",
@@ -157,6 +158,19 @@
         "default": "The browser will ask for permission when you turn this on.",
         "unsupported": "This browser does not support notifications."
       }
+    },
+    "calls": {
+      "camera": "Camera",
+      "cameraNumber": "Camera {{n}}",
+      "testCamera": "Test the camera",
+      "stopCamera": "Stop the camera test",
+      "relayOnly": "Hide my address (relay only)",
+      "relayOnlyHelp": "Calls go only through a relay server, so the other person never sees your address. Needs a TURN relay on the server.",
+      "relayUnavailable": "Not available: the server has no TURN relay configured.",
+      "serversTitle": "Servers for calls",
+      "serversNone": "No STUN or TURN servers are configured: calls work inside one network (for example the same Wi-Fi).",
+      "serversStun": "A STUN server is configured: calls usually work over the internet. The STUN server sees your address.",
+      "serversTurn": "A TURN relay is configured: calls work almost everywhere."
     }
   },
   "errors": {
@@ -202,7 +216,8 @@
     "avatar_invalid": "The image is not valid",
     "avatar_too_large": "The image is too large",
     "avatar_not_found": "No photo",
-    "attachment_invalid": "An attachment is not valid or was already used"
+    "attachment_invalid": "An attachment is not valid or was already used",
+    "too_many_requests": "Too many requests, try again in a minute"
   },
   "changePassword": {
     "title": "Change password",
@@ -242,5 +257,42 @@
     "newMessage": "New message",
     "voice": "Voice message",
     "attachment": "Attachment"
+  },
+  "calls": {
+    "voiceCall": "Voice call",
+    "videoCall": "Video call",
+    "incomingVoice": "Incoming voice call",
+    "incomingVideo": "Incoming video call",
+    "calling": "Calling…",
+    "connecting": "Connecting…",
+    "answer": "Answer",
+    "answerVoiceOnly": "Answer without video",
+    "answerVideo": "Answer with video",
+    "decline": "Decline",
+    "cancel": "Cancel the call",
+    "hangUp": "Hang up",
+    "mute": "Mute the microphone",
+    "unmute": "Unmute the microphone",
+    "cameraOn": "Turn the camera on",
+    "cameraOff": "Turn the camera off",
+    "noCamera": "The camera is not available, the call goes on without video.",
+    "routeDirect": "Direct",
+    "routeRelay": "Via relay",
+    "peerMuted": "{{name}} is muted",
+    "callWith": "Call with {{name}}",
+    "incomingNotification": "Incoming call",
+    "ended": {
+      "hangup": "Call ended",
+      "declined": "Call declined",
+      "busy": "Busy",
+      "no_answer": "No answer",
+      "cancelled": "Call cancelled",
+      "missed": "Missed call",
+      "connection_failed": "Connection lost",
+      "mic_denied": "Microphone or camera access is blocked",
+      "no_mic": "No microphone found",
+      "relay_unavailable": "Relay-only mode is on, but the server has no relay",
+      "failed": "The call failed"
+    }
   }
 }
