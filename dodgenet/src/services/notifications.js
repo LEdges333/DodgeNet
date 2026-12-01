@@ -24,7 +24,7 @@ export const desktopNotificationsEnabled = () =>
   getSetting('notify-desktop') === 'on' && notificationPermission() === 'granted';
 
 // Shows a notification. `onClick` is called when the person clicks it (the window is brought to the front first).
-export function showNotification(title, { body, tag, onClick } = {}) {
+export function showNotification(title, { body, tag, onClick, requireInteraction = false } = {}) {
   if (notificationPermission() !== 'granted') return null;
   try {
     const notification = new Notification(title, {
@@ -32,6 +32,7 @@ export function showNotification(title, { body, tag, onClick } = {}) {
       tag,                          // one notification per sender, not a pile of them
       icon: '/dodgenet-icon.svg',
       silent: true,                 // the sound is played by the app itself (and can be switched off there)
+      requireInteraction,           // an incoming call stays on the screen until it is answered or dismissed
       lang: i18n.language,
     });
     notification.onclick = () => {

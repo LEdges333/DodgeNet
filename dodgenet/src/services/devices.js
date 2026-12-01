@@ -8,11 +8,12 @@ export const outputSelectionSupported = () =>
 // { inputs, outputs, named }: `named` is false while the browser hides the names of the devices
 // (it shows them only after the person has allowed access to the microphone once).
 export async function listAudioDevices() {
-  if (!navigator.mediaDevices?.enumerateDevices) return { inputs: [], outputs: [], named: false };
+  if (!navigator.mediaDevices?.enumerateDevices) return { inputs: [], outputs: [], cameras: [], named: false };
   const all = await navigator.mediaDevices.enumerateDevices();
   const inputs = all.filter((d) => d.kind === 'audioinput' && d.deviceId !== 'communications');
+  const cameras = all.filter((d) => d.kind === 'videoinput');
   const outputs = all.filter((d) => d.kind === 'audiooutput' && d.deviceId !== 'communications');
-  return { inputs, outputs, named: inputs.some((d) => d.label) };
+  return { inputs, outputs, cameras, named: inputs.some((d) => d.label) };
 }
 
 // The device the person chose, as it is called TODAY. 'input' or 'output'. "" means the system default.
@@ -21,16 +22,18 @@ export async function listAudioDevices() {
 // stored id is renewed. A device that is simply not connected today gives "": the default is used, and the choice
 // is kept for the day it is back.
 export async function resolveDevice(kind) {
-  const id = getSetting(`audio-${kind}`);
+  // kind: 'input' and 'output' are the microphone and the speakers, 'camera' is the camera
+  const key = kind === 'camera' ? 'video-input' : `audio-${kind}`;
+  const id = getSetting(key);
   if (!id) return '';
   try {
-    const { inputs, outputs } = await listAudioDevices();
-    const list = kind === 'input' ? inputs : outputs;
+    const { inputs, outputs, cameras } = await listAudioDevices();
+    const list = kind === 'input' ? inputs : kind === 'output' ? outputs : cameras;
     if (list.some((d) => d.deviceId === id)) return id;
-    const label = getSetting(`audio-${kind}-label`);
+    const label = getSetting(`${key}-label`);
     const same = label ? list.find((d) => d.label === label) : null;
     if (same) {
-      setSetting(`audio-${kind}`, same.deviceId);
+      setSetting(key, same.deviceId);
       return same.deviceId;
     }
     return '';
@@ -41,8 +44,22 @@ export async function resolveDevice(kind) {
 
 // Remembers a choice from the settings (the id and the name). `device` is null for "System default".
 export function chooseDevice(kind, device) {
-  setSetting(`audio-${kind}`, device ? device.deviceId : '');
-  setSetting(`audio-${kind}-label`, device ? device.label : '');
+  const key = kind === 'camera' ? 'video-input' : `audio-${kind}`;
+  setSetting(key, device ? device.deviceId : '');
+  setSetting(`${key}-label`, device ? device.label : '');
+}
+
+// What to ask the browser for when the camera is opened (a call with video, the camera test in the settings).
+export async function cameraConstraints() {
+  const device = await resolveDevice('camera');
+  return {
+    video: {
+      ...(device ? { deviceId: { ideal: device } } : {}),
+      width: { ideal: 1280 },
+      height: { ideal: 720 },
+      frameRate: { ideal: 30 },
+    },
+  };
 }
 
 // What to ask the browser for when the microphone is opened. "ideal": if the chosen device is not plugged in

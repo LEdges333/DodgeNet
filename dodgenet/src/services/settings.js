@@ -13,6 +13,9 @@ export const DEFAULTS = {
   'audio-input-label': '',     // its name: some browsers change device ids between sessions, the name finds it again
   'audio-output': '',          // device id of the speakers; "" = the system default
   'audio-output-label': '',
+  'video-input': '',           // device id of the camera; "" = the system default
+  'video-input-label': '',
+  'call-relay-only': 'off',    // "on": calls go only through a relay (TURN), so the other person never sees my address
 };
 
 const listeners = new Set();

@@ -21,6 +21,7 @@ function MicTest() {
   const [level, setLevel] = useState(0);
   const [error, setError] = useState(null);
   const stopper = useRef(null);
+  const alive = useRef(true);                    // false once the section is left: a start that finishes later must not keep the microphone open
 
   const stop = () => {
     stopper.current?.();
@@ -29,7 +30,14 @@ function MicTest() {
     setLevel(0);
   };
 
-  useEffect(() => () => { stopper.current?.(); stopper.current = null; }, []);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      stopper.current?.();
+      stopper.current = null;
+    };
+  }, []);
 
   const start = async () => {
     setError(null);
@@ -38,6 +46,10 @@ function MicTest() {
       stream = await navigator.mediaDevices.getUserMedia(await microphoneConstraints());
     } catch (failure) {
       setError(problemCode(failure));
+      return;
+    }
+    if (!alive.current) {                        // the person left while the browser was opening the microphone
+      stream.getTracks().forEach((track) => track.stop());
       return;
     }
     const audio = acquireAudio();
@@ -155,7 +167,8 @@ function AudioSettings() {
         </div>
       )}
 
-      <MicTest key={input} />
+      {/* keyed by the microphone that is really chosen, not by the stored id (which is renewed when a test starts) */}
+      <MicTest key={shown(input, inputLabel, devices.inputs)} />
 
       <div className="settings-field">
         <label htmlFor="audio-output-select">{t('settings.audio.output')}</label>

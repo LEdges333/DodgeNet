@@ -6,6 +6,7 @@ import { THEMES, getTheme, setTheme } from '../theme';
 import KeyBackup from '../components/KeyBackup';
 import AudioSettings from '../components/settings/AudioSettings';
 import NotificationSettings from '../components/settings/NotificationSettings';
+import CallSettings from '../components/settings/CallSettings';
 import '../App.css';
 
 function GeneralSettings() {
@@ -62,9 +63,9 @@ function Settings() {
   const navigate = useNavigate();
   const tabRefs = useRef({});
 
-  // Keys belong to the account that is logged in, so that section is shown only then.
   const isLoggedIn = Boolean(localStorage.getItem('token') && localStorage.getItem('activeUsername'));
-  const tabs = ['general', 'audio', 'notifications', ...(isLoggedIn ? ['security'] : [])];
+  // Calls and the keys belong to the account that is logged in
+  const tabs = ['general', 'audio', ...(isLoggedIn ? ['calls'] : []), 'notifications', ...(isLoggedIn ? ['security'] : [])];
   const requested = location.hash.slice(1);
   const active = tabs.includes(requested) ? requested : 'general';
 
@@ -110,6 +111,7 @@ function Settings() {
       <div className="settings-panel" role="tabpanel" id={`panel-${active}`} aria-labelledby={`tab-${active}`}>
         {active === 'general' && <GeneralSettings />}
         {active === 'audio' && <AudioSettings />}
+        {active === 'calls' && <CallSettings />}
         {active === 'notifications' && <NotificationSettings />}
         {active === 'security' && <SecuritySettings />}
       </div>

@@ -14,6 +14,7 @@ import ConnectionStatus from './components/ConnectionStatus';
 import Login from './pages/login';
 import RealtimeBridge from './components/RealtimeBridge';
 import Notifier from './components/Notifier';
+import CallOverlay from './components/CallOverlay';
 
 function App() {
   const { t } = useTranslation();
@@ -21,6 +22,7 @@ function App() {
     <div className="app-container">
       <RealtimeBridge />
       <Notifier />
+      <CallOverlay />
       {/* sidebar for navigation */}
       <div className="side-bar">
         <div className="side-bar-brand">

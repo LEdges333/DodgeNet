@@ -5,7 +5,7 @@
 // ordinary HTTP request, so it passes through a CDN or a proxy where WebSocket often does not.
 //
 //   startEvents() / stopEvents()      called when a person logs in / out (see components/RealtimeBridge.jsx)
-//   onEvent('message', fn)            fn(data) is called for each event of this type; returns a function that unsubscribes
+//   onEvent('message', fn)            fn(data, { id, age }) is called for each event of this type; returns a function that unsubscribes
 //   onEvent('resync', fn)             the connection was lost for a while and is back (or the server was reset): events
 //                                     may have been missed, so reload what you show
 import axios from 'axios';
@@ -19,10 +19,10 @@ export function onEvent(type, listener) {
   return () => listeners.get(type)?.delete(listener);
 }
 
-function emit(type, data) {
+function emit(type, data, meta = {}) {
   for (const listener of [...(listeners.get(type) ?? [])]) {
     try {
-      listener(data);
+      listener(data, meta);
     } catch (error) {
       console.error(`[events] a handler of "${type}" failed:`, error);   // one broken handler must not stop the others
     }
@@ -75,7 +75,7 @@ async function loop(mine) {
       }
       cursor = data.cursor;
       if (recovered) emit('resync', {});
-      for (const event of data.events) emit(event.type, event.data);
+      for (const event of data.events) emit(event.type, event.data, { id: event.id, age: event.age ?? 0 });
     } catch (error) {
       if (mine !== generation || axios.isCancel(error)) return;
       if (error.response?.status === 401) {     // not logged in any more (the token expired)

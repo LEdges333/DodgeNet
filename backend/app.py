@@ -1,3 +1,6 @@
+import base64
+import hashlib
+import hmac
 import json
 import os
 import re
@@ -51,6 +54,15 @@ MAX_EVENT_WAIT_SECONDS = 25
 EVENT_CHECK_INTERVAL_SECONDS = 0.25
 EVENT_CLEANUP_INTERVAL_SECONDS = 60
 _last_event_cleanup = 0.0
+
+# Calls. The audio and video of a call never touch this server: the two browsers connect to each other (WebRTC).
+# The server only passes the "signals" of the call ("calling you", "I accept", network addresses to try) from one
+# person to the other, as events. The signals are encrypted in the browser with the keys of the two people (like
+# messages), so the server cannot read them and cannot forge or change them.
+MAX_CALL_SIGNAL_CHARS = 64 * 1024
+CALL_SIGNALS_PER_MINUTE = 240     # a call is an offer, an answer and a few dozen network addresses
+TURN_CREDENTIAL_TTL_SECONDS = 6 * 3600
+_call_signal_times = {}           # user id -> when the latest signals were sent (memory of this process is enough)
 
 # Profile photo: the browser sends a 256x256 image of a few tens of KB. The server still checks everything,
 # because a modified client could send anything.
@@ -554,7 +566,7 @@ def cleanup_events_if_due():
 # Events for the logged-in user.
 #   GET /api/events?after=-1                the first call of a client: answers at once with the current cursor
 #   GET /api/events?after=<cursor>&wait=25  the events newer than the cursor; waits up to `wait` seconds for the first one
-# Answer: {"events": [{"id", "type", "data"}], "cursor": <id of the last event>, "reset": <true if the cursor was
+# Answer: {"events": [{"id", "type", "data", "age"}], "cursor": <id of the last event>, "reset": <true if the cursor was
 # from before the database was recreated>}. The client keeps the cursor and sends it with the next call.
 @app.route("/api/events", methods=["GET"])
 @token_required
@@ -576,7 +588,8 @@ def get_events():
     deadline = time.monotonic() + wait
     while True:
         rows = conn.execute(
-            "SELECT id, type, data FROM events WHERE user_id = ? AND id > ? ORDER BY id LIMIT 100",
+            "SELECT id, type, data, CAST(strftime('%s','now') AS INTEGER) - CAST(strftime('%s', created_at) AS INTEGER) AS age "
+            "FROM events WHERE user_id = ? AND id > ? ORDER BY id LIMIT 100",
             (g.user_id, after)
         ).fetchall()
         if rows or time.monotonic() >= deadline:
@@ -584,8 +597,111 @@ def get_events():
         time.sleep(EVENT_CHECK_INTERVAL_SECONDS)
     conn.close()
 
-    events = [{"id": r["id"], "type": r["type"], "data": json.loads(r["data"])} for r in rows]
+    # "age": how many seconds ago the event happened, by the clock of the SERVER. A phone that was off for a minute gets
+    # an old "someone is calling" event when it connects: the client must not ring for it, and it cannot compare
+    # clocks of two different devices, so the server tells the age.
+    events = [{"id": r["id"], "type": r["type"], "data": json.loads(r["data"]), "age": max(0, r["age"])} for r in rows]
     return jsonify({"events": events, "cursor": events[-1]["id"] if events else after, "reset": False})
+
+
+def are_contacts(conn, user_a, user_b):
+    return conn.execute(
+        "SELECT 1 FROM contacts WHERE user_id = ? AND contact_id = ?", (user_a, user_b)
+    ).fetchone() is not None
+
+
+# One signal of a call, for another person. Only between contacts, so a stranger cannot make a phone ring.
+# Body: {"to": <user id>, "payload": <encrypted text>, "nonce": <nonce>}; the payload is what the browsers say to each
+# other, the server sees only that somebody sent something to somebody.
+@app.route("/api/calls/signal", methods=["POST"])
+@token_required
+def call_signal():
+    data = request.get_json(silent=True) or {}
+    payload, nonce = data.get("payload"), data.get("nonce")
+    try:
+        recipient = int(data.get("to"))
+    except (TypeError, ValueError):
+        return api_error("user_not_found", "User not found", 404)
+    if (not isinstance(payload, str) or not isinstance(nonce, str) or not payload or not nonce
+            or len(payload) > MAX_CALL_SIGNAL_CHARS or len(nonce) > 64):
+        return api_error("message_fields_required", "Recipient, text and nonce mandatory", 400)
+
+    # a limit per person and minute: a flood of signals would fill the queue of the other person
+    now = time.time()
+    recent = [t for t in _call_signal_times.get(g.user_id, []) if now - t < 60]
+    if len(recent) >= CALL_SIGNALS_PER_MINUTE:
+        _call_signal_times[g.user_id] = recent
+        return api_error("too_many_requests", "Too many requests, try again in a minute", 429)
+    recent.append(now)
+    _call_signal_times[g.user_id] = recent
+
+    conn = get_db_connection()
+    # "not a contact" and "no such user" look the same: the answer must not tell who exists
+    if not are_contacts(conn, g.user_id, recipient):
+        conn.close()
+        return api_error("user_not_found", "User not found", 404)
+    sender = conn.execute(
+        "SELECT username, CASE WHEN avatar IS NULL THEN NULL ELSE avatar_version END AS avatar_version FROM users WHERE id = ?",
+        (g.user_id,)
+    ).fetchone()
+    add_event(conn, recipient, "call", {
+        "from": g.user_id,
+        "from_username": sender["username"] if sender else "",
+        "avatar_version": sender["avatar_version"] if sender else None,
+        "payload": payload,
+        "nonce": nonce,
+    })
+    conn.commit()
+    conn.close()
+    return jsonify({"ok": True}), 200
+
+
+def configured_ice_servers():
+    """The STUN/TURN servers that the browsers use to find a way to each other, from key.env:
+
+      ICE_SERVERS   a JSON list, for example [{"urls": "stun:stun.example.org:3478"}] (STUN, or TURN with a fixed login)
+      TURN_URLS     comma-separated addresses of a TURN server (coturn) that uses "static-auth-secret"
+      TURN_SECRET   that secret: every person gets a login that works for a few hours (see below)
+
+    Nothing is configured by default: calls then work inside one network, and no third party learns anything.
+    """
+    servers = []
+    raw = os.getenv("ICE_SERVERS", "").strip()
+    if raw:
+        try:
+            parsed = json.loads(raw)
+            if isinstance(parsed, list):
+                servers.extend(s for s in parsed if isinstance(s, dict) and s.get("urls"))
+        except ValueError:
+            print("ICE_SERVERS in key.env is not valid JSON: ignored")
+    return servers
+
+
+def turn_server_for(user_id):
+    """A TURN server entry with a login for this person that expires (coturn "use-auth-secret": the user name is the
+    expiry time, the password is its HMAC-SHA1 with the shared secret). Returns None when no TURN is configured."""
+    urls = [u.strip() for u in os.getenv("TURN_URLS", "").split(",") if u.strip()]
+    secret = os.getenv("TURN_SECRET", "")
+    if not urls or not secret:
+        return None
+    username = f"{int(time.time()) + TURN_CREDENTIAL_TTL_SECONDS}:{user_id}"
+    credential = base64.b64encode(hmac.new(secret.encode(), username.encode(), hashlib.sha1).digest()).decode()
+    return {"urls": urls, "username": username, "credential": credential}
+
+
+# The servers a browser should use for a call, and whether a relay (TURN) exists at all: without one the person
+# cannot ask for "relay only" (hide my address from the other side).
+@app.route("/api/ice-servers", methods=["GET"])
+@token_required
+def ice_servers():
+    servers = configured_ice_servers()
+    turn = turn_server_for(g.user_id)
+    if turn:
+        servers.append(turn)
+    def is_relay(url):
+        return str(url).startswith(("turn:", "turns:"))
+    has_relay = any(is_relay(u) for s in servers for u in (s["urls"] if isinstance(s["urls"], list) else [s["urls"]]))
+    return jsonify({"iceServers": servers, "relayAvailable": has_relay})
 
 
 # Change password

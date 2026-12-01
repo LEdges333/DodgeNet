@@ -60,6 +60,17 @@ export const fetchEvents = async (after, { wait = 25, signal } = {}) => {
   return response.data;   // { events: [{ id, type, data }], cursor, reset }
 };
 
+// Calls: one encrypted signal for another person (the server passes it on and cannot read it), and the STUN/TURN
+// servers that the browser should use. See services/calls.js.
+export const sendCallSignal = async (to, payload, nonce) => {
+  await requestWithFailover('/api/calls/signal', { method: 'post', data: { to, payload, nonce }, headers: authHeader() });
+};
+
+export const fetchIceServers = async () => {
+  const response = await requestWithFailover('/api/ice-servers', { method: 'get', headers: authHeader() });
+  return response.data;   // { iceServers: [...], relayAvailable: boolean }
+};
+
 function authHeader() {
   const token = localStorage.getItem('token');
   return { Authorization: `Bearer ${token}` };
@@ -68,7 +79,7 @@ function authHeader() {
 // Cache of the interlocutors public keys
 const publicKeyCache = new Map();
 
-async function getPublicKeyOf(userId) {
+export async function getPublicKeyOf(userId) {
   if (publicKeyCache.has(userId)) {
     return publicKeyCache.get(userId);
   }

@@ -1,5 +1,5 @@
 import React from 'react';
-import {Send, Paperclip, X, Mic, File as FileIcon} from 'lucide-react';
+import {Send, Paperclip, X, Mic, Phone, Video, File as FileIcon} from 'lucide-react';
 import {useState, useRef, useEffect, useLayoutEffect} from 'react';
 import {useParams, useLocation} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
@@ -10,6 +10,8 @@ import Attachment from '../components/Attachment';
 import VoiceBar from '../components/VoiceBar';
 import {useVoiceRecorder} from '../hooks/useVoiceRecorder';
 import {formatSize, formatDuration} from '../utils/format';
+import {useCall} from '../hooks/useCall';
+import {startCall, callsSupported} from '../services/calls';
 import {MAX_FILE_SIZE, MAX_FILES_PER_MESSAGE} from '../services/envelope';
 import '../App.css';
 
@@ -38,6 +40,8 @@ function Chat() {
     return () => { cancelled = true; };
   }, [userId, peer]);
   const peerName = peer && String(peer.id) === userId ? peer : null;
+  const call = useCall();
+  const callBusy = call.phase !== 'idle' && call.phase !== 'ended';
   const [input, setInput] = useState("");
   const [chatMessages, setChatMessages] = useState([]);
   const [attachedFiles, setAttachedFiles] = useState([]);
@@ -214,6 +218,18 @@ function Chat() {
           <Avatar userId={peerName.id} version={peerName.avatar_version} name={peerName.username} size={42} />
         )}
         <h2>{peerName ? peerName.username : t('chat.title')}</h2>
+        {peerName && callsSupported() && (
+          <div className="chat-header-actions">
+            <button type="button" className="header-icon-button" disabled={callBusy}
+              onClick={() => startCall(peerName, { video: false })} aria-label={t('calls.voiceCall')} title={t('calls.voiceCall')}>
+              <Phone size={20} aria-hidden="true" />
+            </button>
+            <button type="button" className="header-icon-button" disabled={callBusy}
+              onClick={() => startCall(peerName, { video: true })} aria-label={t('calls.videoCall')} title={t('calls.videoCall')}>
+              <Video size={20} aria-hidden="true" />
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="chat-window" ref={chatWindowRef} onScroll={handleScroll}>
