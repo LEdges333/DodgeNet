@@ -293,6 +293,13 @@
       "no_mic": "Aucun microphone trouvé",
       "relay_unavailable": "Le mode « relais uniquement » est activé, mais le serveur n’a pas de relais",
       "failed": "L’appel a échoué"
+    },
+    "log": {
+      "outgoing": "Appel sortant",
+      "incoming": "Appel entrant",
+      "outgoingVideo": "Appel vidéo sortant",
+      "incomingVideo": "Appel vidéo entrant",
+      "declinedIn": "Vous avez refusé l’appel"
     }
   }
 }

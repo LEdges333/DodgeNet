@@ -333,6 +333,20 @@ export const sendMessage = async (receiverId, text, files = [], meta = []) => {
   }
 };
 
+// Writes a record of a call into the conversation (see "call" in services/envelope.js). Like every message it is
+// encrypted for the other person, so the server only sees that a message was sent.
+export const sendCallLog = async (receiverId, call) => {
+  const myPrivateKey = getMyPrivateKey();
+  if (!myPrivateKey) return;
+  const recipientPublicKey = await getPublicKeyOf(receiverId);
+  const { ciphertext, nonce } = await encryptMessage(buildEnvelope('', [], call), recipientPublicKey, myPrivateKey);
+  await requestWithFailover('/api/send-message', {
+    method: 'post',
+    data: { receiver_id: receiverId, text: ciphertext, nonce, attachments: [] },
+    headers: authHeader(),
+  });
+};
+
 // Deletes uploads of a message that was not sent. Best effort: the server refuses to delete a file that belongs
 // to a stored message, so this is safe even when the message did arrive and only the answer was lost.
 // Whatever cannot be deleted now (no connection) is removed by the server's own cleanup after an hour.
@@ -429,6 +443,7 @@ export const contactsUser = async () => {
             ...contact,
             last_message: envelope.text || null,
             last_files: envelope.files.length,
+            last_call: envelope.call ?? null,
             last_unsupported: envelope.unsupported,
           };
         } catch {
@@ -470,8 +485,8 @@ export const getMessage = async (receiverId) => {
         const plaintext = await decryptMessage(msg.text, msg.nonce, otherPublicKey, myPrivateKey);
         if (plaintext === null) return { ...msg, text: null, decrypt_failed: true };
 
-        const { text, files, unsupported } = parseEnvelope(plaintext);
-        return { ...msg, text, files, unsupported };
+        const { text, files, call, unsupported } = parseEnvelope(plaintext);
+        return { ...msg, text, files, call, unsupported };
       })
     );
 

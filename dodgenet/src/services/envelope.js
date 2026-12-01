@@ -2,7 +2,7 @@
 //
 // Everything that goes into a message is put into one small JSON document BEFORE encryption:
 //
-//   { "v": 1, "text": "optional caption", "files": [ { id, key, name, mime, size, kind?, duration? }, ... ] }
+//   { "v": 1, "text": "optional caption", "files": [ { id, key, name, mime, size, kind?, duration? }, ... ], "call"?: { outcome, duration, video } }
 //   (kind: "voice" and duration, in seconds, mark a voice message)
 //
 // - text and files are both optional, but a message needs at least one of them;
@@ -58,8 +58,16 @@ export function sanitizeFileName(name) {
   return shortened || 'file';
 }
 
-export function buildEnvelope(text, files = []) {
-  return JSON.stringify({ v: ENVELOPE_VERSION, text: text || '', files });
+// A record of a call in the conversation ("missed call", "call 2:13") is a message that has no text and no files, only
+// this: { outcome, duration (seconds), video }. It is written, once, by the person who made the call. `outcome` is how
+// the call looked to the caller: completed (it was connected), missed (nobody answered), declined, busy, failed.
+export const CALL_OUTCOMES = ['completed', 'missed', 'declined', 'busy', 'failed'];
+const MAX_CALL_SECONDS = 24 * 3600;
+
+export function buildEnvelope(text, files = [], call = null) {
+  const data = { v: ENVELOPE_VERSION, text: text || '', files };
+  if (call) data.call = { outcome: call.outcome, duration: Math.round(call.duration || 0), video: call.video === true };
+  return JSON.stringify(data);
 }
 
 const UNSUPPORTED = { text: '', files: [], unsupported: true };
@@ -96,6 +104,14 @@ export function parseEnvelope(plaintext) {
   if (!Array.isArray(rawFiles) || rawFiles.length > MAX_FILES_PER_MESSAGE) return UNSUPPORTED;
   if (!rawFiles.every(validFile)) return UNSUPPORTED;
 
+  let call = null;
+  if (data.call !== undefined) {
+    const c = data.call;
+    if (!c || typeof c !== 'object' || !CALL_OUTCOMES.includes(c.outcome)) return UNSUPPORTED;
+    const seconds = Number.isFinite(c.duration) && c.duration >= 0 && c.duration <= MAX_CALL_SECONDS ? Math.round(c.duration) : 0;
+    call = { outcome: c.outcome, duration: seconds, video: c.video === true };
+  }
+
   const text = data.text ?? '';
   const files = rawFiles.map((f) => {
     const file = { id: f.id, key: f.key, mime: f.mime, size: f.size, name: sanitizeFileName(f.name) };
@@ -109,7 +125,7 @@ export function parseEnvelope(plaintext) {
     }
     return file;
   });
-  if (!text && files.length === 0) return UNSUPPORTED;       // an empty message cannot be valid
+  if (!text && files.length === 0 && !call) return UNSUPPORTED;       // an empty message cannot be valid
 
-  return { text, files, unsupported: false };
+  return { text, files, call, unsupported: false };
 }

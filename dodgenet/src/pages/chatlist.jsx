@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { contactsUser as getContacts, addContact } from '../services/api';
 import Avatar from '../components/Avatar';
 import { onEvent } from '../services/events';
+import { callLabel } from '../utils/callLabel';
 import '../App.css';
 
 function ChatList() {
@@ -24,6 +25,7 @@ function ChatList() {
   const preview = (contact) => {
     if (contact.decrypt_failed) return t('chatList.encrypted');
     if (contact.last_unsupported) return t('chat.unsupported');
+    if (contact.last_call) return callLabel(contact.last_call, contact.last_sender_id === Number(localStorage.getItem('userId')), t);
     if (contact.last_message) return contact.last_message;
     if (contact.last_files === 1) return t('chatList.attachment');
     if (contact.last_files > 1) return t('chatList.attachments', { count: contact.last_files });
@@ -57,7 +59,7 @@ function ChatList() {
   useEffect(() => {
     let alive = true;
     const reload = () => getContacts().then((data) => { if (alive) setContacts(data); }).catch(() => {});
-    const unsubscribe = [onEvent('message', reload), onEvent('resync', reload)];
+    const unsubscribe = [onEvent('message', reload), onEvent('resync', reload), onEvent('conversation-changed', reload)];
     return () => { alive = false; unsubscribe.forEach((off) => off()); };
   }, []);
 

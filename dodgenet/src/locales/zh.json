@@ -293,6 +293,13 @@
       "no_mic": "未找到麦克风",
       "relay_unavailable": "已开启“仅中继”模式，但服务器没有中继",
       "failed": "通话失败"
+    },
+    "log": {
+      "outgoing": "呼出电话",
+      "incoming": "来电",
+      "outgoingVideo": "呼出视频通话",
+      "incomingVideo": "视频来电",
+      "declinedIn": "你拒绝了通话"
     }
   }
 }

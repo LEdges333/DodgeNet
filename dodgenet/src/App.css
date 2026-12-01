@@ -1518,3 +1518,26 @@ body,
     max-width: none;
   }
 }
+
+/* A record of a call between the messages */
+
+.message-row.call-row {
+  justify-content: center;
+}
+
+.call-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background-color: var(--field);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.call-entry.missed-incoming,
+.call-entry.outcome-failed {
+  color: #ef4444;
+}

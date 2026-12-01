@@ -293,6 +293,13 @@
       "no_mic": "マイクが見つかりません",
       "relay_unavailable": "「中継のみ」モードがオンですが、サーバーに中継がありません",
       "failed": "通話に失敗しました"
+    },
+    "log": {
+      "outgoing": "発信",
+      "incoming": "着信",
+      "outgoingVideo": "ビデオ通話の発信",
+      "incomingVideo": "ビデオ通話の着信",
+      "declinedIn": "通話を拒否しました"
     }
   }
 }

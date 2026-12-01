@@ -313,7 +313,17 @@ def contactsUser():
                     (m.sender_id = ? AND m.receiver_id = u.id)
                 ORDER BY m.timestamp DESC, m.id DESC
                 LIMIT 1
-            ) AS last_timestamp
+            ) AS last_timestamp,
+            (
+                SELECT sender_id
+                FROM messages m
+                WHERE
+                    (m.sender_id = u.id AND m.receiver_id = ?)
+                    OR
+                    (m.sender_id = ? AND m.receiver_id = u.id)
+                ORDER BY m.timestamp DESC, m.id DESC
+                LIMIT 1
+            ) AS last_sender_id
 
         FROM contacts c
         INNER JOIN users u ON c.contact_id = u.id
@@ -323,7 +333,7 @@ def contactsUser():
             last_timestamp DESC,
             username ASC
 
-    """, (g.user_id, g.user_id,  g.user_id, g.user_id,  g.user_id, g.user_id, g.user_id)).fetchall()
+    """, (g.user_id, g.user_id,  g.user_id, g.user_id,  g.user_id, g.user_id,  g.user_id, g.user_id, g.user_id)).fetchall()
 
     conn.close()
 
@@ -334,7 +344,8 @@ def contactsUser():
             "avatar_version": c["avatar_version"],
             "last_message": c["last_message"] or "No messages",
             "last_nonce": c["last_nonce"],
-            "last_timestamp": c["last_timestamp"]
+            "last_timestamp": c["last_timestamp"],
+            "last_sender_id": c["last_sender_id"]
         }
         for c in contacts
     ]), 200

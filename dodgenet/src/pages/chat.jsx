@@ -7,6 +7,7 @@ import {sendMessage, getMessage, contactsUser} from '../services/api';
 import Avatar from '../components/Avatar';
 import { onEvent } from '../services/events';
 import Attachment from '../components/Attachment';
+import CallEntry from '../components/CallEntry';
 import VoiceBar from '../components/VoiceBar';
 import {useVoiceRecorder} from '../hooks/useVoiceRecorder';
 import {formatSize, formatDuration} from '../utils/format';
@@ -207,6 +208,8 @@ function Chat() {
     const unsubscribe = [
       onEvent('message', (event) => { if (String(event.from) === String(userId)) refresh(); }),
       onEvent('resync', refresh),
+      // a record of a call that was just written into this conversation by this device
+      onEvent('conversation-changed', (event) => { if (String(event.peerId) === String(userId)) refresh(); }),
     ];
     return () => { alive = false; unsubscribe.forEach((off) => off()); };
   }, [userId]);
@@ -236,6 +239,13 @@ function Chat() {
         <div className="chat-messages" ref={messagesRef}>
         {chatMessages.map((msg) => {
           const isMine = msg.sender_id === myId;
+          if (msg.call && !msg.decrypt_failed && !msg.unsupported) {
+            return (
+              <div key={msg.id} className="message-row call-row">
+                <CallEntry call={msg.call} outgoing={isMine} />
+              </div>
+            );
+          }
           return (
             <div
               key={msg.id}

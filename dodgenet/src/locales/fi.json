@@ -293,6 +293,13 @@
       "no_mic": "Mikrofonia ei löytynyt",
       "relay_unavailable": "Vain välityspalvelin -tila on päällä, mutta palvelimella ei ole sellaista",
       "failed": "Puhelu epäonnistui"
+    },
+    "log": {
+      "outgoing": "Lähtevä puhelu",
+      "incoming": "Saapuva puhelu",
+      "outgoingVideo": "Lähtevä videopuhelu",
+      "incomingVideo": "Saapuva videopuhelu",
+      "declinedIn": "Hylkäsit puhelun"
     }
   }
 }

@@ -17,11 +17,16 @@
 //   - With "relay only" (a setting) the browser does not use its own addresses at all: everything goes through a TURN
 //     relay, and the other person sees only the relay.
 //
+// THE RECORD IN THE CONVERSATION
+//   When a call ends, the person who made it writes ONE message into the conversation, "missed call" / "call 2:13" (see
+//   "call" in envelope.js). It is a normal encrypted message, so both people see it, also the one who was offline. A
+//   call that never reached the other person (no microphone, "relay only" without a relay) leaves no record.
+//
 // The screen shows what getCallState() returns (a new object after every change); the streams for <video> elements
 // come from getCallMedia().
 import i18n from '../i18n';
-import { onEvent } from './events';
-import { getPublicKeyOf, sendCallSignal, fetchIceServers } from './api';
+import { onEvent, emitLocal } from './events';
+import { getPublicKeyOf, sendCallSignal, fetchIceServers, sendCallLog } from './api';
 import { encryptMessage, decryptMessage, getMyPrivateKey } from './crypto';
 import { getSetting } from './settings';
 import { microphoneConstraints, cameraConstraints } from './devices';
@@ -62,6 +67,7 @@ const listeners = new Set();
 const media = { local: null, remote: null };
 let session = null;       // everything private about the running call
 let noticeTimer = null;
+let lastEnded = null;     // { peerId, at }: the record of a call arrives right after it ends and must not make a second noise
 
 function setState(patch) {
   state = { ...state, ...patch, version: state.version + 1 };
@@ -273,7 +279,24 @@ function clearTimers(s) {
 
 // Ends the call on this side. `tell` is what to tell the other person ('cancel' | 'decline' | 'hangup' | 'busy' | 'error'),
 // or null when they already know (they ended it) or when there is nothing to tell.
-function finish(s, reason, { tell = null } = {}) {
+// What the caller writes into the conversation: how the call looked to the caller. null = nothing to write.
+function callOutcome(reason, connected) {
+  if (connected) return 'completed';                 // it was connected: however it ended, it was a call with a length
+  switch (reason) {
+    case 'declined': return 'declined';
+    case 'busy': return 'busy';
+    case 'no_answer': case 'cancelled': case 'hangup': return 'missed';
+    case 'connection_failed': case 'failed': return 'failed';
+    default: return null;                            // mic_denied, no_mic, relay_unavailable: the other person was never involved
+  }
+}
+
+// True when a call with this person ended a moment ago: the message that arrives now is its record.
+export function recentCallWith(peerId, withinMs = 15000) {
+  return Boolean(lastEnded) && lastEnded.peerId === Number(peerId) && Date.now() - lastEnded.at < withinMs;
+}
+
+function finish(s, reason, { tell = null, log = true } = {}) {
   if (!s || session !== s) return;
   session = null;
   clearTimers(s);
@@ -288,7 +311,15 @@ function finish(s, reason, { tell = null } = {}) {
   media.remote = null;
   s.notification?.close?.();
 
-  const duration = state.startedAt ? Math.round((Date.now() - state.startedAt) / 1000) : 0;
+  const connected = Boolean(state.startedAt);
+  const duration = connected ? Math.round((Date.now() - state.startedAt) / 1000) : 0;
+  lastEnded = { peerId: s.peer.id, at: Date.now() };
+  const outcome = s.role === 'caller' && s.offerSent && log ? callOutcome(reason, connected) : null;
+  if (outcome) {
+    sendCallLog(s.peer.id, { outcome, duration, video: state.video })
+      .then(() => emitLocal('conversation-changed', { peerId: s.peer.id }))
+      .catch((error) => console.warn('[calls] the record of the call was not written:', error));
+  }
   setState({
     phase: 'ended', startedAt: null, route: null, note: null,
     ended: { reason, duration, incoming: s.role === 'callee', video: state.video, peer: s.peer },
@@ -301,7 +332,7 @@ function finish(s, reason, { tell = null } = {}) {
 
 function newSession(role, peer, callId) {
   return { role, peer, callId, pc: null, channel: null, held: [], pendingRemote: [], remoteSet: false, answered: false,
-    audioTrack: null, videoTrack: null, audioSender: null, videoSender: null, relayOnly: false, ice: null, offer: null,
+    audioTrack: null, videoTrack: null, audioSender: null, videoSender: null, relayOnly: false, ice: null, offer: null, offerSent: false,
     ringTimer: null, connectTimer: null, grace: null, notification: null };
 }
 
@@ -335,6 +366,7 @@ export async function startCall(peer, { video = false } = {}) {
     await pc.setLocalDescription(offer);
     if (session !== s) return;
     await signal(peer, { type: 'offer', callId: s.callId, ts: Date.now(), video: Boolean(s.videoTrack), sdp: withoutCandidates(offer.sdp) });
+    s.offerSent = true;                          // from now on the other person may have been rung: the call will be written down
     if (session !== s) return;
     startRingback();
     s.ringTimer = setTimeout(() => finish(s, 'no_answer', { tell: 'cancel' }), RING_SECONDS * 1000);
@@ -444,7 +476,7 @@ async function onOffer(from, body, meta) {
     // gives up theirs and rings. Otherwise we are busy.
     const same = session && session.peer.id === from.id && state.phase === 'calling';
     if (same && Number(localStorage.getItem('userId')) > from.id) {
-      finish(session, 'cancelled', { tell: 'cancel' });
+      finish(session, 'cancelled', { tell: 'cancel', log: false });
       startFresh({});
     } else {
       signal(from, { type: 'bye', callId: body.callId, reason: 'busy' }).catch(() => {});

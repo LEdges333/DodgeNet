@@ -293,6 +293,13 @@
       "no_mic": "No microphone found",
       "relay_unavailable": "Relay-only mode is on, but the server has no relay",
       "failed": "The call failed"
+    },
+    "log": {
+      "outgoing": "Outgoing call",
+      "incoming": "Incoming call",
+      "outgoingVideo": "Outgoing video call",
+      "incomingVideo": "Incoming video call",
+      "declinedIn": "You declined the call"
     }
   }
 }

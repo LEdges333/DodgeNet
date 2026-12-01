@@ -293,6 +293,13 @@
       "no_mic": "Nenhum microfone encontrado",
       "relay_unavailable": "O modo «somente relay» está ativado, mas o servidor não tem relay",
       "failed": "A chamada falhou"
+    },
+    "log": {
+      "outgoing": "Chamada realizada",
+      "incoming": "Chamada recebida",
+      "outgoingVideo": "Chamada de vídeo realizada",
+      "incomingVideo": "Chamada de vídeo recebida",
+      "declinedIn": "Você recusou a chamada"
     }
   }
 }

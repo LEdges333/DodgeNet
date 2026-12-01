@@ -293,6 +293,13 @@
       "no_mic": "Kein Mikrofon gefunden",
       "relay_unavailable": "Der Nur-Relay-Modus ist an, aber der Server hat kein Relay",
       "failed": "Der Anruf ist fehlgeschlagen"
+    },
+    "log": {
+      "outgoing": "Ausgehender Anruf",
+      "incoming": "Eingehender Anruf",
+      "outgoingVideo": "Ausgehender Videoanruf",
+      "incomingVideo": "Eingehender Videoanruf",
+      "declinedIn": "Du hast den Anruf abgelehnt"
     }
   }
 }

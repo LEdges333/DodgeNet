@@ -293,6 +293,13 @@
       "no_mic": "No se encontró ningún micrófono",
       "relay_unavailable": "El modo «solo relé» está activado, pero el servidor no tiene relé",
       "failed": "La llamada ha fallado"
+    },
+    "log": {
+      "outgoing": "Llamada saliente",
+      "incoming": "Llamada entrante",
+      "outgoingVideo": "Videollamada saliente",
+      "incomingVideo": "Videollamada entrante",
+      "declinedIn": "Rechazaste la llamada"
     }
   }
 }

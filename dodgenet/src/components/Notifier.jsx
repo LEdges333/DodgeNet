@@ -6,6 +6,8 @@ import { getMessage } from '../services/api';
 import { getSetting } from '../services/settings';
 import { playMessageSound } from '../services/audioContext';
 import { desktopNotificationsEnabled, showNotification } from '../services/notifications';
+import { recentCallWith } from '../services/calls';
+import { callLabel } from '../utils/callLabel';
 
 const PREVIEW_LENGTH = 120;
 
@@ -15,6 +17,7 @@ async function previewOf(senderId, messageId) {
     const messages = await getMessage(senderId);
     const message = messages.find((m) => m.id === messageId) ?? messages.at(-1);
     if (!message || message.decrypt_failed || message.unsupported) return null;
+    if (message.call) return callLabel(message.call, false, i18n.t);
     if (message.text) return message.text.length > PREVIEW_LENGTH ? `${message.text.slice(0, PREVIEW_LENGTH)}…` : message.text;
     const file = message.files?.[0];
     if (!file) return null;
@@ -53,6 +56,9 @@ function Notifier() {
 
     const offMessage = onEvent('message', async (event) => {
       const sender = String(event.from);
+      // The record of a call that has just ended is not news: the person took part in the call, or was already rung
+      // (and, if the window was in the background, already got a pop-up for the incoming call).
+      if (recentCallWith(sender)) return;
       const front = windowIsInFront();
       if (front && path.current === `/chat/${sender}`) return;
 

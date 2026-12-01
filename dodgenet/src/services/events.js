@@ -29,7 +29,26 @@ function emit(type, data, meta = {}) {
   }
 }
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// Tells the screens of THIS device about something that happened here (a record of a call was written into a
+// conversation): they read the conversation again. The server is not involved.
+export function emitLocal(type, data) {
+  emit(type, data, { local: true });
+}
+
+// A pause before the next try after a failure. It ends at once when the browser says that the network is back, or when
+// the person comes back to the tab: waiting out a long pause then would only delay a message or a call.
+const sleep = (ms) => new Promise((resolve) => {
+  const done = () => {
+    clearTimeout(timer);
+    window.removeEventListener('online', done);
+    document.removeEventListener('visibilitychange', onVisible);
+    resolve();
+  };
+  const onVisible = () => { if (document.visibilityState === 'visible') done(); };
+  const timer = setTimeout(done, ms);
+  window.addEventListener('online', done);
+  document.addEventListener('visibilitychange', onVisible);
+});
 const MAX_RETRY_DELAY_MS = 15000;
 
 let running = false;
