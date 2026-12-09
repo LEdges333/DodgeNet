@@ -1,6 +1,6 @@
 import React from 'react'; 
 import './App.css';
-import { Routes, Route, Link } from 'react-router-dom';
+import { Routes, Route, Link, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 
@@ -18,6 +18,33 @@ import CallOverlay from './components/CallOverlay';
 
 function App() {
   const { t } = useTranslation();
+
+  const isLoggedIn = Boolean(localStorage.getItem('token'));
+
+  if (!isLoggedIn) {
+    return (
+      <div className="app-container">
+        <div className="side-bar">
+          <div className="side-bar-brand">
+            <h2>DodgeNet</h2>
+            <span>{t('app.tagline')}</span>
+          </div>
+
+          <ConnectionStatus />
+        </div>
+
+        <div className="main-content"> 
+          <Routes>
+            <Route path="/registration" element={<Registration />} /> 
+            <Route path="/login" element={<Login />} />    
+            <Route path="*" element={<Navigate to="/login" replace />}/>
+          </Routes>
+        </div>
+      </div>
+    );
+  }
+       
+    
   return (
     <div className="app-container">
       <RealtimeBridge />
