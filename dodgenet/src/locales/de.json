@@ -94,7 +94,7 @@
     "submit": "Registrieren",
     "hasAccount": "Hast du bereits ein Konto?",
     "signIn": "Anmelden",
-    "error": "Fehler: {{message}}"
+    "created": "Dein Konto wurde erstellt. Bitte melde dich an."
   },
   "profile": {
     "loading": "Benutzerdaten werden geladen...",
@@ -239,10 +239,10 @@
     "privacy": "Die Privatsphäre-Einstellung konnte nicht geändert werden"
   },
   "serverErrors": {
-    "token_missing": "Das Token fehlt!",
-    "token_expired": "Das Token ist abgelaufen. Melde dich erneut an!",
-    "token_invalid": "Das Token ist ungültig!",
-    "message_fields_required": "Empfänger, Text und Nonce sind erforderlich",
+    "token_missing": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
+    "token_expired": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
+    "token_invalid": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
+    "message_fields_required": "Die Nachricht konnte nicht gesendet werden. Bitte versuche es erneut.",
     "username_required": "Gib einen Benutzernamen ein",
     "user_not_found": "Benutzer nicht gefunden",
     "cannot_add_self": "Du kannst dich nicht selbst hinzufügen",
@@ -355,5 +355,8 @@
       "incomingVideo": "Eingehender Videoanruf",
       "declinedIn": "Du hast den Anruf abgelehnt"
     }
+  },
+  "toast": {
+    "close": "Schließen"
   }
 }

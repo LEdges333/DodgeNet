@@ -94,7 +94,7 @@
     "submit": "注册",
     "hasAccount": "已有账户？",
     "signIn": "登录",
-    "error": "错误：{{message}}"
+    "created": "账号已创建，请登录。"
   },
   "profile": {
     "loading": "正在加载用户数据...",
@@ -239,10 +239,10 @@
     "privacy": "无法更改隐私设置"
   },
   "serverErrors": {
-    "token_missing": "缺少令牌！",
-    "token_expired": "令牌已过期，请重新登录！",
-    "token_invalid": "令牌无效！",
-    "message_fields_required": "收件人、文本和 nonce 为必填项",
+    "token_missing": "登录已失效，请重新登录。",
+    "token_expired": "登录已失效，请重新登录。",
+    "token_invalid": "登录已失效，请重新登录。",
+    "message_fields_required": "消息发送失败，请重试。",
     "username_required": "请输入用户名",
     "user_not_found": "未找到该用户",
     "cannot_add_self": "不能添加自己",
@@ -355,5 +355,8 @@
       "incomingVideo": "视频来电",
       "declinedIn": "你拒绝了通话"
     }
+  },
+  "toast": {
+    "close": "关闭"
   }
 }

@@ -1644,3 +1644,96 @@ body,
   width: 100%;
   max-width: 420px;
 }
+
+/* Notifications of the app (components/Toaster.jsx): they replace the alert() of the browser */
+
+.toast-region {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2000;            /* above the call window and the menus */
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(420px, calc(100vw - 32px));
+  pointer-events: none;     /* the empty space between the toasts does not block the page */
+}
+
+.toast {
+  --toast-color: var(--accent);
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  box-sizing: border-box;
+  padding: 12px 10px 12px 14px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--toast-color);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px var(--shadow);
+  font-size: 14px;
+  line-height: 1.4;
+  animation: toast-in 0.18s ease-out;
+}
+
+.toast-success { --toast-color: var(--online); }
+.toast-error { --toast-color: #ef4444; }
+
+.toast-icon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--toast-color);
+}
+
+.toast-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.toast-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: transparent;
+  color: var(--text-muted);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.toast-close:hover,
+.toast-close:focus-visible {
+  background: var(--field);
+  color: var(--text);
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast { animation: none; }
+}
+
+/* Phones and tablets: no zoom of the page when a field gets the focus.
+   Mobile Safari and Chrome zoom in on every text field whose font is smaller than 16px ("to make it readable"),
+   and do not always zoom back out, so a part of the interface stays outside of the screen. The fields have 14px
+   (or the browser's own 13px), so on touch screens they get 16px. The zoom by the fingers stays possible:
+   the viewport in index.html is not locked (maximum-scale would take it away from people who need it).
+   !important: the sizes of the fields are set in many separate rules. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="button"]):not([type="submit"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}

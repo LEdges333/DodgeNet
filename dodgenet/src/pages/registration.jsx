@@ -3,6 +3,7 @@ import {useState} from 'react';
 import {Link} from 'react-router-dom';
 import {useNavigate} from 'react-router-dom';
 import {registerUser, loginUser} from '../services/api';
+import {toast} from '../services/toast';
 import {useTranslation} from 'react-i18next';
 import {handleFormArrowNav} from '../utils/formNavigation';
 import '../App.css';
@@ -22,20 +23,29 @@ function Registration() {
   const handleRegister = async (e) => {
     e.preventDefault();
 
+    // The browser's own bubbles are off (noValidate): they speak the language of the browser, not of the app.
+    // The format of the e-mail is checked by the server, it answers with a translated message.
+    if (!username.trim() || !email.trim() || !password) {
+      toast.error(t('serverErrors.registration_fields_required'));
+      return;
+    }
+
     try {
       await registerUser(username, email, password);
     } catch (error) {
-      alert(t('registration.error', { message: error.message }));
-      console.error('Error Details:', error);
+      toast.error(error.message);
+      console.error('Error Details:', error);   // the details are for the developer's console, not for the person
       return;
     }
 
     // The account exists now: sign in right away instead of sending the user to the login page.
     try {
-      await loginUser(username, password);
+      const data = await loginUser(username, password);
+      toast.success(t('login.welcome', { name: data.username }));
       navigate('/');
     } catch (error) {
       console.error('Auto-login failed:', error);
+      toast.info(t('registration.created'));
       navigate('/login');
     }
   };
@@ -44,7 +54,7 @@ function Registration() {
     <div className="register-main">
       <h1>{t('registration.title')}</h1>
       {/* We bind the function to the form submission event */}
-      <form className="register-form" onSubmit={handleRegister} onKeyDown={handleFormArrowNav}>
+      <form className="register-form" onSubmit={handleRegister} onKeyDown={handleFormArrowNav} noValidate>
         <input 
           type="text" 
           placeholder={t('registration.usernamePlaceholder')} 

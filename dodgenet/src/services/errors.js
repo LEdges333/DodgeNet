@@ -4,14 +4,15 @@ import i18n from '../i18n';
 // (see api_error() in backend/app.py). The code is mapped to the translation key
 // `serverErrors.<code>` in src/locales/*.json.
 //
-// Fallbacks, in order:
-//   1. unknown code (no translation yet)  -> the English `message` from the server
-//   2. no response at all (network down)  -> the translated `fallbackKey`
+// Fallback: an unknown code (no translation yet) or no response at all (network down) -> the translated
+// `fallbackKey`. The person never gets the raw English text of the server or of the network library
+// ("Network Error", "Request failed with status code 500"): it says nothing to them. It goes to the console.
 export function errorMessage(error, fallbackKey) {
   const data = error.response?.data;
 
   if (data?.code && i18n.exists(`serverErrors.${data.code}`)) {
     return i18n.t(`serverErrors.${data.code}`);
   }
-  return data?.message || i18n.t(fallbackKey);
+  console.warn('[errors] no translated message for:', data?.code ?? error.message);
+  return i18n.t(fallbackKey);
 }

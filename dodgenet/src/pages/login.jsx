@@ -3,6 +3,7 @@ import {useState} from 'react';
 import {Link} from 'react-router-dom';
 import {useNavigate} from 'react-router-dom';
 import {loginUser} from '../services/api';
+import {toast} from '../services/toast';
 import {useTranslation} from 'react-i18next';
 import {handleFormArrowNav} from '../utils/formNavigation';
 import '../App.css';
@@ -17,14 +18,21 @@ function Login() {
 
   const handleLogin = async (e) => {
     e.preventDefault();
+
+    // The browser's own bubbles ("Please fill out this field") are off (noValidate) and speak the language of the browser,
+    // not of the app; the check is made here instead.
+    if (!username.trim() || !password) {
+      toast.error(t('serverErrors.login_fields_required'));
+      return;
+    }
+
     try {
       const data = await loginUser(username, password);
 
-      alert(t('login.welcome', { name: data.username }));
+      toast.success(t('login.welcome', { name: data.username }));
       navigate("/");
     } catch (error) {
-            
-      alert(error.message);
+      toast.error(error.message);
     }
   };
 
@@ -34,6 +42,7 @@ function Login() {
         <form
           className="register-form"
           onSubmit={handleLogin}
+          noValidate
           onKeyDown={handleFormArrowNav}
           >
             <input

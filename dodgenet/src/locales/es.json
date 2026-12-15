@@ -94,7 +94,7 @@
     "submit": "Registrarse",
     "hasAccount": "¿Ya tienes una cuenta?",
     "signIn": "Iniciar sesión",
-    "error": "Error: {{message}}"
+    "created": "Tu cuenta ha sido creada. Inicia sesión, por favor."
   },
   "profile": {
     "loading": "Cargando datos del usuario...",
@@ -239,10 +239,10 @@
     "privacy": "No se pudo cambiar el ajuste de privacidad"
   },
   "serverErrors": {
-    "token_missing": "¡Falta el token!",
-    "token_expired": "El token ha caducado. ¡Inicia sesión de nuevo!",
-    "token_invalid": "¡El token no es válido!",
-    "message_fields_required": "El destinatario, el texto y el nonce son obligatorios",
+    "token_missing": "Tu sesión ha terminado. Inicia sesión de nuevo.",
+    "token_expired": "Tu sesión ha terminado. Inicia sesión de nuevo.",
+    "token_invalid": "Tu sesión ha terminado. Inicia sesión de nuevo.",
+    "message_fields_required": "No se pudo enviar el mensaje. Inténtalo de nuevo.",
     "username_required": "Introduce el nombre de usuario",
     "user_not_found": "Usuario no encontrado",
     "cannot_add_self": "No puedes añadirte a ti mismo",
@@ -355,5 +355,8 @@
       "incomingVideo": "Videollamada entrante",
       "declinedIn": "Rechazaste la llamada"
     }
+  },
+  "toast": {
+    "close": "Cerrar"
   }
 }

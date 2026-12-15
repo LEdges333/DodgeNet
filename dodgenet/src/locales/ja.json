@@ -94,7 +94,7 @@
     "submit": "新規登録",
     "hasAccount": "すでにアカウントをお持ちですか？",
     "signIn": "ログイン",
-    "error": "エラー：{{message}}"
+    "created": "アカウントを作成しました。ログインしてください。"
   },
   "profile": {
     "loading": "ユーザーデータを読み込み中...",
@@ -239,10 +239,10 @@
     "privacy": "プライバシー設定を変更できませんでした"
   },
   "serverErrors": {
-    "token_missing": "トークンがありません！",
-    "token_expired": "トークンの有効期限が切れました。もう一度ログインしてください！",
-    "token_invalid": "トークンが無効です！",
-    "message_fields_required": "宛先、本文、nonce は必須です",
+    "token_missing": "セッションが終了しました。もう一度ログインしてください。",
+    "token_expired": "セッションが終了しました。もう一度ログインしてください。",
+    "token_invalid": "セッションが終了しました。もう一度ログインしてください。",
+    "message_fields_required": "メッセージを送信できませんでした。もう一度お試しください。",
     "username_required": "ユーザー名を入力してください",
     "user_not_found": "ユーザーが見つかりません",
     "cannot_add_self": "自分自身は追加できません",
@@ -355,5 +355,8 @@
       "incomingVideo": "ビデオ通話の着信",
       "declinedIn": "通話を拒否しました"
     }
+  },
+  "toast": {
+    "close": "閉じる"
   }
 }

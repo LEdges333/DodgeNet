@@ -94,7 +94,7 @@
     "submit": "S’inscrire",
     "hasAccount": "Vous avez déjà un compte ?",
     "signIn": "Se connecter",
-    "error": "Erreur : {{message}}"
+    "created": "Votre compte a été créé. Veuillez vous connecter."
   },
   "profile": {
     "loading": "Chargement des données utilisateur...",
@@ -239,10 +239,10 @@
     "privacy": "Impossible de modifier le réglage de confidentialité"
   },
   "serverErrors": {
-    "token_missing": "Le jeton est manquant !",
-    "token_expired": "Le jeton a expiré. Reconnectez-vous !",
-    "token_invalid": "Le jeton n’est pas valide !",
-    "message_fields_required": "Le destinataire, le texte et le nonce sont obligatoires",
+    "token_missing": "Votre session a expiré. Veuillez vous reconnecter.",
+    "token_expired": "Votre session a expiré. Veuillez vous reconnecter.",
+    "token_invalid": "Votre session a expiré. Veuillez vous reconnecter.",
+    "message_fields_required": "Le message n'a pas pu être envoyé. Veuillez réessayer.",
     "username_required": "Saisissez le nom d’utilisateur",
     "user_not_found": "Utilisateur introuvable",
     "cannot_add_self": "Vous ne pouvez pas vous ajouter vous-même",
@@ -355,5 +355,8 @@
       "incomingVideo": "Appel vidéo entrant",
       "declinedIn": "Vous avez refusé l’appel"
     }
+  },
+  "toast": {
+    "close": "Fermer"
   }
 }

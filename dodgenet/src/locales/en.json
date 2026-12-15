@@ -94,7 +94,7 @@
     "submit": "Sign up",
     "hasAccount": "Already have an account?",
     "signIn": "Sign in",
-    "error": "Error: {{message}}"
+    "created": "Your account has been created. Please sign in."
   },
   "profile": {
     "loading": "Loading user data...",
@@ -239,10 +239,10 @@
     "privacy": "Could not change the privacy setting"
   },
   "serverErrors": {
-    "token_missing": "The token is missing!",
-    "token_expired": "The token has expired. Login again!",
-    "token_invalid": "The token is not valid!",
-    "message_fields_required": "Recipient, text and nonce are mandatory",
+    "token_missing": "Your session has ended. Please sign in again.",
+    "token_expired": "Your session has ended. Please sign in again.",
+    "token_invalid": "Your session has ended. Please sign in again.",
+    "message_fields_required": "The message could not be sent. Please try again.",
     "username_required": "Enter username",
     "user_not_found": "User not found",
     "cannot_add_self": "You can't add yourself",
@@ -355,5 +355,8 @@
       "incomingVideo": "Incoming video call",
       "declinedIn": "You declined the call"
     }
+  },
+  "toast": {
+    "close": "Close"
   }
 }

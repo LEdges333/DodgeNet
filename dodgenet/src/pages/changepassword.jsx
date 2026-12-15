@@ -20,6 +20,11 @@ function ChangePassword() {
     setSuccess(false);
 
     // Quick check on the client; the server validates everything again.
+    // (noValidate on the form: the bubbles of the browser speak the language of the browser, not of the app.)
+    if (!oldPassword || !newPassword || !confirmation) {
+      setError(t('serverErrors.password_fields_required'));
+      return;
+    }
     if (newPassword !== confirmation) {
       setError(t('serverErrors.password_mismatch'));
       return;
@@ -42,7 +47,7 @@ function ChangePassword() {
   return (
     <div className="register-main">
       <h1>{t('changePassword.title')}</h1>
-      <form className="register-form" onSubmit={handleSubmit} onKeyDown={handleFormArrowNav}>
+      <form className="register-form" onSubmit={handleSubmit} onKeyDown={handleFormArrowNav} noValidate>
         <input
           type="password"
           placeholder={t('changePassword.oldPlaceholder')}

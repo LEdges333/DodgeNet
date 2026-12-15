@@ -94,7 +94,7 @@
     "submit": "Rekisteröidy",
     "hasAccount": "Onko sinulla jo tili?",
     "signIn": "Kirjaudu sisään",
-    "error": "Virhe: {{message}}"
+    "created": "Tilisi on luotu. Kirjaudu sisään."
   },
   "profile": {
     "loading": "Ladataan käyttäjätietoja...",
@@ -239,10 +239,10 @@
     "privacy": "Yksityisyysasetuksen muuttaminen epäonnistui"
   },
   "serverErrors": {
-    "token_missing": "Tunniste puuttuu!",
-    "token_expired": "Tunniste on vanhentunut. Kirjaudu sisään uudelleen!",
-    "token_invalid": "Tunniste ei kelpaa!",
-    "message_fields_required": "Vastaanottaja, teksti ja nonce ovat pakollisia",
+    "token_missing": "Istuntosi on päättynyt. Kirjaudu sisään uudelleen.",
+    "token_expired": "Istuntosi on päättynyt. Kirjaudu sisään uudelleen.",
+    "token_invalid": "Istuntosi on päättynyt. Kirjaudu sisään uudelleen.",
+    "message_fields_required": "Viestiä ei voitu lähettää. Yritä uudelleen.",
     "username_required": "Anna käyttäjätunnus",
     "user_not_found": "Käyttäjää ei löytynyt",
     "cannot_add_self": "Et voi lisätä itseäsi",
@@ -355,5 +355,8 @@
       "incomingVideo": "Saapuva videopuhelu",
       "declinedIn": "Hylkäsit puhelun"
     }
+  },
+  "toast": {
+    "close": "Sulje"
   }
 }
