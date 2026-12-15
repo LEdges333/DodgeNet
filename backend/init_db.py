@@ -65,6 +65,24 @@ def init_db():
             FOREIGN KEY (recipient_id) REFERENCES users (id)
         )
     ''')
+    # Privacy settings of a person (see PRIVACY_OPTIONS in app.py) and the people he has blocked.
+    user_columns = {row[1] for row in cursor.execute("PRAGMA table_info(users)")}
+    for column, default in (("privacy_message", "everyone"), ("privacy_add", "everyone"),
+                            ("privacy_call", "contacts"), ("privacy_photo", "contacts")):
+        if column not in user_columns:
+            # the defaults are what the app did before the settings existed
+            cursor.execute(f"ALTER TABLE users ADD COLUMN {column} TEXT NOT NULL DEFAULT '{default}'")
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS blocks (
+            blocker_id INTEGER NOT NULL,
+            blocked_id INTEGER NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (blocker_id, blocked_id),
+            FOREIGN KEY (blocker_id) REFERENCES users (id),
+            FOREIGN KEY (blocked_id) REFERENCES users (id)
+        )
+    ''')
+
     # Events for the clients: "you have a new message", later "someone is calling you". A client asks for the events
     # that are newer than the last one it has seen (GET /api/events). They are short-lived: see EVENT_TTL_MINUTES.
     # The data of an event never contains message text: only who wrote and which message it is.

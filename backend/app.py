@@ -55,6 +55,27 @@ EVENT_CHECK_INTERVAL_SECONDS = 0.25
 EVENT_CLEANUP_INTERVAL_SECONDS = 60
 _last_event_cleanup = 0.0
 
+# Privacy. What a person allows others to do; the values are the only ones accepted.
+#   message: who may write to me      everyone | contacts
+#   add:     who may add me           everyone | nobody       (adding is by user name and makes both people contacts)
+#   call:    who may call me          contacts | nobody
+#   photo:   who sees my photo        contacts | nobody
+# A person can also block somebody: that person can then neither write, nor call, nor add him, nor see his photo.
+# A refusal never tells why, and "this person does not want to be added" looks exactly like "no such user".
+PRIVACY_OPTIONS = {
+    "message": ("everyone", "contacts"),
+    "add": ("everyone", "nobody"),
+    "call": ("contacts", "nobody"),
+    "photo": ("contacts", "nobody"),
+}
+
+# User names and e-mail addresses (registration and changes).
+USERNAME_PATTERN = re.compile(r"^[\w.\-]{2,32}$")       # letters of any language, digits, _ . -
+EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+MAX_EMAIL_LENGTH = 254
+PROFILE_CHECKS_PER_MINUTE = 10       # changing the name or e-mail asks for the password: no guessing it here
+_profile_check_times = {}
+
 # Calls. The audio and video of a call never touch this server: the two browsers connect to each other (WebRTC).
 # The server only passes the "signals" of the call ("calling you", "I accept", network addresses to try) from one
 # person to the other, as events. The signals are encrypted in the browser with the keys of the two people (like
@@ -206,9 +227,10 @@ def send_message():
 
     conn = get_db_connection()
     cursor = conn.cursor()
-    if cursor.execute("SELECT 1 FROM users WHERE id = ?", (receiver_id,)).fetchone() is None:
+    refusal = message_refusal(conn, g.user_id, receiver_id)
+    if refusal:
         conn.close()
-        return api_error("user_not_found", "User not found", 404)
+        return refusal
     cursor.execute(
         "INSERT INTO messages (sender_id, receiver_id, text, nonce) VALUES (?, ?, ?, ?)",
         (g.user_id, receiver_id, text, nonce)
@@ -284,6 +306,7 @@ def contactsUser():
             u.id,
             u.username,
             CASE WHEN u.avatar IS NULL THEN NULL ELSE u.avatar_version END AS avatar_version,
+            u.privacy_photo AS privacy_photo,
             (
                 SELECT text
                 FROM messages m
@@ -335,13 +358,17 @@ def contactsUser():
 
     """, (g.user_id, g.user_id,  g.user_id, g.user_id,  g.user_id, g.user_id,  g.user_id, g.user_id, g.user_id)).fetchall()
 
+    # who is blocked: either way, the photo of that person is not shown
+    i_blocked = {r[0] for r in conn.execute("SELECT blocked_id FROM blocks WHERE blocker_id = ?", (g.user_id,))}
+    blocked_me = {r[0] for r in conn.execute("SELECT blocker_id FROM blocks WHERE blocked_id = ?", (g.user_id,))}
     conn.close()
 
     return jsonify([
         {
             "id": c["id"],
             "username": c["username"],
-            "avatar_version": c["avatar_version"],
+            "blocked": c["id"] in i_blocked,
+            "avatar_version": None if (c["privacy_photo"] == "nobody" or c["id"] in i_blocked or c["id"] in blocked_me) else c["avatar_version"],
             "last_message": c["last_message"] or "No messages",
             "last_nonce": c["last_nonce"],
             "last_timestamp": c["last_timestamp"],
@@ -364,7 +391,7 @@ def add_contact():
     conn = get_db_connection()
     cursor = conn.cursor()
 
-    target_user = cursor.execute("SELECT id FROM users WHERE username = ?", (username,)).fetchone()
+    target_user = cursor.execute("SELECT id, privacy_add FROM users WHERE username = ?", (username,)).fetchone()
 
     if not target_user:
         conn.close()
@@ -375,6 +402,14 @@ def add_contact():
     if contact_id == g.user_id:
         conn.close()
         return api_error("cannot_add_self", "You cant add yourself", 400)
+
+    # A person who does not want to be added (or who blocked you) looks exactly like a person who does not exist.
+    if target_user["privacy_add"] == "nobody" or has_blocked(conn, contact_id, g.user_id):
+        conn.close()
+        return api_error("user_not_found", "User not found", 404)
+    if has_blocked(conn, g.user_id, contact_id):
+        conn.close()
+        return api_error("user_blocked", "You blocked this person. Unblock them first", 403)
 
     try:
         cursor.execute(
@@ -409,12 +444,26 @@ def registration():
 
     if not username or not email or not password:
         return api_error("registration_fields_required", "Fill in all the fields", 400)
-    
+
+    username, email = str(username).strip(), str(email).strip()
+    if not USERNAME_PATTERN.match(username):
+        return api_error("username_invalid", "The name must be 2 to 32 characters: letters, digits, dots, hyphens and underscores", 400)
+    if len(email) > MAX_EMAIL_LENGTH or not EMAIL_PATTERN.match(email):
+        return api_error("email_invalid", "Enter a valid e-mail address", 400)
+
     hashed_password = generate_password_hash(password)
     # Saving to database
 
     conn = get_db_connection()
     cursor = conn.cursor()
+
+    # "Alice" and "alice" are the same name for a person, so they cannot both exist (it would allow impersonation)
+    if cursor.execute("SELECT 1 FROM users WHERE lower(username) = lower(?)", (username,)).fetchone():
+        conn.close()
+        return api_error("user_exists", "User with such name already exist", 400)
+    if cursor.execute("SELECT 1 FROM users WHERE lower(email) = lower(?)", (email,)).fetchone():
+        conn.close()
+        return api_error("email_exists", "User with such email already exist", 400)
 
     try:
         cursor.execute('INSERT INTO users (username, email, password_hash, public_key) VALUES (?, ?, ?, ?)', (username, email, hashed_password, public_key))
@@ -531,9 +580,13 @@ def delete_avatar():
 @token_required
 def get_avatar(user_id):
     conn = get_db_connection()
-    allowed = user_id == g.user_id or conn.execute(
-        "SELECT 1 FROM contacts WHERE user_id = ? AND contact_id = ?", (g.user_id, user_id)
-    ).fetchone() is not None
+    allowed = user_id == g.user_id
+    if not allowed:
+        owner = conn.execute("SELECT privacy_photo FROM users WHERE id = ?", (user_id,)).fetchone()
+        allowed = (
+            owner is not None and owner["privacy_photo"] == "contacts"
+            and are_contacts(conn, g.user_id, user_id) and not blocked_either_way(conn, g.user_id, user_id)
+        )
     row = conn.execute("SELECT avatar, avatar_type FROM users WHERE id = ?", (user_id,)).fetchone() if allowed else None
     conn.close()
 
@@ -647,12 +700,18 @@ def call_signal():
     _call_signal_times[g.user_id] = recent
 
     conn = get_db_connection()
-    # "not a contact" and "no such user" look the same: the answer must not tell who exists
-    if not are_contacts(conn, g.user_id, recipient):
+    # "not a contact", "no such user", "blocked" and "does not take calls" all look the same: the answer must not tell
+    refused = not are_contacts(conn, g.user_id, recipient) or blocked_either_way(conn, g.user_id, recipient)
+    if not refused and data.get("offer") is True:
+        # the signals are encrypted, so the server cannot tell the first one ("calling you") from the others; the
+        # browser says it. A browser that lies only rings the other person's browser, which checks the setting itself.
+        owner = conn.execute("SELECT privacy_call FROM users WHERE id = ?", (recipient,)).fetchone()
+        refused = owner is None or owner["privacy_call"] == "nobody"
+    if refused:
         conn.close()
         return api_error("user_not_found", "User not found", 404)
     sender = conn.execute(
-        "SELECT username, CASE WHEN avatar IS NULL THEN NULL ELSE avatar_version END AS avatar_version FROM users WHERE id = ?",
+        "SELECT username, CASE WHEN avatar IS NULL OR privacy_photo = 'nobody' THEN NULL ELSE avatar_version END AS avatar_version FROM users WHERE id = ?",
         (g.user_id,)
     ).fetchone()
     add_event(conn, recipient, "call", {
@@ -715,6 +774,169 @@ def ice_servers():
     return jsonify({"iceServers": servers, "relayAvailable": has_relay})
 
 
+def has_blocked(conn, blocker, blocked):
+    return conn.execute(
+        "SELECT 1 FROM blocks WHERE blocker_id = ? AND blocked_id = ?", (blocker, blocked)
+    ).fetchone() is not None
+
+
+def blocked_either_way(conn, user_a, user_b):
+    return has_blocked(conn, user_a, user_b) or has_blocked(conn, user_b, user_a)
+
+
+def message_refusal(conn, sender_id, receiver_id):
+    """None if the sender may write to the receiver; otherwise the answer to send back. Does not tell WHY the receiver
+    refuses (blocked, or he only takes messages from contacts): the sender must not be able to find that out."""
+    receiver = conn.execute("SELECT privacy_message FROM users WHERE id = ?", (receiver_id,)).fetchone()
+    if receiver is None:
+        return api_error("user_not_found", "User not found", 404)
+    if has_blocked(conn, sender_id, receiver_id):
+        return api_error("user_blocked", "You blocked this person. Unblock them first", 403)
+    if has_blocked(conn, receiver_id, sender_id) or (
+        receiver["privacy_message"] == "contacts" and not are_contacts(conn, receiver_id, sender_id)
+    ):
+        return api_error("message_not_allowed", "This person does not accept messages from you", 403)
+    return None
+
+
+def privacy_answer(conn, user_id):
+    row = conn.execute(
+        "SELECT privacy_message, privacy_add, privacy_call, privacy_photo FROM users WHERE id = ?", (user_id,)
+    ).fetchone()
+    blocked = conn.execute(
+        "SELECT u.id, u.username FROM blocks b JOIN users u ON u.id = b.blocked_id "
+        "WHERE b.blocker_id = ? ORDER BY b.created_at, u.id", (user_id,)
+    ).fetchall()
+    return {
+        "message": row["privacy_message"], "add": row["privacy_add"],
+        "call": row["privacy_call"], "photo": row["privacy_photo"],
+        "blocked": [{"id": b["id"], "username": b["username"]} for b in blocked],
+    }
+
+
+# Privacy settings. GET gives them with the list of blocked people; PUT changes the ones that are sent.
+@app.route("/api/privacy", methods=["GET"])
+@token_required
+def get_privacy():
+    conn = get_db_connection()
+    answer = privacy_answer(conn, g.user_id)
+    conn.close()
+    return jsonify(answer), 200
+
+
+@app.route("/api/privacy", methods=["PUT"])
+@token_required
+def set_privacy():
+    data = request.get_json(silent=True) or {}
+    changes = {}
+    for key, allowed in PRIVACY_OPTIONS.items():
+        if key in data:
+            if data[key] not in allowed:
+                return api_error("privacy_invalid", "Wrong privacy setting", 400)
+            changes[f"privacy_{key}"] = data[key]
+    conn = get_db_connection()
+    if changes:
+        conn.execute(
+            f"UPDATE users SET {', '.join(f'{column} = ?' for column in changes)} WHERE id = ?",
+            (*changes.values(), g.user_id)
+        )
+        conn.commit()
+    answer = privacy_answer(conn, g.user_id)
+    conn.close()
+    return jsonify(answer), 200
+
+
+@app.route("/api/blocks", methods=["POST"])
+@token_required
+def block_user():
+    data = request.get_json(silent=True) or {}
+    try:
+        target = int(data.get("user_id"))
+    except (TypeError, ValueError):
+        return api_error("user_not_found", "User not found", 404)
+    if target == g.user_id:
+        return api_error("cannot_block_self", "You cannot block yourself", 400)
+    conn = get_db_connection()
+    if conn.execute("SELECT 1 FROM users WHERE id = ?", (target,)).fetchone() is None:
+        conn.close()
+        return api_error("user_not_found", "User not found", 404)
+    conn.execute("INSERT OR IGNORE INTO blocks (blocker_id, blocked_id) VALUES (?, ?)", (g.user_id, target))
+    conn.commit()
+    answer = privacy_answer(conn, g.user_id)
+    conn.close()
+    return jsonify(answer), 200
+
+
+@app.route("/api/blocks/<int:user_id>", methods=["DELETE"])
+@token_required
+def unblock_user(user_id):
+    conn = get_db_connection()
+    conn.execute("DELETE FROM blocks WHERE blocker_id = ? AND blocked_id = ?", (g.user_id, user_id))
+    conn.commit()
+    answer = privacy_answer(conn, g.user_id)
+    conn.close()
+    return jsonify(answer), 200
+
+
+# Change of the user name and the e-mail address. The current password is always needed (a stolen session must not be
+# able to take the account over). Nothing is sent to the address: there is no mail server, so it is not verified.
+# PUT /api/profile  { "current_password", "username"?, "email"? }
+@app.route("/api/profile", methods=["PUT"])
+@token_required
+def update_profile():
+    data = request.get_json(silent=True) or {}
+
+    now = time.time()
+    recent = [t for t in _profile_check_times.get(g.user_id, []) if now - t < 60]
+    if len(recent) >= PROFILE_CHECKS_PER_MINUTE:
+        _profile_check_times[g.user_id] = recent
+        return api_error("too_many_requests", "Too many requests, try again in a minute", 429)
+    recent.append(now)
+    _profile_check_times[g.user_id] = recent
+
+    conn = get_db_connection()
+    user = conn.execute("SELECT id, username, email, password_hash FROM users WHERE id = ?", (g.user_id,)).fetchone()
+    if user is None:
+        conn.close()
+        return api_error("user_not_found", "User not found", 404)
+    password = data.get("current_password")
+    if not isinstance(password, str) or not password or not check_password_hash(user["password_hash"], password):
+        conn.close()
+        return api_error("wrong_current_password", "Current password is incorrect", 400)
+
+    username, email = user["username"], user["email"]
+    if data.get("username") is not None:
+        wanted = str(data["username"]).strip()
+        if wanted != username:
+            if not USERNAME_PATTERN.match(wanted):
+                conn.close()
+                return api_error("username_invalid", "The name must be 2 to 32 characters: letters, digits, dots, hyphens and underscores", 400)
+            if conn.execute("SELECT 1 FROM users WHERE lower(username) = lower(?) AND id != ?", (wanted, g.user_id)).fetchone():
+                conn.close()
+                return api_error("user_exists", "User with such name already exist", 400)
+            username = wanted
+    if data.get("email") is not None:
+        wanted = str(data["email"]).strip()
+        if wanted != email:
+            if len(wanted) > MAX_EMAIL_LENGTH or not EMAIL_PATTERN.match(wanted):
+                conn.close()
+                return api_error("email_invalid", "Enter a valid e-mail address", 400)
+            if conn.execute("SELECT 1 FROM users WHERE lower(email) = lower(?) AND id != ?", (wanted, g.user_id)).fetchone():
+                conn.close()
+                return api_error("email_exists", "User with such email already exist", 400)
+            email = wanted
+
+    try:
+        conn.execute("UPDATE users SET username = ?, email = ? WHERE id = ?", (username, email, g.user_id))
+        conn.commit()
+    except sqlite3.IntegrityError as e:       # somebody took the name at the same moment
+        conn.rollback()
+        conn.close()
+        return api_error("email_exists" if "users.email" in str(e) else "user_exists", "Already taken", 400)
+    conn.close()
+    return jsonify({"username": username, "email": email}), 200
+
+
 # Change password
 
 @app.route("/api/change-password", methods=["POST"])
@@ -775,10 +997,10 @@ def upload_attachment():
         return api_error("recipient_required", "Recipient is required", 400)
 
     conn = get_db_connection()
-    recipient = conn.execute("SELECT id FROM users WHERE id = ?", (recipient_id,)).fetchone()
-    if recipient is None:
+    refusal = message_refusal(conn, g.user_id, recipient_id)
+    if refusal:
         conn.close()
-        return api_error("user_not_found", "User not found", 404)
+        return refusal
 
     data = request.get_data()   # raises 413 (handled above) if the body exceeds MAX_CONTENT_LENGTH
     if not data:
