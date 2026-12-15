@@ -56,7 +56,13 @@
         "device_lost": "麦克风已断开"
       },
       "deviceLost": "麦克风已断开。录音已停止。"
-    }
+    },
+    "block": "屏蔽",
+    "blockQuestion": "屏蔽 {{name}}？",
+    "blockYes": "是，屏蔽",
+    "blockNo": "取消",
+    "unblock": "取消屏蔽",
+    "blockedBadge": "已屏蔽"
   },
   "chatList": {
     "loading": "正在加载联系人...",
@@ -127,7 +133,9 @@
       "audio": "声音",
       "notifications": "通知",
       "security": "安全",
-      "calls": "通话"
+      "calls": "通话",
+      "account": "账户",
+      "privacy": "隐私"
     },
     "audio": {
       "input": "麦克风",
@@ -171,6 +179,44 @@
       "serversNone": "未配置 STUN 或 TURN 服务器：通话只能在同一网络内使用（例如同一个 Wi-Fi）。",
       "serversStun": "已配置 STUN 服务器：通话通常可通过互联网进行。STUN 服务器能看到你的地址。",
       "serversTurn": "已配置 TURN 中继：通话几乎在任何地方都能使用。"
+    },
+    "account": {
+      "name": "名称",
+      "nameRules": "2 到 32 个字符：字母、数字、点、连字符和下划线。更改名称后，你的消息和联系人都会保留。",
+      "email": "邮箱",
+      "emailNote": "不会向此地址发送任何内容：它只是与你的账户一起保存。",
+      "password": "当前密码",
+      "passwordHelp": "更改名称或邮箱时需要输入。",
+      "save": "保存",
+      "saved": "已保存",
+      "nothingChanged": "没有需要更改的内容"
+    },
+    "privacy": {
+      "message": {
+        "title": "谁可以给我发消息",
+        "everyone": "所有人",
+        "contacts": "仅我的联系人"
+      },
+      "add": {
+        "title": "谁可以把我添加为联系人",
+        "everyone": "所有人",
+        "nobody": "没有人"
+      },
+      "call": {
+        "title": "谁可以给我打电话",
+        "contacts": "我的联系人",
+        "nobody": "没有人"
+      },
+      "photo": {
+        "title": "谁可以看到我的照片",
+        "contacts": "我的联系人",
+        "nobody": "没有人"
+      },
+      "tipAdd": "只要任何人都能添加你，任何人就都能成为你的联系人并给你发消息。要控制这一点，请把“谁可以把我添加为联系人”设为“没有人”。",
+      "blockedTitle": "已屏蔽的人",
+      "blockedHelp": "被屏蔽的人不能给你发消息、打电话、添加你或查看你的照片，也不会被告知已被屏蔽。",
+      "blockedNone": "你没有屏蔽任何人。",
+      "unblock": "取消屏蔽"
     }
   },
   "errors": {
@@ -188,7 +234,9 @@
     "downloadFailed": "无法下载文件",
     "emptyMessage": "消息为空",
     "avatarUpload": "无法保存照片",
-    "avatarDelete": "无法删除照片"
+    "avatarDelete": "无法删除照片",
+    "updateAccount": "无法保存更改",
+    "privacy": "无法更改隐私设置"
   },
   "serverErrors": {
     "token_missing": "缺少令牌！",
@@ -217,7 +265,13 @@
     "avatar_too_large": "图片太大",
     "avatar_not_found": "没有照片",
     "attachment_invalid": "附件无效或已被使用",
-    "too_many_requests": "请求过多，请一分钟后再试"
+    "too_many_requests": "请求过多，请一分钟后再试",
+    "username_invalid": "名称必须为 2 到 32 个字符：字母、数字、点、连字符和下划线",
+    "email_invalid": "请输入有效的邮箱地址",
+    "user_blocked": "你已屏蔽此人。请先取消屏蔽",
+    "message_not_allowed": "此人不接收你的消息",
+    "privacy_invalid": "隐私设置的值无效",
+    "cannot_block_self": "你不能屏蔽自己"
   },
   "changePassword": {
     "title": "修改密码",

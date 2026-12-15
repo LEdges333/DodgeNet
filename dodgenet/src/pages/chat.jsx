@@ -3,11 +3,12 @@ import {Send, Paperclip, X, Mic, Phone, Video, File as FileIcon} from 'lucide-re
 import {useState, useRef, useEffect, useLayoutEffect} from 'react';
 import {useParams, useLocation} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
-import {sendMessage, getMessage, contactsUser} from '../services/api';
+import {sendMessage, getMessage, contactsUser, getPrivacy} from '../services/api';
 import Avatar from '../components/Avatar';
 import { onEvent } from '../services/events';
 import Attachment from '../components/Attachment';
 import CallEntry from '../components/CallEntry';
+import BlockButton from '../components/BlockButton';
 import VoiceBar from '../components/VoiceBar';
 import {useVoiceRecorder} from '../hooks/useVoiceRecorder';
 import {formatSize, formatDuration} from '../utils/format';
@@ -43,6 +44,16 @@ function Chat() {
   const peerName = peer && String(peer.id) === userId ? peer : null;
   const call = useCall();
   const callBusy = call.phase !== 'idle' && call.phase !== 'ended';
+
+  // Is this person blocked by me? (BlockButton changes it; the settings can change it too, hence the new look at every chat)
+  const [blocked, setBlocked] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    getPrivacy()
+      .then((privacy) => { if (alive) setBlocked(privacy.blocked.some((person) => String(person.id) === String(userId))); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [userId]);
   const [input, setInput] = useState("");
   const [chatMessages, setChatMessages] = useState([]);
   const [attachedFiles, setAttachedFiles] = useState([]);
@@ -221,16 +232,19 @@ function Chat() {
           <Avatar userId={peerName.id} version={peerName.avatar_version} name={peerName.username} size={42} />
         )}
         <h2>{peerName ? peerName.username : t('chat.title')}</h2>
-        {peerName && callsSupported() && (
+        {peerName && (
           <div className="chat-header-actions">
-            <button type="button" className="header-icon-button" disabled={callBusy}
+            <BlockButton peer={peerName} blocked={blocked} onChange={setBlocked} />
+            {callsSupported() && (<>
+            <button type="button" className="header-icon-button" disabled={callBusy || blocked}
               onClick={() => startCall(peerName, { video: false })} aria-label={t('calls.voiceCall')} title={t('calls.voiceCall')}>
               <Phone size={20} aria-hidden="true" />
             </button>
-            <button type="button" className="header-icon-button" disabled={callBusy}
+            <button type="button" className="header-icon-button" disabled={callBusy || blocked}
               onClick={() => startCall(peerName, { video: true })} aria-label={t('calls.videoCall')} title={t('calls.videoCall')}>
               <Video size={20} aria-hidden="true" />
             </button>
+            </>)}
           </div>
         )}
       </div>

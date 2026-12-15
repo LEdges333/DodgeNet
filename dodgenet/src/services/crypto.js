@@ -108,6 +108,45 @@ export async function adoptLegacyKeys(username, serverPublicKeyB64) {
   return true;
 }
 
+// The name of the account was changed on THIS device: the keys move to the new name (they are saved per name).
+export function renameKeys(oldName, newName) {
+  if (!oldName || !newName || oldName === newName) return;
+  for (const kind of ['privateKey', 'publicKey']) {
+    const value = localStorage.getItem(`${kind}_${oldName}`);
+    if (value !== null) {
+      localStorage.setItem(`${kind}_${newName}`, value);
+      localStorage.removeItem(`${kind}_${oldName}`);
+    }
+  }
+}
+
+// The name of the account was changed on ANOTHER device: here the keys are still saved under the old name, and the
+// person logs in with the new one. Whatever key pair in this browser belongs to the account (its public key is the one
+// the server has) is the right one, whatever its name was: it is found by what it IS, and moved to the new name.
+// Returns true if keys were found.
+export async function adoptRenamedKeys(username, serverPublicKey) {
+  if (localStorage.getItem(`privateKey_${username}`)) return true;
+  await sodium.ready;
+  for (let i = 0; i < localStorage.length; i += 1) {
+    const storageKey = localStorage.key(i);
+    if (!storageKey || !storageKey.startsWith('privateKey_')) continue;
+    const privateKey = localStorage.getItem(storageKey);
+    let derived;
+    try {
+      derived = sodium.to_base64(sodium.crypto_scalarmult_base(sodium.from_base64(privateKey)));
+    } catch {
+      continue;                                   // not a key
+    }
+    if (derived !== serverPublicKey) continue;    // the key of another account
+    const oldName = storageKey.slice('privateKey_'.length);
+    saveKeyPair(username, derived, privateKey);
+    localStorage.removeItem(storageKey);
+    localStorage.removeItem(`publicKey_${oldName}`);
+    return true;
+  }
+  return false;
+}
+
 
 // ---------------------------------------------------------------------------------------------
 // Key backup file (export / import)

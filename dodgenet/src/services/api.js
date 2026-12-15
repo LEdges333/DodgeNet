@@ -1,9 +1,10 @@
 import axios from 'axios';
 import i18n from '../i18n';
 import { errorMessage } from './errors';
-import { generateKeyPair, encryptMessage, decryptMessage, saveKeyPair, getMyPrivateKey, adoptLegacyKeys, importKeyFile, keyError, encryptFile, decryptFile } from './crypto';
+import { generateKeyPair, encryptMessage, decryptMessage, saveKeyPair, getMyPrivateKey, adoptLegacyKeys, adoptRenamedKeys, renameKeys, importKeyFile, keyError, encryptFile, decryptFile } from './crypto';
 import { reportReachable, reportUnreachable } from './connection';
 import { buildEnvelope, parseEnvelope, sanitizeFileName, MAX_FILES_PER_MESSAGE, MAX_FILE_SIZE, MAX_VOICE_SECONDS } from './envelope';
+
 
 
 const FRONTS = [''];
@@ -64,8 +65,14 @@ export const fetchEvents = async (after, { wait = 25, signal } = {}) => {
 
 // Calls: one encrypted signal for another person (the server passes it on and cannot read it), and the STUN/TURN
 // servers that the browser should use. See services/calls.js.
-export const sendCallSignal = async (to, payload, nonce) => {
-  await requestWithFailover('/api/calls/signal', { method: 'post', data: { to, payload, nonce }, headers: authHeader() });
+// `offer` says that this is the first signal of a call ("calling you"): the server then also checks whether the other
+// person takes calls at all. (The signals are encrypted, so the server cannot see that by itself.)
+export const sendCallSignal = async (to, payload, nonce, offer = false) => {
+  await requestWithFailover('/api/calls/signal', {
+    method: 'post',
+    data: { to, payload, nonce, ...(offer ? { offer: true } : {}) },
+    headers: authHeader(),
+  });
 };
 
 export const fetchIceServers = async () => {
@@ -128,10 +135,12 @@ export const loginUser = async (username, password) => {
       localStorage.setItem('activeUsername', response.data.username || username);
       localStorage.setItem('userId', response.data.user_id);
 
-      // Keys saved by an older version (one pair per browser) are moved to this account if they match.
+      // Keys saved by an older version (one pair per browser) are moved to this account if they match. So are keys saved
+      // under an OLD name of the account, when its name was changed on another device: they are found by their public key.
       try {
         const serverPublicKey = await getPublicKeyOf(response.data.user_id);
         await adoptLegacyKeys(response.data.username || username, serverPublicKey);
+        await adoptRenamedKeys(response.data.username || username, serverPublicKey);
       } catch (e) {
         console.warn('Could not check the local keys:', e);
       }
@@ -211,6 +220,66 @@ function clearAvatarCache() {
 }
 
 // Change password. The keys are not affected: they are not derived from the password.
+// Change of the name and / or the e-mail address (the password is always needed). When the name changes, the keys of
+// this browser move to the new name at once, otherwise the messages could no longer be read here.
+export const updateAccount = async ({ username, email, currentPassword }) => {
+  try {
+    const oldName = localStorage.getItem('activeUsername');
+    const response = await requestWithFailover('/api/profile', {
+      method: 'put',
+      data: { username, email, current_password: currentPassword },
+      headers: authHeader(),
+    });
+    const newName = response.data.username;
+    if (newName && oldName !== newName) {
+      renameKeys(oldName, newName);
+      localStorage.setItem('username', newName);
+      localStorage.setItem('activeUsername', newName);
+    }
+    return response.data;
+  } catch (error) {
+    throw new Error(errorMessage(error, 'errors.updateAccount'));
+  }
+};
+
+// Privacy: who may write to me, add me, call me, see my photo; and the people I blocked. See PRIVACY_OPTIONS in the
+// backend. Every call returns the whole state: { message, add, call, photo, blocked: [{ id, username }] }.
+export const getPrivacy = async () => {
+  try {
+    const response = await requestWithFailover('/api/privacy', { method: 'get', headers: authHeader() });
+    return response.data;
+  } catch (error) {
+    throw new Error(errorMessage(error, 'errors.privacy'));
+  }
+};
+
+export const setPrivacy = async (changes) => {
+  try {
+    const response = await requestWithFailover('/api/privacy', { method: 'put', data: changes, headers: authHeader() });
+    return response.data;
+  } catch (error) {
+    throw new Error(errorMessage(error, 'errors.privacy'));
+  }
+};
+
+export const blockUser = async (userId) => {
+  try {
+    const response = await requestWithFailover('/api/blocks', { method: 'post', data: { user_id: userId }, headers: authHeader() });
+    return response.data;
+  } catch (error) {
+    throw new Error(errorMessage(error, 'errors.privacy'));
+  }
+};
+
+export const unblockUser = async (userId) => {
+  try {
+    const response = await requestWithFailover(`/api/blocks/${userId}`, { method: 'delete', headers: authHeader() });
+    return response.data;
+  } catch (error) {
+    throw new Error(errorMessage(error, 'errors.privacy'));
+  }
+};
+
 export const changePassword = async (oldPassword, newPassword, confirmation) => {
   try {
     const response = await requestWithFailover('/api/change-password', {

@@ -134,7 +134,7 @@ function ChatList() {
           >
             <Avatar userId={contact.id} version={contact.avatar_version} name={contact.username} size={44} />
             <div className="contact-text">
-              <h3>{contact.username}</h3>
+              <h3>{contact.username}{contact.blocked && <span className="blocked-badge">{t('chat.blockedBadge')}</span>}</h3>
               <p>{preview(contact)}</p>
             </div>
           </div>

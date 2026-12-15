@@ -56,7 +56,13 @@
         "device_lost": "Le microphone a été déconnecté"
       },
       "deviceLost": "Le microphone a été déconnecté. L’enregistrement a été arrêté."
-    }
+    },
+    "block": "Bloquer",
+    "blockQuestion": "Bloquer {{name}} ?",
+    "blockYes": "Oui, bloquer",
+    "blockNo": "Annuler",
+    "unblock": "Débloquer",
+    "blockedBadge": "Bloqué"
   },
   "chatList": {
     "loading": "Chargement des contacts...",
@@ -127,7 +133,9 @@
       "audio": "Son",
       "notifications": "Notifications",
       "security": "Sécurité",
-      "calls": "Appels"
+      "calls": "Appels",
+      "account": "Compte",
+      "privacy": "Confidentialité"
     },
     "audio": {
       "input": "Microphone",
@@ -171,6 +179,44 @@
       "serversNone": "Aucun serveur STUN ou TURN n’est configuré : les appels fonctionnent au sein d’un même réseau (par exemple le même Wi-Fi).",
       "serversStun": "Un serveur STUN est configuré : les appels fonctionnent généralement par internet. Le serveur STUN voit votre adresse.",
       "serversTurn": "Un relais TURN est configuré : les appels fonctionnent presque partout."
+    },
+    "account": {
+      "name": "Nom",
+      "nameRules": "De 2 à 32 caractères : lettres, chiffres, points, tirets et tirets bas. Vos messages et vos contacts restent avec vous quand le nom change.",
+      "email": "E-mail",
+      "emailNote": "Rien n’est envoyé à cette adresse : elle est seulement conservée avec votre compte.",
+      "password": "Mot de passe actuel",
+      "passwordHelp": "Nécessaire pour changer le nom ou l’e-mail.",
+      "save": "Enregistrer",
+      "saved": "Enregistré",
+      "nothingChanged": "Rien à modifier"
+    },
+    "privacy": {
+      "message": {
+        "title": "Qui peut m’écrire",
+        "everyone": "Tout le monde",
+        "contacts": "Seulement mes contacts"
+      },
+      "add": {
+        "title": "Qui peut m’ajouter à ses contacts",
+        "everyone": "Tout le monde",
+        "nobody": "Personne"
+      },
+      "call": {
+        "title": "Qui peut m’appeler",
+        "contacts": "Mes contacts",
+        "nobody": "Personne"
+      },
+      "photo": {
+        "title": "Qui peut voir ma photo",
+        "contacts": "Mes contacts",
+        "nobody": "Personne"
+      },
+      "tipAdd": "Tant que n’importe qui peut vous ajouter, n’importe qui peut devenir votre contact et vous écrire. Pour contrôler cela, réglez « Qui peut m’ajouter à ses contacts » sur Personne.",
+      "blockedTitle": "Personnes bloquées",
+      "blockedHelp": "Une personne bloquée ne peut ni vous écrire, ni vous appeler, ni vous ajouter, ni voir votre photo. Elle n’est pas informée qu’elle est bloquée.",
+      "blockedNone": "Vous n’avez bloqué personne.",
+      "unblock": "Débloquer"
     }
   },
   "errors": {
@@ -188,7 +234,9 @@
     "downloadFailed": "Impossible de télécharger le fichier",
     "emptyMessage": "Le message est vide",
     "avatarUpload": "Impossible d’enregistrer la photo",
-    "avatarDelete": "Impossible de supprimer la photo"
+    "avatarDelete": "Impossible de supprimer la photo",
+    "updateAccount": "Impossible d’enregistrer les modifications",
+    "privacy": "Impossible de modifier le réglage de confidentialité"
   },
   "serverErrors": {
     "token_missing": "Le jeton est manquant !",
@@ -217,7 +265,13 @@
     "avatar_too_large": "L’image est trop volumineuse",
     "avatar_not_found": "Aucune photo",
     "attachment_invalid": "Une pièce jointe n’est pas valide ou a déjà été utilisée",
-    "too_many_requests": "Trop de requêtes, réessayez dans une minute"
+    "too_many_requests": "Trop de requêtes, réessayez dans une minute",
+    "username_invalid": "Le nom doit comporter de 2 à 32 caractères : lettres, chiffres, points, tirets et tirets bas",
+    "email_invalid": "Saisissez une adresse e-mail valide",
+    "user_blocked": "Vous avez bloqué cette personne. Débloquez-la d’abord",
+    "message_not_allowed": "Cette personne n’accepte pas vos messages",
+    "privacy_invalid": "Réglage de confidentialité invalide",
+    "cannot_block_self": "Vous ne pouvez pas vous bloquer vous-même"
   },
   "changePassword": {
     "title": "Changer le mot de passe",

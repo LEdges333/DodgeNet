@@ -26,7 +26,7 @@
 // come from getCallMedia().
 import i18n from '../i18n';
 import { onEvent, emitLocal } from './events';
-import { getPublicKeyOf, sendCallSignal, fetchIceServers, sendCallLog } from './api';
+import { getPublicKeyOf, sendCallSignal, fetchIceServers, sendCallLog, getPrivacy } from './api';
 import { encryptMessage, decryptMessage, getMyPrivateKey } from './crypto';
 import { getSetting } from './settings';
 import { microphoneConstraints, cameraConstraints } from './devices';
@@ -96,7 +96,7 @@ const validSdp = (sdp) => typeof sdp === 'string' && sdp.startsWith('v=0') && sd
 async function signal(peer, body) {
   const key = await getPublicKeyOf(peer.id);
   const { ciphertext, nonce } = await encryptMessage(JSON.stringify(body), key, getMyPrivateKey());
-  await sendCallSignal(peer.id, ciphertext, nonce);
+  await sendCallSignal(peer.id, ciphertext, nonce, body.type === 'offer');
 }
 
 const send = (s, body) => signal(s.peer, { callId: s.callId, ...body }).catch((error) => console.warn('[calls] signal not sent:', error));
@@ -469,6 +469,18 @@ async function onOffer(from, body, meta) {
   if (!Number.isFinite(body.ts) || Math.abs(Date.now() - body.ts) > CLOCK_TOLERANCE_MS) return;   // too old, or from the future
   remember(body.callId);
   if (!callsSupported()) { signal(from, { type: 'bye', callId: body.callId, reason: 'busy' }).catch(() => {}); return; }
+
+  // The person may not take calls, or may have blocked the caller (the server already refuses most of that, but a
+  // browser that is not ours could still send it): it does not ring and answers as if busy.
+  try {
+    const privacy = await getPrivacy();
+    if (privacy.call === 'nobody' || privacy.blocked.some((blocked) => blocked.id === from.id)) {
+      signal(from, { type: 'bye', callId: body.callId, reason: 'busy' }).catch(() => {});
+      return;
+    }
+  } catch {
+    // the settings cannot be read right now: the call rings (better than a lost call)
+  }
 
   if (state.phase === 'ended') startFresh({});
   if (state.phase !== 'idle') {

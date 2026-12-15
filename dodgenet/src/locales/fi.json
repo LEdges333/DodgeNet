@@ -56,7 +56,13 @@
         "device_lost": "Mikrofoni irtosi"
       },
       "deviceLost": "Mikrofoni irtosi. Tallennus pysäytettiin."
-    }
+    },
+    "block": "Estä",
+    "blockQuestion": "Estetäänkö {{name}}?",
+    "blockYes": "Kyllä, estä",
+    "blockNo": "Peruuta",
+    "unblock": "Poista esto",
+    "blockedBadge": "Estetty"
   },
   "chatList": {
     "loading": "Ladataan yhteystietoja...",
@@ -127,7 +133,9 @@
       "audio": "Ääni",
       "notifications": "Ilmoitukset",
       "security": "Turvallisuus",
-      "calls": "Puhelut"
+      "calls": "Puhelut",
+      "account": "Tili",
+      "privacy": "Yksityisyys"
     },
     "audio": {
       "input": "Mikrofoni",
@@ -171,6 +179,44 @@
       "serversNone": "STUN- tai TURN-palvelimia ei ole määritetty: puhelut toimivat yhden verkon sisällä (esimerkiksi samassa Wi-Fi-verkossa).",
       "serversStun": "STUN-palvelin on määritetty: puhelut toimivat yleensä internetin yli. STUN-palvelin näkee osoitteesi.",
       "serversTurn": "TURN-välityspalvelin on määritetty: puhelut toimivat lähes kaikkialla."
+    },
+    "account": {
+      "name": "Nimi",
+      "nameRules": "2–32 merkkiä: kirjaimia, numeroita, pisteitä, tavuviivoja ja alaviivoja. Viestisi ja yhteystietosi säilyvät nimen vaihtuessa.",
+      "email": "Sähköposti",
+      "emailNote": "Tähän osoitteeseen ei lähetetä mitään: se vain säilytetään tilisi mukana.",
+      "password": "Nykyinen salasana",
+      "passwordHelp": "Tarvitaan nimen tai sähköpostin vaihtamiseen.",
+      "save": "Tallenna",
+      "saved": "Tallennettu",
+      "nothingChanged": "Ei muutettavaa"
+    },
+    "privacy": {
+      "message": {
+        "title": "Kuka voi kirjoittaa minulle",
+        "everyone": "Kaikki",
+        "contacts": "Vain yhteystietoni"
+      },
+      "add": {
+        "title": "Kuka voi lisätä minut yhteystiedoiksi",
+        "everyone": "Kaikki",
+        "nobody": "Ei kukaan"
+      },
+      "call": {
+        "title": "Kuka voi soittaa minulle",
+        "contacts": "Yhteystietoni",
+        "nobody": "Ei kukaan"
+      },
+      "photo": {
+        "title": "Kuka näkee kuvani",
+        "contacts": "Yhteystietoni",
+        "nobody": "Ei kukaan"
+      },
+      "tipAdd": "Niin kauan kuin kuka tahansa voi lisätä sinut, kuka tahansa voi tulla yhteystiedoksesi ja kirjoittaa sinulle. Hallitse tätä asettamalla ”Kuka voi lisätä minut yhteystiedoiksi” arvoon Ei kukaan.",
+      "blockedTitle": "Estetyt henkilöt",
+      "blockedHelp": "Estetty henkilö ei voi kirjoittaa sinulle, soittaa sinulle, lisätä sinua tai nähdä kuvaasi. Hänelle ei kerrota, että hänet on estetty.",
+      "blockedNone": "Et ole estänyt ketään.",
+      "unblock": "Poista esto"
     }
   },
   "errors": {
@@ -188,7 +234,9 @@
     "downloadFailed": "Tiedoston lataaminen epäonnistui",
     "emptyMessage": "Viesti on tyhjä",
     "avatarUpload": "Kuvan tallentaminen epäonnistui",
-    "avatarDelete": "Kuvan poistaminen epäonnistui"
+    "avatarDelete": "Kuvan poistaminen epäonnistui",
+    "updateAccount": "Muutosten tallentaminen epäonnistui",
+    "privacy": "Yksityisyysasetuksen muuttaminen epäonnistui"
   },
   "serverErrors": {
     "token_missing": "Tunniste puuttuu!",
@@ -217,7 +265,13 @@
     "avatar_too_large": "Kuva on liian suuri",
     "avatar_not_found": "Ei kuvaa",
     "attachment_invalid": "Liite ei kelpaa tai se on jo käytetty",
-    "too_many_requests": "Liikaa pyyntöjä, yritä minuutin kuluttua uudelleen"
+    "too_many_requests": "Liikaa pyyntöjä, yritä minuutin kuluttua uudelleen",
+    "username_invalid": "Nimen on oltava 2–32 merkkiä: kirjaimia, numeroita, pisteitä, tavuviivoja ja alaviivoja",
+    "email_invalid": "Anna kelvollinen sähköpostiosoite",
+    "user_blocked": "Olet estänyt tämän henkilön. Poista ensin esto",
+    "message_not_allowed": "Tämä henkilö ei ota vastaan viestejäsi",
+    "privacy_invalid": "Virheellinen yksityisyysasetus",
+    "cannot_block_self": "Et voi estää itseäsi"
   },
   "changePassword": {
     "title": "Salasanan vaihto",

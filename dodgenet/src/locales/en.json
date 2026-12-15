@@ -56,7 +56,13 @@
         "device_lost": "The microphone was disconnected"
       },
       "deviceLost": "The microphone was disconnected. The recording was stopped."
-    }
+    },
+    "block": "Block",
+    "blockQuestion": "Block {{name}}?",
+    "blockYes": "Yes, block",
+    "blockNo": "Cancel",
+    "unblock": "Unblock",
+    "blockedBadge": "Blocked"
   },
   "chatList": {
     "loading": "Loading contacts...",
@@ -127,7 +133,9 @@
       "audio": "Sound",
       "notifications": "Notifications",
       "security": "Security",
-      "calls": "Calls"
+      "calls": "Calls",
+      "account": "Account",
+      "privacy": "Privacy"
     },
     "audio": {
       "input": "Microphone",
@@ -171,6 +179,44 @@
       "serversNone": "No STUN or TURN servers are configured: calls work inside one network (for example the same Wi-Fi).",
       "serversStun": "A STUN server is configured: calls usually work over the internet. The STUN server sees your address.",
       "serversTurn": "A TURN relay is configured: calls work almost everywhere."
+    },
+    "account": {
+      "name": "Name",
+      "nameRules": "2 to 32 characters: letters, digits, dots, hyphens and underscores. Your messages and contacts stay with you when the name changes.",
+      "email": "E-mail",
+      "emailNote": "Nothing is sent to this address: it is only kept with your account.",
+      "password": "Current password",
+      "passwordHelp": "Needed to change the name or the e-mail.",
+      "save": "Save",
+      "saved": "Saved",
+      "nothingChanged": "Nothing to change"
+    },
+    "privacy": {
+      "message": {
+        "title": "Who can write to me",
+        "everyone": "Everyone",
+        "contacts": "Only my contacts"
+      },
+      "add": {
+        "title": "Who can add me to contacts",
+        "everyone": "Everyone",
+        "nobody": "Nobody"
+      },
+      "call": {
+        "title": "Who can call me",
+        "contacts": "My contacts",
+        "nobody": "Nobody"
+      },
+      "photo": {
+        "title": "Who can see my photo",
+        "contacts": "My contacts",
+        "nobody": "Nobody"
+      },
+      "tipAdd": "While anyone can add you, anyone can become your contact and write to you. To control that, set “Who can add me to contacts” to Nobody.",
+      "blockedTitle": "Blocked people",
+      "blockedHelp": "A blocked person cannot write to you, call you, add you or see your photo. They are not told that they are blocked.",
+      "blockedNone": "You have not blocked anyone.",
+      "unblock": "Unblock"
     }
   },
   "errors": {
@@ -188,7 +234,9 @@
     "downloadFailed": "Could not download the file",
     "emptyMessage": "The message is empty",
     "avatarUpload": "Could not save the photo",
-    "avatarDelete": "Could not remove the photo"
+    "avatarDelete": "Could not remove the photo",
+    "updateAccount": "Could not save the changes",
+    "privacy": "Could not change the privacy setting"
   },
   "serverErrors": {
     "token_missing": "The token is missing!",
@@ -217,7 +265,13 @@
     "avatar_too_large": "The image is too large",
     "avatar_not_found": "No photo",
     "attachment_invalid": "An attachment is not valid or was already used",
-    "too_many_requests": "Too many requests, try again in a minute"
+    "too_many_requests": "Too many requests, try again in a minute",
+    "username_invalid": "The name must be 2 to 32 characters: letters, digits, dots, hyphens and underscores",
+    "email_invalid": "Enter a valid e-mail address",
+    "user_blocked": "You blocked this person. Unblock them first",
+    "message_not_allowed": "This person does not accept messages from you",
+    "privacy_invalid": "Wrong privacy setting",
+    "cannot_block_self": "You cannot block yourself"
   },
   "changePassword": {
     "title": "Change password",

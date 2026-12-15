@@ -56,7 +56,13 @@
         "device_lost": "マイクが切断されました"
       },
       "deviceLost": "マイクが切断されました。録音を停止しました。"
-    }
+    },
+    "block": "ブロック",
+    "blockQuestion": "{{name}} さんをブロックしますか？",
+    "blockYes": "はい、ブロック",
+    "blockNo": "キャンセル",
+    "unblock": "ブロック解除",
+    "blockedBadge": "ブロック中"
   },
   "chatList": {
     "loading": "連絡先を読み込み中...",
@@ -127,7 +133,9 @@
       "audio": "サウンド",
       "notifications": "通知",
       "security": "セキュリティ",
-      "calls": "通話"
+      "calls": "通話",
+      "account": "アカウント",
+      "privacy": "プライバシー"
     },
     "audio": {
       "input": "マイク",
@@ -171,6 +179,44 @@
       "serversNone": "STUN / TURN サーバーが設定されていません。通話は同じネットワーク内（例：同じ Wi-Fi）で動作します。",
       "serversStun": "STUN サーバーが設定されています。通話は通常インターネット越しに動作します。STUN サーバーにはあなたのアドレスが見えます。",
       "serversTurn": "TURN 中継が設定されています。通話はほぼどこでも動作します。"
+    },
+    "account": {
+      "name": "名前",
+      "nameRules": "2〜32文字：文字、数字、ピリオド、ハイフン、アンダースコア。名前を変えても、メッセージと連絡先はそのまま残ります。",
+      "email": "メールアドレス",
+      "emailNote": "このアドレスには何も送信されません。アカウントと一緒に保存されるだけです。",
+      "password": "現在のパスワード",
+      "passwordHelp": "名前またはメールアドレスの変更に必要です。",
+      "save": "保存",
+      "saved": "保存しました",
+      "nothingChanged": "変更はありません"
+    },
+    "privacy": {
+      "message": {
+        "title": "メッセージを送れる人",
+        "everyone": "全員",
+        "contacts": "連絡先のみ"
+      },
+      "add": {
+        "title": "連絡先に追加できる人",
+        "everyone": "全員",
+        "nobody": "誰も追加できない"
+      },
+      "call": {
+        "title": "通話をかけられる人",
+        "contacts": "連絡先",
+        "nobody": "誰もかけられない"
+      },
+      "photo": {
+        "title": "写真を見られる人",
+        "contacts": "連絡先",
+        "nobody": "誰も見られない"
+      },
+      "tipAdd": "誰でもあなたを追加できる間は、誰でもあなたの連絡先になってメッセージを送れます。これを制御するには、「連絡先に追加できる人」を「誰も追加できない」にしてください。",
+      "blockedTitle": "ブロックした人",
+      "blockedHelp": "ブロックした人は、メッセージ、通話、追加、写真の閲覧ができません。ブロックされたことは本人に通知されません。",
+      "blockedNone": "ブロックしている人はいません。",
+      "unblock": "ブロック解除"
     }
   },
   "errors": {
@@ -188,7 +234,9 @@
     "downloadFailed": "ファイルをダウンロードできませんでした",
     "emptyMessage": "メッセージが空です",
     "avatarUpload": "写真を保存できませんでした",
-    "avatarDelete": "写真を削除できませんでした"
+    "avatarDelete": "写真を削除できませんでした",
+    "updateAccount": "変更を保存できませんでした",
+    "privacy": "プライバシー設定を変更できませんでした"
   },
   "serverErrors": {
     "token_missing": "トークンがありません！",
@@ -217,7 +265,13 @@
     "avatar_too_large": "画像が大きすぎます",
     "avatar_not_found": "写真がありません",
     "attachment_invalid": "添付ファイルが無効か、すでに使用されています",
-    "too_many_requests": "リクエストが多すぎます。1分後にもう一度お試しください"
+    "too_many_requests": "リクエストが多すぎます。1分後にもう一度お試しください",
+    "username_invalid": "名前は2〜32文字で、文字、数字、ピリオド、ハイフン、アンダースコアが使えます",
+    "email_invalid": "有効なメールアドレスを入力してください",
+    "user_blocked": "この人をブロックしています。先にブロックを解除してください",
+    "message_not_allowed": "この人はあなたからのメッセージを受け付けていません",
+    "privacy_invalid": "プライバシー設定の値が正しくありません",
+    "cannot_block_self": "自分自身をブロックすることはできません"
   },
   "changePassword": {
     "title": "パスワードを変更",

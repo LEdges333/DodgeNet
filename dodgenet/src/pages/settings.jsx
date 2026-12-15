@@ -7,6 +7,8 @@ import KeyBackup from '../components/KeyBackup';
 import AudioSettings from '../components/settings/AudioSettings';
 import NotificationSettings from '../components/settings/NotificationSettings';
 import CallSettings from '../components/settings/CallSettings';
+import AccountSettings from '../components/settings/AccountSettings';
+import PrivacySettings from '../components/settings/PrivacySettings';
 import '../App.css';
 
 function GeneralSettings() {
@@ -65,7 +67,10 @@ function Settings() {
 
   const isLoggedIn = Boolean(localStorage.getItem('token') && localStorage.getItem('activeUsername'));
   // Calls and the keys belong to the account that is logged in
-  const tabs = ['general', 'audio', ...(isLoggedIn ? ['calls'] : []), 'notifications', ...(isLoggedIn ? ['security'] : [])];
+  const tabs = [
+    'general', ...(isLoggedIn ? ['account'] : []), 'audio', ...(isLoggedIn ? ['calls'] : []), 'notifications',
+    ...(isLoggedIn ? ['privacy', 'security'] : []),
+  ];
   const requested = location.hash.slice(1);
   const active = tabs.includes(requested) ? requested : 'general';
 
@@ -111,7 +116,9 @@ function Settings() {
       <div className="settings-panel" role="tabpanel" id={`panel-${active}`} aria-labelledby={`tab-${active}`}>
         {active === 'general' && <GeneralSettings />}
         {active === 'audio' && <AudioSettings />}
+        {active === 'account' && <AccountSettings />}
         {active === 'calls' && <CallSettings />}
+        {active === 'privacy' && <PrivacySettings />}
         {active === 'notifications' && <NotificationSettings />}
         {active === 'security' && <SecuritySettings />}
       </div>

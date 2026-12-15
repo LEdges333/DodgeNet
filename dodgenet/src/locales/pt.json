@@ -56,7 +56,13 @@
         "device_lost": "O microfone foi desconectado"
       },
       "deviceLost": "O microfone foi desconectado. A gravação foi interrompida."
-    }
+    },
+    "block": "Bloquear",
+    "blockQuestion": "Bloquear {{name}}?",
+    "blockYes": "Sim, bloquear",
+    "blockNo": "Cancelar",
+    "unblock": "Desbloquear",
+    "blockedBadge": "Bloqueado"
   },
   "chatList": {
     "loading": "Carregando contatos...",
@@ -127,7 +133,9 @@
       "audio": "Som",
       "notifications": "Notificações",
       "security": "Segurança",
-      "calls": "Chamadas"
+      "calls": "Chamadas",
+      "account": "Conta",
+      "privacy": "Privacidade"
     },
     "audio": {
       "input": "Microfone",
@@ -171,6 +179,44 @@
       "serversNone": "Nenhum servidor STUN ou TURN está configurado: as chamadas funcionam dentro de uma mesma rede (por exemplo, o mesmo Wi-Fi).",
       "serversStun": "Um servidor STUN está configurado: as chamadas costumam funcionar pela internet. O servidor STUN vê o seu endereço.",
       "serversTurn": "Um relay TURN está configurado: as chamadas funcionam quase em qualquer lugar."
+    },
+    "account": {
+      "name": "Nome",
+      "nameRules": "De 2 a 32 caracteres: letras, dígitos, pontos, hifens e sublinhados. Suas mensagens e contatos continuam com você quando o nome muda.",
+      "email": "E-mail",
+      "emailNote": "Nada é enviado para este endereço: ele só é guardado com a sua conta.",
+      "password": "Senha atual",
+      "passwordHelp": "Necessária para alterar o nome ou o e-mail.",
+      "save": "Salvar",
+      "saved": "Salvo",
+      "nothingChanged": "Nada para alterar"
+    },
+    "privacy": {
+      "message": {
+        "title": "Quem pode me escrever",
+        "everyone": "Todos",
+        "contacts": "Somente meus contatos"
+      },
+      "add": {
+        "title": "Quem pode me adicionar aos contatos",
+        "everyone": "Todos",
+        "nobody": "Ninguém"
+      },
+      "call": {
+        "title": "Quem pode me ligar",
+        "contacts": "Meus contatos",
+        "nobody": "Ninguém"
+      },
+      "photo": {
+        "title": "Quem pode ver minha foto",
+        "contacts": "Meus contatos",
+        "nobody": "Ninguém"
+      },
+      "tipAdd": "Enquanto qualquer pessoa puder adicionar você, qualquer pessoa pode virar seu contato e escrever para você. Para controlar isso, defina «Quem pode me adicionar aos contatos» como Ninguém.",
+      "blockedTitle": "Pessoas bloqueadas",
+      "blockedHelp": "Uma pessoa bloqueada não pode escrever para você, ligar, adicionar você nem ver sua foto. Ela não é avisada de que foi bloqueada.",
+      "blockedNone": "Você não bloqueou ninguém.",
+      "unblock": "Desbloquear"
     }
   },
   "errors": {
@@ -188,7 +234,9 @@
     "downloadFailed": "Não foi possível baixar o arquivo",
     "emptyMessage": "A mensagem está vazia",
     "avatarUpload": "Não foi possível salvar a foto",
-    "avatarDelete": "Não foi possível remover a foto"
+    "avatarDelete": "Não foi possível remover a foto",
+    "updateAccount": "Não foi possível salvar as alterações",
+    "privacy": "Não foi possível alterar a configuração de privacidade"
   },
   "serverErrors": {
     "token_missing": "O token está ausente!",
@@ -217,7 +265,13 @@
     "avatar_too_large": "A imagem é muito grande",
     "avatar_not_found": "Sem foto",
     "attachment_invalid": "Um anexo não é válido ou já foi usado",
-    "too_many_requests": "Muitas solicitações, tente novamente em um minuto"
+    "too_many_requests": "Muitas solicitações, tente novamente em um minuto",
+    "username_invalid": "O nome deve ter de 2 a 32 caracteres: letras, dígitos, pontos, hifens e sublinhados",
+    "email_invalid": "Digite um endereço de e-mail válido",
+    "user_blocked": "Você bloqueou esta pessoa. Desbloqueie-a primeiro",
+    "message_not_allowed": "Esta pessoa não aceita mensagens suas",
+    "privacy_invalid": "Configuração de privacidade inválida",
+    "cannot_block_self": "Você não pode bloquear a si mesmo"
   },
   "changePassword": {
     "title": "Alterar senha",

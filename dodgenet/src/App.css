@@ -1541,3 +1541,106 @@ body,
 .call-entry.outcome-failed {
   color: #ef4444;
 }
+
+/* Privacy, account, blocking */
+
+.privacy-group {
+  margin: 0;
+  padding: 12px 10px;
+  border: none;
+  border-bottom: 1px solid var(--border);
+}
+
+.privacy-group legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.privacy-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.privacy-option input {
+  accent-color: var(--accent);
+}
+
+.privacy-tip {
+  margin: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: var(--field);
+}
+
+.blocked-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 10px;
+}
+
+.blocked-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.privacy-settings h3.settings-subtitle {
+  margin: 18px 10px 4px;
+}
+
+.privacy-settings > .settings-hint {
+  margin: 4px 10px;
+}
+
+.blocked-badge {
+  margin-inline-start: 8px;
+  padding: 1px 8px;
+  border-radius: 8px;
+  background-color: var(--field);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  vertical-align: middle;
+}
+
+.header-text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.header-text-button.danger {
+  border-color: #ef4444;
+  color: #ef4444;
+}
+
+.block-confirm {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.header-problem {
+  font-size: 12px;
+}
+
+.account-form .settings-input {
+  width: 100%;
+  max-width: 420px;
+}

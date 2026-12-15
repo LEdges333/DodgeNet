@@ -56,7 +56,13 @@
         "device_lost": "Das Mikrofon wurde getrennt"
       },
       "deviceLost": "Das Mikrofon wurde getrennt. Die Aufnahme wurde beendet."
-    }
+    },
+    "block": "Blockieren",
+    "blockQuestion": "{{name}} blockieren?",
+    "blockYes": "Ja, blockieren",
+    "blockNo": "Abbrechen",
+    "unblock": "Blockierung aufheben",
+    "blockedBadge": "Blockiert"
   },
   "chatList": {
     "loading": "Kontakte werden geladen...",
@@ -127,7 +133,9 @@
       "audio": "Ton",
       "notifications": "Benachrichtigungen",
       "security": "Sicherheit",
-      "calls": "Anrufe"
+      "calls": "Anrufe",
+      "account": "Konto",
+      "privacy": "Privatsphäre"
     },
     "audio": {
       "input": "Mikrofon",
@@ -171,6 +179,44 @@
       "serversNone": "Es sind keine STUN- oder TURN-Server eingerichtet: Anrufe funktionieren innerhalb eines Netzwerks (zum Beispiel im selben WLAN).",
       "serversStun": "Ein STUN-Server ist eingerichtet: Anrufe funktionieren meist über das Internet. Der STUN-Server sieht deine Adresse.",
       "serversTurn": "Ein TURN-Relay ist eingerichtet: Anrufe funktionieren fast überall."
+    },
+    "account": {
+      "name": "Name",
+      "nameRules": "2 bis 32 Zeichen: Buchstaben, Ziffern, Punkte, Bindestriche und Unterstriche. Deine Nachrichten und Kontakte bleiben bei dir, wenn sich der Name ändert.",
+      "email": "E-Mail",
+      "emailNote": "An diese Adresse wird nichts gesendet: Sie wird nur mit deinem Konto gespeichert.",
+      "password": "Aktuelles Passwort",
+      "passwordHelp": "Nötig, um den Namen oder die E-Mail zu ändern.",
+      "save": "Speichern",
+      "saved": "Gespeichert",
+      "nothingChanged": "Nichts zu ändern"
+    },
+    "privacy": {
+      "message": {
+        "title": "Wer darf mir schreiben",
+        "everyone": "Alle",
+        "contacts": "Nur meine Kontakte"
+      },
+      "add": {
+        "title": "Wer darf mich zu Kontakten hinzufügen",
+        "everyone": "Alle",
+        "nobody": "Niemand"
+      },
+      "call": {
+        "title": "Wer darf mich anrufen",
+        "contacts": "Meine Kontakte",
+        "nobody": "Niemand"
+      },
+      "photo": {
+        "title": "Wer darf mein Foto sehen",
+        "contacts": "Meine Kontakte",
+        "nobody": "Niemand"
+      },
+      "tipAdd": "Solange dich jeder hinzufügen kann, kann jeder dein Kontakt werden und dir schreiben. Um das zu steuern, stelle „Wer darf mich zu Kontakten hinzufügen“ auf Niemand.",
+      "blockedTitle": "Blockierte Personen",
+      "blockedHelp": "Eine blockierte Person kann dir nicht schreiben, dich nicht anrufen, dich nicht hinzufügen und dein Foto nicht sehen. Sie erfährt nicht, dass sie blockiert ist.",
+      "blockedNone": "Du hast niemanden blockiert.",
+      "unblock": "Blockierung aufheben"
     }
   },
   "errors": {
@@ -188,7 +234,9 @@
     "downloadFailed": "Die Datei konnte nicht heruntergeladen werden",
     "emptyMessage": "Die Nachricht ist leer",
     "avatarUpload": "Das Foto konnte nicht gespeichert werden",
-    "avatarDelete": "Das Foto konnte nicht entfernt werden"
+    "avatarDelete": "Das Foto konnte nicht entfernt werden",
+    "updateAccount": "Die Änderungen konnten nicht gespeichert werden",
+    "privacy": "Die Privatsphäre-Einstellung konnte nicht geändert werden"
   },
   "serverErrors": {
     "token_missing": "Das Token fehlt!",
@@ -217,7 +265,13 @@
     "avatar_too_large": "Das Bild ist zu groß",
     "avatar_not_found": "Kein Foto",
     "attachment_invalid": "Ein Anhang ist ungültig oder wurde bereits verwendet",
-    "too_many_requests": "Zu viele Anfragen, versuche es in einer Minute erneut"
+    "too_many_requests": "Zu viele Anfragen, versuche es in einer Minute erneut",
+    "username_invalid": "Der Name muss 2 bis 32 Zeichen lang sein: Buchstaben, Ziffern, Punkte, Bindestriche und Unterstriche",
+    "email_invalid": "Gib eine gültige E-Mail-Adresse ein",
+    "user_blocked": "Du hast diese Person blockiert. Hebe zuerst die Blockierung auf",
+    "message_not_allowed": "Diese Person nimmt keine Nachrichten von dir an",
+    "privacy_invalid": "Ungültige Privatsphäre-Einstellung",
+    "cannot_block_self": "Du kannst dich nicht selbst blockieren"
   },
   "changePassword": {
     "title": "Passwort ändern",
