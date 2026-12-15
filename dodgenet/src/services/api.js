@@ -6,10 +6,12 @@ import { reportReachable, reportUnreachable } from './connection';
 import { buildEnvelope, parseEnvelope, sanitizeFileName, MAX_FILES_PER_MESSAGE, MAX_FILE_SIZE, MAX_VOICE_SECONDS } from './envelope';
 
 
-
+const FRONTS = [''];
+/* 
 const FRONTS = [
   'http://localhost:5000',
 ];
+*/
 
 /*
  * A universal wrapper around axios that tries multiple frontends in case of unavailability.
