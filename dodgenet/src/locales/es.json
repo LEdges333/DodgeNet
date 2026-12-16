@@ -246,7 +246,11 @@
       "always": "Siempre",
       "help": "Fotos y sonidos que se cargan sin tocar, si no superan el tamaño elegido. Lo demás espera a que toques «Toca para cargar». Los archivos nunca se guardan solos: siempre hace falta tocar.",
       "pausedPower": "La carga automática está en pausa: el ahorro de energía está activado.",
-      "pausedSaver": "La carga automática está en pausa: el ahorro de datos de tu navegador está activado."
+      "pausedSaver": "La carga automática está en pausa: el ahorro de datos de tu navegador está activado.",
+      "saveMode": "Guardado de archivos",
+      "saveBrowser": "En la carpeta de descargas del navegador",
+      "saveAsk": "Preguntar dónde guardar cada archivo",
+      "saveUnsupported": "Tu navegador no puede preguntar dónde guardar un archivo (funciona en Chrome, Edge y Opera en ordenador), así que los archivos van a su carpeta de descargas."
     }
   },
   "errors": {
@@ -388,5 +392,18 @@
   },
   "toast": {
     "close": "Cerrar"
+  },
+  "downloads": {
+    "title": "Descargas",
+    "saved": "Guardado: {{name}}",
+    "writeFailed": "No se pudo guardar el archivo en el lugar elegido.",
+    "cancel": "Cancelar",
+    "retry": "Reintentar",
+    "clear": "Vaciar la lista",
+    "empty": "Todavía no se ha descargado nada en esta sesión.",
+    "note": "La lista se conserva solo hasta que cierres o recargues la página.",
+    "done": "Guardado",
+    "failed": "Error",
+    "canceled": "Cancelado"
   }
 }

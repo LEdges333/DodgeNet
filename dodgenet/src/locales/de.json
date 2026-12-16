@@ -246,7 +246,11 @@
       "always": "Immer",
       "help": "Fotos und Töne, die ohne Antippen geladen werden, wenn sie nicht größer als die gewählte Größe sind. Alles andere wartet auf „Zum Laden tippen“. Dateien werden nie von selbst gespeichert: Sie brauchen immer ein Antippen.",
       "pausedPower": "Das automatische Laden ist gerade pausiert: Der Energiesparmodus ist an.",
-      "pausedSaver": "Das automatische Laden ist gerade pausiert: In deinem Browser ist der Datensparmodus an."
+      "pausedSaver": "Das automatische Laden ist gerade pausiert: In deinem Browser ist der Datensparmodus an.",
+      "saveMode": "Dateien speichern",
+      "saveBrowser": "Im Download-Ordner des Browsers",
+      "saveAsk": "Bei jeder Datei nach dem Speicherort fragen",
+      "saveUnsupported": "Dein Browser kann nicht nach dem Speicherort fragen (das funktioniert in Chrome, Edge und Opera auf dem Computer), deshalb landen Dateien in seinem Download-Ordner."
     }
   },
   "errors": {
@@ -388,5 +392,18 @@
   },
   "toast": {
     "close": "Schließen"
+  },
+  "downloads": {
+    "title": "Downloads",
+    "saved": "Gespeichert: {{name}}",
+    "writeFailed": "Die Datei konnte nicht am gewählten Ort gespeichert werden.",
+    "cancel": "Abbrechen",
+    "retry": "Erneut versuchen",
+    "clear": "Liste leeren",
+    "empty": "In dieser Sitzung wurde noch nichts heruntergeladen.",
+    "note": "Die Liste bleibt nur erhalten, bis du die Seite schließt oder neu lädst.",
+    "done": "Gespeichert",
+    "failed": "Fehlgeschlagen",
+    "canceled": "Abgebrochen"
   }
 }

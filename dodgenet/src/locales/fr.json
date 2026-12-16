@@ -246,7 +246,11 @@
       "always": "Toujours",
       "help": "Les photos et les sons chargés sans appui, s’ils ne dépassent pas la taille choisie. Le reste attend un appui sur « Appuyez pour charger ». Les fichiers ne sont jamais enregistrés automatiquement : ils demandent toujours un appui.",
       "pausedPower": "Le chargement automatique est suspendu : l’économie d’énergie est activée.",
-      "pausedSaver": "Le chargement automatique est suspendu : l’économiseur de données de votre navigateur est activé."
+      "pausedSaver": "Le chargement automatique est suspendu : l’économiseur de données de votre navigateur est activé.",
+      "saveMode": "Enregistrement des fichiers",
+      "saveBrowser": "Dans le dossier de téléchargements du navigateur",
+      "saveAsk": "Demander où enregistrer chaque fichier",
+      "saveUnsupported": "Votre navigateur ne peut pas demander où enregistrer un fichier (cela fonctionne dans Chrome, Edge et Opera sur ordinateur) : les fichiers vont donc dans son dossier de téléchargements."
     }
   },
   "errors": {
@@ -388,5 +392,18 @@
   },
   "toast": {
     "close": "Fermer"
+  },
+  "downloads": {
+    "title": "Téléchargements",
+    "saved": "Enregistré : {{name}}",
+    "writeFailed": "Impossible d’enregistrer le fichier à l’emplacement choisi.",
+    "cancel": "Annuler",
+    "retry": "Réessayer",
+    "clear": "Vider la liste",
+    "empty": "Rien n’a encore été téléchargé pendant cette session.",
+    "note": "La liste n’est conservée que jusqu’à la fermeture ou au rechargement de la page.",
+    "done": "Enregistré",
+    "failed": "Échec",
+    "canceled": "Annulé"
   }
 }

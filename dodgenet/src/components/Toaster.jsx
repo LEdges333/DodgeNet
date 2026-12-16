@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CircleAlert, CircleCheck, Info, X } from 'lucide-react';
 import { subscribeToasts, toast } from '../services/toast';
+import { useDownloads } from '../services/downloads';
+import DownloadRow from './DownloadRow';
 
 const MAX_VISIBLE = 3;
 
@@ -42,11 +44,13 @@ function Toast({ item, closeLabel }) {
   );
 }
 
-// Shows the notifications of services/toast.js. Mounted once, in main.jsx, so it survives every change of the page
-// (for example "Welcome!" is shown right after the move from the login page to the chats).
+// Shows the notifications of services/toast.js and, above them, the files that are being downloaded right now
+// (with the progress and a cancel button; the whole list is in Settings -> Data). Mounted once, in main.jsx,
+// so it survives every change of the page (for example "Welcome!" is shown right after the move from the login page to the chats).
 function Toaster() {
   const { t } = useTranslation();
   const [items, setItems] = useState([]);
+  const active = useDownloads().filter((download) => download.status === 'downloading');
 
   useEffect(() => subscribeToasts((event) => {
     if (event.type === 'remove') {
@@ -60,10 +64,17 @@ function Toaster() {
     });
   }), []);
 
-  if (items.length === 0) return null;
+  if (items.length === 0 && active.length === 0) return null;
 
   return (
     <div className="toast-region">
+      {active.length > 0 && (
+        <div className="downloads-card" aria-label={t('downloads.title')}>
+          {active.map((download) => (
+            <DownloadRow key={download.id} item={download} />
+          ))}
+        </div>
+      )}
       {items.map((item) => (
         <Toast key={item.id} item={item} closeLabel={t('toast.close')} />
       ))}

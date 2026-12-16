@@ -20,6 +20,7 @@ export const DEFAULTS = {
   'animations': 'on',          // "on" | "off": smooth transitions and moving elements
   'autoload-images': 'always', // "never" | "1" | "5" | "always": photos up to that many MB appear without a tap
   'autoload-audio': '5',       // the same for voice messages and sound files (they are loaded in advance, so "play" is instant)
+  'save-mode': 'browser',      // "browser" (the downloads folder of the browser) | "ask" (the person chooses where each file goes)
   'power-saving': 'auto',      // "off" | "auto" (when the battery is low) | "on": saves the battery, see services/power.js
 };
 

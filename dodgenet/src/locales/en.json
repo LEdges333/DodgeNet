@@ -246,7 +246,11 @@
       "always": "Always",
       "help": "Photos and sounds that are downloaded without a tap, when they are not larger than the chosen size. Everything else waits for a tap on “Tap to load”. Files are never saved by themselves: they always need a tap.",
       "pausedPower": "Automatic download is paused now: power saving is on.",
-      "pausedSaver": "Automatic download is paused now: data saver is on in your browser."
+      "pausedSaver": "Automatic download is paused now: data saver is on in your browser.",
+      "saveMode": "Saving files",
+      "saveBrowser": "To the browser’s downloads folder",
+      "saveAsk": "Ask where to save each file",
+      "saveUnsupported": "Your browser cannot ask where to save a file (this works in Chrome, Edge and Opera on a computer), so files go to its downloads folder."
     }
   },
   "errors": {
@@ -388,5 +392,18 @@
   },
   "toast": {
     "close": "Close"
+  },
+  "downloads": {
+    "title": "Downloads",
+    "saved": "Saved: {{name}}",
+    "writeFailed": "Could not save the file to the chosen place.",
+    "cancel": "Cancel",
+    "retry": "Try again",
+    "clear": "Clear the list",
+    "empty": "Nothing has been downloaded in this session yet.",
+    "note": "The list is kept only until you close or reload the page.",
+    "done": "Saved",
+    "failed": "Failed",
+    "canceled": "Cancelled"
   }
 }

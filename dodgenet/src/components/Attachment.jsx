@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { File as FileIcon, Download } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { downloadAttachment } from '../services/api';
+import { saveAttachment } from '../services/downloads';
 import { isInlineImage, isInlineAudio } from '../services/envelope';
 import AudioPlayer from './AudioPlayer';
 import { formatSize } from '../utils/format';
@@ -86,25 +87,10 @@ function Attachment({ file }) {
 
   const handleDownload = async () => {
     setBusy(true);
-    setFailed(false);
     try {
-      let href = imageUrl ?? audioUrl.current;
-      let temporary = false;
-      if (!href) {
-        // Not an octet-stream blob of the sender's choosing: whatever the type says, it is saved as a file.
-        const bytes = await downloadAttachment(file);
-        href = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
-        temporary = true;
-      }
-      const link = document.createElement('a');
-      link.href = href;
-      link.download = file.name;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      if (temporary) setTimeout(() => URL.revokeObjectURL(href), 1000);
-    } catch {
-      setFailed(true);
+      // The photo or the sound that is already on the screen is saved without a second download. The progress,
+      // the cancel button and the result are shown by the downloads list (services/downloads.js).
+      await saveAttachment(file, { href: imageUrl ?? audioUrl.current });
     } finally {
       setBusy(false);
     }

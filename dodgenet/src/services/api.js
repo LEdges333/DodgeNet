@@ -448,8 +448,14 @@ async function uploadAttachment(recipientId, encryptedBytes) {
   }
 }
 
+// The size of the encrypted file on the server: the header (24 bytes), the file, and 17 bytes of authentication for every
+// 64 KiB chunk (see encryptFile in crypto.js). Used for the progress when the server does not say the size itself.
+const expectedEncryptedSize = (size) => 24 + size + Math.ceil(size / 65536) * 17;
+
 // Downloads and decrypts an attachment described in a message envelope. Returns a Uint8Array.
-export const downloadAttachment = async (file) => {
+//   signal      an AbortController's signal: aborting it stops the download (the error is the cancel error of axios)
+//   onProgress  called with a number from 0 to 1 while the encrypted file is arriving
+export const downloadAttachment = async (file, { signal, onProgress } = {}) => {
   let response;
   try {
     response = await requestWithFailover(`/api/attachments/${file.id}`, {
@@ -458,8 +464,13 @@ export const downloadAttachment = async (file) => {
       responseType: 'arraybuffer',
       timeout: 120000,
       maxContentLength: Infinity,
+      signal,
+      onDownloadProgress: onProgress
+        ? (event) => onProgress(Math.min(1, event.loaded / (event.total || expectedEncryptedSize(file.size))))
+        : undefined,
     });
   } catch (error) {
+    if (axios.isCancel(error)) throw error;   // the person cancelled: not a failure to translate
     throw new Error(errorMessage(error, 'errors.downloadFailed'));
   }
 

@@ -246,7 +246,11 @@
       "always": "Aina",
       "help": "Kuvat ja äänet, jotka ladataan ilman napautusta, jos ne eivät ole valittua kokoa suurempia. Muut odottavat napautusta kohdassa ”Lataa napauttamalla”. Tiedostoja ei koskaan tallenneta itsestään: ne vaativat aina napautuksen.",
       "pausedPower": "Automaattinen lataus on nyt tauolla: virransäästö on päällä.",
-      "pausedSaver": "Automaattinen lataus on nyt tauolla: selaimen datansäästö on päällä."
+      "pausedSaver": "Automaattinen lataus on nyt tauolla: selaimen datansäästö on päällä.",
+      "saveMode": "Tiedostojen tallennus",
+      "saveBrowser": "Selaimen latauskansioon",
+      "saveAsk": "Kysy tallennuspaikka jokaiselle tiedostolle",
+      "saveUnsupported": "Selaimesi ei osaa kysyä tallennuspaikkaa (tämä toimii tietokoneen Chromessa, Edgessä ja Operassa), joten tiedostot menevät sen latauskansioon."
     }
   },
   "errors": {
@@ -388,5 +392,18 @@
   },
   "toast": {
     "close": "Sulje"
+  },
+  "downloads": {
+    "title": "Lataukset",
+    "saved": "Tallennettu: {{name}}",
+    "writeFailed": "Tiedostoa ei voitu tallentaa valittuun paikkaan.",
+    "cancel": "Peruuta",
+    "retry": "Yritä uudelleen",
+    "clear": "Tyhjennä luettelo",
+    "empty": "Tässä istunnossa ei ole vielä ladattu mitään.",
+    "note": "Luettelo säilyy vain, kunnes suljet tai lataat sivun uudelleen.",
+    "done": "Tallennettu",
+    "failed": "Epäonnistui",
+    "canceled": "Peruutettu"
   }
 }
