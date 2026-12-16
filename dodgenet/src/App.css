@@ -469,6 +469,30 @@ html, body, #root {
   border-radius: 8px;
 }
 
+/* A photo that is not downloaded by itself: a tap loads it */
+.attachment-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 96px;
+  margin-bottom: 6px;
+  padding: 12px;
+  border: 1px dashed currentColor;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.attachment-placeholder:hover,
+.attachment-placeholder:focus-visible {
+  background: rgba(127, 127, 127, 0.15);
+}
+
 .attachment-file {
   display: flex;
   align-items: center;
@@ -1736,4 +1760,14 @@ body,
   select {
     font-size: 16px !important;
   }
+}
+
+/* Animations off: by the person (Settings -> Animations and battery) or by the power saving (services/power.js).
+   The same as `prefers-reduced-motion` of the system, which the small blocks above already honour. */
+:root[data-motion="reduced"] *,
+:root[data-motion="reduced"] *::before,
+:root[data-motion="reduced"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
 }

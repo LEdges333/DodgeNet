@@ -62,7 +62,8 @@
     "blockYes": "是，屏蔽",
     "blockNo": "取消",
     "unblock": "取消屏蔽",
-    "blockedBadge": "已屏蔽"
+    "blockedBadge": "已屏蔽",
+    "tapToLoad": "点击加载"
   },
   "chatList": {
     "loading": "正在加载联系人...",
@@ -135,7 +136,9 @@
       "security": "安全",
       "calls": "通话",
       "account": "账户",
-      "privacy": "隐私"
+      "privacy": "隐私",
+      "power": "动画与电池",
+      "data": "数据"
     },
     "audio": {
       "input": "麦克风",
@@ -217,6 +220,33 @@
       "blockedHelp": "被屏蔽的人不能给你发消息、打电话、添加你或查看你的照片，也不会被告知已被屏蔽。",
       "blockedNone": "你没有屏蔽任何人。",
       "unblock": "取消屏蔽"
+    },
+    "spellcheck": "拼写检查",
+    "spellcheckHelp": "在消息输入框中为拼写错误的单词加下划线。检查语言由浏览器或系统决定。",
+    "power": {
+      "animations": "动画",
+      "animationsHelp": "平滑过渡和移动元素。如果系统要求减少动态效果，动画将保持关闭。",
+      "mode": "省电模式",
+      "modes": {
+        "off": "关闭",
+        "auto": "电量低时（低于 {{percent}}%）",
+        "on": "始终开启"
+      },
+      "modeHelp": "关闭动画和媒体自动加载，以节省电量和流量。自动模式仅在设备未充电时生效。",
+      "battery": "电量：{{level}}%。",
+      "batteryCharging": "电量：{{level}}%，充电中。",
+      "unsupported": "你的浏览器不提供电量信息，因此自动模式在这里无法使用。请选择“关闭”或“始终开启”。",
+      "active": "省电模式当前已开启。"
+    },
+    "data": {
+      "images": "照片",
+      "audio": "语音和音频消息",
+      "never": "从不",
+      "upTo": "最大 {{size}} MB",
+      "always": "始终",
+      "help": "不超过所选大小的照片和声音无需点击即可自动加载，其余内容需点击“点击加载”。文件不会自动保存，始终需要点击。",
+      "pausedPower": "自动加载已暂停：省电模式已开启。",
+      "pausedSaver": "自动加载已暂停：浏览器的流量节省模式已开启。"
     }
   },
   "errors": {

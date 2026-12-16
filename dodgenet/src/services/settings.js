@@ -16,6 +16,11 @@ export const DEFAULTS = {
   'video-input': '',           // device id of the camera; "" = the system default
   'video-input-label': '',
   'call-relay-only': 'off',    // "on": calls go only through a relay (TURN), so the other person never sees my address
+  'spellcheck': 'on',          // "on" | "off": the browser underlines misspelled words in the message field
+  'animations': 'on',          // "on" | "off": smooth transitions and moving elements
+  'autoload-images': 'always', // "never" | "1" | "5" | "always": photos up to that many MB appear without a tap
+  'autoload-audio': '5',       // the same for voice messages and sound files (they are loaded in advance, so "play" is instant)
+  'power-saving': 'auto',      // "off" | "auto" (when the battery is low) | "on": saves the battery, see services/power.js
 };
 
 const listeners = new Set();
@@ -38,7 +43,7 @@ export function setSetting(key, value) {
   listeners.forEach((listener) => listener());
 }
 
-function subscribe(listener) {
+export function subscribeSettings(listener) {
   listeners.add(listener);
   // the same setting changed in another tab
   const onStorage = (event) => { if (event.key?.startsWith(PREFIX)) listener(); };
@@ -51,5 +56,5 @@ function subscribe(listener) {
 
 // A React hook: the component is drawn again when the setting changes (here or in another tab).
 export function useSetting(key) {
-  return useSyncExternalStore(subscribe, () => getSetting(key));
+  return useSyncExternalStore(subscribeSettings, () => getSetting(key));
 }

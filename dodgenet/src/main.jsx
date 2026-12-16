@@ -1,16 +1,17 @@
 import './i18n'
 import './theme'
+import { initPower } from './services/power'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
-import Toaster from './components/Toaster.jsx'
 import { BrowserRouter } from 'react-router-dom';
+
+initPower()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <App/>
-      <Toaster/>
     </BrowserRouter>
   </StrictMode>,
 )

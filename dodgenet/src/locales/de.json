@@ -62,7 +62,8 @@
     "blockYes": "Ja, blockieren",
     "blockNo": "Abbrechen",
     "unblock": "Blockierung aufheben",
-    "blockedBadge": "Blockiert"
+    "blockedBadge": "Blockiert",
+    "tapToLoad": "Zum Laden tippen"
   },
   "chatList": {
     "loading": "Kontakte werden geladen...",
@@ -135,7 +136,9 @@
       "security": "Sicherheit",
       "calls": "Anrufe",
       "account": "Konto",
-      "privacy": "Privatsphäre"
+      "privacy": "Privatsphäre",
+      "power": "Animationen und Akku",
+      "data": "Daten"
     },
     "audio": {
       "input": "Mikrofon",
@@ -217,6 +220,33 @@
       "blockedHelp": "Eine blockierte Person kann dir nicht schreiben, dich nicht anrufen, dich nicht hinzufügen und dein Foto nicht sehen. Sie erfährt nicht, dass sie blockiert ist.",
       "blockedNone": "Du hast niemanden blockiert.",
       "unblock": "Blockierung aufheben"
+    },
+    "spellcheck": "Rechtschreibprüfung",
+    "spellcheckHelp": "Unterstreicht falsch geschriebene Wörter im Nachrichtenfeld. Die Sprache wählt dein Browser oder System.",
+    "power": {
+      "animations": "Animationen",
+      "animationsHelp": "Weiche Übergänge und bewegte Elemente. Wenn dein System weniger Bewegung wünscht, bleiben Animationen aus.",
+      "mode": "Energiesparmodus",
+      "modes": {
+        "off": "Aus",
+        "auto": "Bei niedrigem Akkustand (unter {{percent}} %)",
+        "on": "Immer an"
+      },
+      "modeHelp": "Schaltet Animationen und das automatische Laden von Medien aus, um Akku und Datenvolumen zu schonen. Der automatische Modus arbeitet, solange das Gerät nicht lädt.",
+      "battery": "Akkustand: {{level}} %.",
+      "batteryCharging": "Akkustand: {{level}} %, wird geladen.",
+      "unsupported": "Dein Browser meldet den Akkustand nicht, deshalb funktioniert der automatische Modus hier nicht. Wähle „Aus“ oder „Immer an“.",
+      "active": "Der Energiesparmodus ist gerade aktiv."
+    },
+    "data": {
+      "images": "Fotos",
+      "audio": "Sprach- und Audionachrichten",
+      "never": "Nie",
+      "upTo": "Bis {{size}} MB",
+      "always": "Immer",
+      "help": "Fotos und Töne, die ohne Antippen geladen werden, wenn sie nicht größer als die gewählte Größe sind. Alles andere wartet auf „Zum Laden tippen“. Dateien werden nie von selbst gespeichert: Sie brauchen immer ein Antippen.",
+      "pausedPower": "Das automatische Laden ist gerade pausiert: Der Energiesparmodus ist an.",
+      "pausedSaver": "Das automatische Laden ist gerade pausiert: In deinem Browser ist der Datensparmodus an."
     }
   },
   "errors": {

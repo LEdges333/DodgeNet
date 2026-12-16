@@ -62,7 +62,8 @@
     "blockYes": "Oui, bloquer",
     "blockNo": "Annuler",
     "unblock": "Débloquer",
-    "blockedBadge": "Bloqué"
+    "blockedBadge": "Bloqué",
+    "tapToLoad": "Appuyez pour charger"
   },
   "chatList": {
     "loading": "Chargement des contacts...",
@@ -135,7 +136,9 @@
       "security": "Sécurité",
       "calls": "Appels",
       "account": "Compte",
-      "privacy": "Confidentialité"
+      "privacy": "Confidentialité",
+      "power": "Animations et batterie",
+      "data": "Données"
     },
     "audio": {
       "input": "Microphone",
@@ -217,6 +220,33 @@
       "blockedHelp": "Une personne bloquée ne peut ni vous écrire, ni vous appeler, ni vous ajouter, ni voir votre photo. Elle n’est pas informée qu’elle est bloquée.",
       "blockedNone": "Vous n’avez bloqué personne.",
       "unblock": "Débloquer"
+    },
+    "spellcheck": "Correction orthographique",
+    "spellcheckHelp": "Souligne les mots mal orthographiés dans le champ de message. La langue est choisie par votre navigateur ou votre système.",
+    "power": {
+      "animations": "Animations",
+      "animationsHelp": "Transitions fluides et éléments en mouvement. Si votre système demande de réduire les animations, elles restent désactivées.",
+      "mode": "Économie d’énergie",
+      "modes": {
+        "off": "Désactivée",
+        "auto": "Quand la batterie est faible (moins de {{percent}} %)",
+        "on": "Toujours activée"
+      },
+      "modeHelp": "Désactive les animations et le chargement automatique des médias pour économiser la batterie et les données. Le mode automatique fonctionne tant que l’appareil n’est pas en charge.",
+      "battery": "Batterie : {{level}} %.",
+      "batteryCharging": "Batterie : {{level}} %, en charge.",
+      "unsupported": "Votre navigateur n’indique pas le niveau de la batterie : le mode automatique ne fonctionne donc pas ici. Choisissez « Désactivée » ou « Toujours activée ».",
+      "active": "L’économie d’énergie est activée en ce moment."
+    },
+    "data": {
+      "images": "Photos",
+      "audio": "Messages vocaux et sonores",
+      "never": "Jamais",
+      "upTo": "Jusqu’à {{size}} Mo",
+      "always": "Toujours",
+      "help": "Les photos et les sons chargés sans appui, s’ils ne dépassent pas la taille choisie. Le reste attend un appui sur « Appuyez pour charger ». Les fichiers ne sont jamais enregistrés automatiquement : ils demandent toujours un appui.",
+      "pausedPower": "Le chargement automatique est suspendu : l’économie d’énergie est activée.",
+      "pausedSaver": "Le chargement automatique est suspendu : l’économiseur de données de votre navigateur est activé."
     }
   },
   "errors": {

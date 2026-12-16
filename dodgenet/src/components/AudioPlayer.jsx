@@ -7,7 +7,7 @@ import { applyOutputDevice } from '../services/devices';
 import '../App.css';
 
 // A small player: play / pause, a position slider, the time, the speed, and (optionally) a download button.
-// The sound is only loaded when "play" is pressed for the first time, through getUrl() (a function that returns
+// The sound is loaded when "play" is pressed for the first time (or earlier, by the automatic download), through getUrl() (a function that returns
 // the address of the sound; for a message it downloads and decrypts the file first).
 //   voice     true for a voice message (a microphone icon and the "Voice message" title), false for a sound file
 //   label     the title (the file name for a sound file)

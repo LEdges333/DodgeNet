@@ -62,7 +62,8 @@
     "blockYes": "Yes, block",
     "blockNo": "Cancel",
     "unblock": "Unblock",
-    "blockedBadge": "Blocked"
+    "blockedBadge": "Blocked",
+    "tapToLoad": "Tap to load"
   },
   "chatList": {
     "loading": "Loading contacts...",
@@ -135,7 +136,9 @@
       "security": "Security",
       "calls": "Calls",
       "account": "Account",
-      "privacy": "Privacy"
+      "privacy": "Privacy",
+      "power": "Animations and battery",
+      "data": "Data"
     },
     "audio": {
       "input": "Microphone",
@@ -217,6 +220,33 @@
       "blockedHelp": "A blocked person cannot write to you, call you, add you or see your photo. They are not told that they are blocked.",
       "blockedNone": "You have not blocked anyone.",
       "unblock": "Unblock"
+    },
+    "spellcheck": "Spell checking",
+    "spellcheckHelp": "Underlines misspelled words in the message field. The language is chosen by your browser or system.",
+    "power": {
+      "animations": "Animations",
+      "animationsHelp": "Smooth transitions and moving elements. If your system asks to reduce motion, animations stay off.",
+      "mode": "Power saving",
+      "modes": {
+        "off": "Off",
+        "auto": "When the battery is low (below {{percent}}%)",
+        "on": "Always on"
+      },
+      "modeHelp": "Turns off animations and the automatic download of media to save the battery and traffic. The automatic mode works while the device is not charging.",
+      "battery": "Battery: {{level}}%.",
+      "batteryCharging": "Battery: {{level}}%, charging.",
+      "unsupported": "Your browser does not report the battery level, so the automatic mode does not work here. Choose “Off” or “Always on”.",
+      "active": "Power saving is on now."
+    },
+    "data": {
+      "images": "Photos",
+      "audio": "Voice and audio messages",
+      "never": "Never",
+      "upTo": "Up to {{size}} MB",
+      "always": "Always",
+      "help": "Photos and sounds that are downloaded without a tap, when they are not larger than the chosen size. Everything else waits for a tap on “Tap to load”. Files are never saved by themselves: they always need a tap.",
+      "pausedPower": "Automatic download is paused now: power saving is on.",
+      "pausedSaver": "Automatic download is paused now: data saver is on in your browser."
     }
   },
   "errors": {

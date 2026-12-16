@@ -15,6 +15,7 @@ import {formatSize, formatDuration} from '../utils/format';
 import {useCall} from '../hooks/useCall';
 import {startCall, callsSupported} from '../services/calls';
 import {MAX_FILE_SIZE, MAX_FILES_PER_MESSAGE} from '../services/envelope';
+import {useSetting} from '../services/settings';
 import '../App.css';
 
 
@@ -26,6 +27,7 @@ function voiceErrorMessage(code = 'failed', detail = null) {
 
 function Chat() {
   const { t } = useTranslation();
+  const spellcheck = useSetting('spellcheck') === 'on';
 
   const {userId} = useParams();
 
@@ -366,6 +368,7 @@ function Chat() {
             </button>
             <input 
               className="message-input"
+              spellCheck={spellcheck}
               value={input}
               onChange={(e) => { setInput(e.target.value); voice.clearError(); }}
               placeholder={t('chat.placeholder')}

@@ -62,7 +62,8 @@
     "blockYes": "Kyllä, estä",
     "blockNo": "Peruuta",
     "unblock": "Poista esto",
-    "blockedBadge": "Estetty"
+    "blockedBadge": "Estetty",
+    "tapToLoad": "Lataa napauttamalla"
   },
   "chatList": {
     "loading": "Ladataan yhteystietoja...",
@@ -135,7 +136,9 @@
       "security": "Turvallisuus",
       "calls": "Puhelut",
       "account": "Tili",
-      "privacy": "Yksityisyys"
+      "privacy": "Yksityisyys",
+      "power": "Animaatiot ja akku",
+      "data": "Data"
     },
     "audio": {
       "input": "Mikrofoni",
@@ -217,6 +220,33 @@
       "blockedHelp": "Estetty henkilö ei voi kirjoittaa sinulle, soittaa sinulle, lisätä sinua tai nähdä kuvaasi. Hänelle ei kerrota, että hänet on estetty.",
       "blockedNone": "Et ole estänyt ketään.",
       "unblock": "Poista esto"
+    },
+    "spellcheck": "Oikoluku",
+    "spellcheckHelp": "Alleviivaa väärin kirjoitetut sanat viestikentässä. Kielen valitsee selaimesi tai järjestelmäsi.",
+    "power": {
+      "animations": "Animaatiot",
+      "animationsHelp": "Pehmeät siirtymät ja liikkuvat elementit. Jos järjestelmäsi pyytää vähentämään liikettä, animaatiot pysyvät pois päältä.",
+      "mode": "Virransäästö",
+      "modes": {
+        "off": "Pois",
+        "auto": "Kun akku on vähissä (alle {{percent}} %)",
+        "on": "Aina päällä"
+      },
+      "modeHelp": "Poistaa animaatiot ja median automaattisen latauksen käytöstä akun ja datan säästämiseksi. Automaattinen tila toimii, kun laitetta ei ladata.",
+      "battery": "Akku: {{level}} %.",
+      "batteryCharging": "Akku: {{level}} %, latautuu.",
+      "unsupported": "Selaimesi ei kerro akun varaustasoa, joten automaattinen tila ei toimi täällä. Valitse ”Pois” tai ”Aina päällä”.",
+      "active": "Virransäästö on nyt päällä."
+    },
+    "data": {
+      "images": "Kuvat",
+      "audio": "Ääni- ja puheviestit",
+      "never": "Ei koskaan",
+      "upTo": "Enintään {{size}} Mt",
+      "always": "Aina",
+      "help": "Kuvat ja äänet, jotka ladataan ilman napautusta, jos ne eivät ole valittua kokoa suurempia. Muut odottavat napautusta kohdassa ”Lataa napauttamalla”. Tiedostoja ei koskaan tallenneta itsestään: ne vaativat aina napautuksen.",
+      "pausedPower": "Automaattinen lataus on nyt tauolla: virransäästö on päällä.",
+      "pausedSaver": "Automaattinen lataus on nyt tauolla: selaimen datansäästö on päällä."
     }
   },
   "errors": {

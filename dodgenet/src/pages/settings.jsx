@@ -9,11 +9,16 @@ import NotificationSettings from '../components/settings/NotificationSettings';
 import CallSettings from '../components/settings/CallSettings';
 import AccountSettings from '../components/settings/AccountSettings';
 import PrivacySettings from '../components/settings/PrivacySettings';
+import PowerSettings from '../components/settings/PowerSettings';
+import DataSettings from '../components/settings/DataSettings';
+import SettingSwitch from '../components/settings/SettingSwitch';
+import { useSetting, setSetting } from '../services/settings';
 import '../App.css';
 
 function GeneralSettings() {
   const { t, i18n } = useTranslation();
   const [theme, setThemeState] = useState(getTheme);
+  const spellcheck = useSetting('spellcheck') === 'on';
 
   const handleThemeChange = (e) => {
     setTheme(e.target.value);
@@ -39,6 +44,13 @@ function GeneralSettings() {
           ))}
         </select>
       </div>
+
+      <SettingSwitch
+        label={t('settings.spellcheck')}
+        help={t('settings.spellcheckHelp')}
+        checked={spellcheck}
+        onChange={(on) => setSetting('spellcheck', on ? 'on' : 'off')}
+      />
     </div>
   );
 }
@@ -68,7 +80,7 @@ function Settings() {
   const isLoggedIn = Boolean(localStorage.getItem('token') && localStorage.getItem('activeUsername'));
   // Calls and the keys belong to the account that is logged in
   const tabs = [
-    'general', ...(isLoggedIn ? ['account'] : []), 'audio', ...(isLoggedIn ? ['calls'] : []), 'notifications',
+    'general', ...(isLoggedIn ? ['account'] : []), 'audio', ...(isLoggedIn ? ['calls'] : []), 'notifications', 'data', 'power',
     ...(isLoggedIn ? ['privacy', 'security'] : []),
   ];
   const requested = location.hash.slice(1);
@@ -120,6 +132,8 @@ function Settings() {
         {active === 'calls' && <CallSettings />}
         {active === 'privacy' && <PrivacySettings />}
         {active === 'notifications' && <NotificationSettings />}
+        {active === 'data' && <DataSettings />}
+        {active === 'power' && <PowerSettings />}
         {active === 'security' && <SecuritySettings />}
       </div>
     </div>

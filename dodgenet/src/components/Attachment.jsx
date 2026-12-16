@@ -5,6 +5,7 @@ import { downloadAttachment } from '../services/api';
 import { isInlineImage, isInlineAudio } from '../services/envelope';
 import AudioPlayer from './AudioPlayer';
 import { formatSize } from '../utils/format';
+import { shouldAutoload } from '../services/autoload';
 import '../App.css';
 
 // One attached file inside a message bubble.
@@ -21,9 +22,15 @@ function Attachment({ file }) {
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  // Photos load by themselves. The object URL is created and released by the same effect.
+  // Whether this file is downloaded by itself is decided once, when the message appears (Settings -> Data): a photo that
+  // is already shown does not vanish when the battery gets low a minute later. Otherwise it waits for a tap.
+  const [auto] = useState(() => shouldAutoload(isImage ? 'images' : 'audio', file.size));
+  const [requested, setRequested] = useState(false);
+  const wanted = auto || requested;
+
+  // A photo is downloaded by itself (or after the tap). The object URL is created and released by the same effect.
   useEffect(() => {
-    if (!isImage) return undefined;
+    if (!isImage || !wanted) return undefined;
 
     let cancelled = false;
     let objectUrl = null;
@@ -42,21 +49,40 @@ function Attachment({ file }) {
       cancelled = true;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [file, isImage]);
+  }, [file, isImage, wanted]);
 
-  // Sound is downloaded only when the person presses play (or download), not by itself like photos.
+  // Sound is downloaded when the person presses play (or download), or earlier, by itself, if the settings allow it
+  // for a file of this size. The download is started once: the preload and a press on "play" share it.
   const audioUrl = useRef(null);
-  const getAudioUrl = useCallback(async () => {
-    if (!audioUrl.current) {
-      const bytes = await downloadAttachment(file);
-      audioUrl.current = URL.createObjectURL(new Blob([bytes], { type: file.mime }));
+  const audioLoading = useRef(null);
+  const gone = useRef(false);
+  const getAudioUrl = useCallback(() => {
+    if (!audioLoading.current) {
+      audioLoading.current = downloadAttachment(file)
+        .then((bytes) => {
+          if (gone.current) throw new Error('closed');   // the message left the screen meanwhile
+          if (!audioUrl.current) audioUrl.current = URL.createObjectURL(new Blob([bytes], { type: file.mime }));
+          return audioUrl.current;
+        })
+        .catch((error) => {
+          audioLoading.current = null;                   // the next press on "play" tries again
+          throw error;
+        });
     }
-    return audioUrl.current;
+    return audioLoading.current;
   }, [file]);
-  useEffect(() => () => {
-    if (audioUrl.current) URL.revokeObjectURL(audioUrl.current);
-    audioUrl.current = null;
+  useEffect(() => {
+    gone.current = false;
+    return () => {
+      gone.current = true;
+      if (audioUrl.current) URL.revokeObjectURL(audioUrl.current);
+      audioUrl.current = null;
+      audioLoading.current = null;
+    };
   }, []);
+  useEffect(() => {
+    if (isAudio && auto) getAudioUrl().catch(() => {});   // a failure shows itself when the person presses play
+  }, [isAudio, auto, getAudioUrl]);
 
   const handleDownload = async () => {
     setBusy(true);
@@ -104,7 +130,14 @@ function Attachment({ file }) {
   return (
     <div className="attachment">
       {isImage && imageUrl && <img className="attachment-image" src={imageUrl} alt={file.name} />}
-      {isImage && !imageUrl && !failed && <p className="attachment-note">{t('chat.loadingFile')}</p>}
+      {isImage && !wanted && (
+        <button type="button" className="attachment-placeholder" onClick={() => setRequested(true)}>
+          <Download size={20} aria-hidden="true" />
+          <span>{t('chat.tapToLoad')}</span>
+          <span className="attachment-size">{formatSize(file.size)}</span>
+        </button>
+      )}
+      {isImage && wanted && !imageUrl && !failed && <p className="attachment-note">{t('chat.loadingFile')}</p>}
 
       <div className="attachment-file">
         <FileIcon size={18} aria-hidden="true" />

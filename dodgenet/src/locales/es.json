@@ -62,7 +62,8 @@
     "blockYes": "Sí, bloquear",
     "blockNo": "Cancelar",
     "unblock": "Desbloquear",
-    "blockedBadge": "Bloqueado"
+    "blockedBadge": "Bloqueado",
+    "tapToLoad": "Toca para cargar"
   },
   "chatList": {
     "loading": "Cargando contactos...",
@@ -135,7 +136,9 @@
       "security": "Seguridad",
       "calls": "Llamadas",
       "account": "Cuenta",
-      "privacy": "Privacidad"
+      "privacy": "Privacidad",
+      "power": "Animaciones y batería",
+      "data": "Datos"
     },
     "audio": {
       "input": "Micrófono",
@@ -217,6 +220,33 @@
       "blockedHelp": "Una persona bloqueada no puede escribirte, llamarte, añadirte ni ver tu foto. No se le avisa de que está bloqueada.",
       "blockedNone": "No has bloqueado a nadie.",
       "unblock": "Desbloquear"
+    },
+    "spellcheck": "Corrector ortográfico",
+    "spellcheckHelp": "Subraya las palabras mal escritas en el campo de mensaje. El idioma lo elige tu navegador o tu sistema.",
+    "power": {
+      "animations": "Animaciones",
+      "animationsHelp": "Transiciones suaves y elementos en movimiento. Si tu sistema pide reducir el movimiento, las animaciones siguen desactivadas.",
+      "mode": "Ahorro de energía",
+      "modes": {
+        "off": "Desactivado",
+        "auto": "Con batería baja (menos del {{percent}} %)",
+        "on": "Siempre activado"
+      },
+      "modeHelp": "Desactiva las animaciones y la carga automática de medios para ahorrar batería y datos. El modo automático funciona mientras el dispositivo no se está cargando.",
+      "battery": "Batería: {{level}} %.",
+      "batteryCharging": "Batería: {{level}} %, cargando.",
+      "unsupported": "Tu navegador no informa del nivel de batería, así que el modo automático no funciona aquí. Elige «Desactivado» o «Siempre activado».",
+      "active": "El ahorro de energía está activado ahora."
+    },
+    "data": {
+      "images": "Fotos",
+      "audio": "Mensajes de voz y de audio",
+      "never": "Nunca",
+      "upTo": "Hasta {{size}} MB",
+      "always": "Siempre",
+      "help": "Fotos y sonidos que se cargan sin tocar, si no superan el tamaño elegido. Lo demás espera a que toques «Toca para cargar». Los archivos nunca se guardan solos: siempre hace falta tocar.",
+      "pausedPower": "La carga automática está en pausa: el ahorro de energía está activado.",
+      "pausedSaver": "La carga automática está en pausa: el ahorro de datos de tu navegador está activado."
     }
   },
   "errors": {
