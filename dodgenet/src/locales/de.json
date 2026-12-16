@@ -63,7 +63,16 @@
     "blockNo": "Abbrechen",
     "unblock": "Blockierung aufheben",
     "blockedBadge": "Blockiert",
-    "tapToLoad": "Zum Laden tippen"
+    "tapToLoad": "Zum Laden tippen",
+    "search": {
+      "open": "Im Chat suchen",
+      "placeholder": "Nachrichten durchsuchen",
+      "position": "{{current}} von {{total}}",
+      "none": "Nichts gefunden",
+      "older": "Älteres Ergebnis",
+      "newer": "Neueres Ergebnis",
+      "close": "Suche schließen"
+    }
   },
   "chatList": {
     "loading": "Kontakte werden geladen...",

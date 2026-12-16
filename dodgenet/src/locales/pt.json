@@ -63,7 +63,16 @@
     "blockNo": "Cancelar",
     "unblock": "Desbloquear",
     "blockedBadge": "Bloqueado",
-    "tapToLoad": "Toque para carregar"
+    "tapToLoad": "Toque para carregar",
+    "search": {
+      "open": "Pesquisar na conversa",
+      "placeholder": "Pesquisar mensagens",
+      "position": "{{current}} de {{total}}",
+      "none": "Nada encontrado",
+      "older": "Resultado mais antigo",
+      "newer": "Resultado mais recente",
+      "close": "Fechar a pesquisa"
+    }
   },
   "chatList": {
     "loading": "Carregando contatos...",

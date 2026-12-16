@@ -63,7 +63,16 @@
     "blockNo": "Peruuta",
     "unblock": "Poista esto",
     "blockedBadge": "Estetty",
-    "tapToLoad": "Lataa napauttamalla"
+    "tapToLoad": "Lataa napauttamalla",
+    "search": {
+      "open": "Hae keskustelusta",
+      "placeholder": "Hae viesteistä",
+      "position": "{{current}} / {{total}}",
+      "none": "Ei tuloksia",
+      "older": "Vanhempi tulos",
+      "newer": "Uudempi tulos",
+      "close": "Sulje haku"
+    }
   },
   "chatList": {
     "loading": "Ladataan yhteystietoja...",

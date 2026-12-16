@@ -1,6 +1,6 @@
 import React from 'react';
-import {Send, Paperclip, X, Mic, Phone, Video, File as FileIcon} from 'lucide-react';
-import {useState, useRef, useEffect, useLayoutEffect} from 'react';
+import {Send, Paperclip, X, Mic, Phone, Video, Search, File as FileIcon} from 'lucide-react';
+import {useState, useRef, useEffect, useLayoutEffect, useMemo} from 'react';
 import {useParams, useLocation} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
 import {sendMessage, getMessage, contactsUser, getPrivacy} from '../services/api';
@@ -9,6 +9,9 @@ import { onEvent } from '../services/events';
 import Attachment from '../components/Attachment';
 import CallEntry from '../components/CallEntry';
 import BlockButton from '../components/BlockButton';
+import ChatSearch from '../components/ChatSearch';
+import HighlightedText from '../components/HighlightedText';
+import {searchMessages} from '../services/search';
 import VoiceBar from '../components/VoiceBar';
 import {useVoiceRecorder} from '../hooks/useVoiceRecorder';
 import {formatSize, formatDuration} from '../utils/format';
@@ -58,6 +61,27 @@ function Chat() {
   }, [userId]);
   const [input, setInput] = useState("");
   const [chatMessages, setChatMessages] = useState([]);
+
+  // Search in this conversation (services/search.js). `fromNewest` is the shown result: 0 = the newest one.
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [fromNewest, setFromNewest] = useState(0);
+  useEffect(() => { setSearchOpen(false); setQuery(''); setFromNewest(0); }, [userId]);   // the search belongs to one chat
+  const search = useMemo(
+    () => (searchOpen ? searchMessages(chatMessages, query) : { ids: [], hits: new Map() }),
+    [searchOpen, chatMessages, query],
+  );
+  const shown = Math.min(fromNewest, Math.max(search.ids.length - 1, 0));   // a new message can change the number of results
+  const activeId = search.ids.length > 0 ? search.ids[search.ids.length - 1 - shown] : null;
+  const goOlder = () => { if (search.ids.length > 0) setFromNewest(shown + 1 < search.ids.length ? shown + 1 : 0); };
+  const goNewer = () => { if (search.ids.length > 0) setFromNewest(shown > 0 ? shown - 1 : search.ids.length - 1); };
+  const closeSearch = () => { setSearchOpen(false); setQuery(''); setFromNewest(0); };
+  const changeQuery = (value) => { setQuery(value); setFromNewest(0); };
+  useEffect(() => {
+    if (activeId === null) return;
+    // the chat is scrolled to the result; the "stick to the bottom" mode is switched off by the scroll itself
+    messagesRef.current?.querySelector(`[data-message-id="${activeId}"]`)?.scrollIntoView({ block: 'center' });
+  }, [activeId]);
   const [attachedFiles, setAttachedFiles] = useState([]);
   const [attachError, setAttachError] = useState(null); // { key, params }: a translation key, so it follows the language
   const fileInputRef = useRef(null);
@@ -236,6 +260,11 @@ function Chat() {
         <h2>{peerName ? peerName.username : t('chat.title')}</h2>
         {peerName && (
           <div className="chat-header-actions">
+            <button type="button" className={`header-icon-button${searchOpen ? ' active' : ''}`} aria-pressed={searchOpen}
+              onClick={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
+              aria-label={t('chat.search.open')} title={t('chat.search.open')}>
+              <Search size={20} aria-hidden="true" />
+            </button>
             <BlockButton peer={peerName} blocked={blocked} onChange={setBlocked} />
             {callsSupported() && (<>
             <button type="button" className="header-icon-button" disabled={callBusy || blocked}
@@ -251,6 +280,18 @@ function Chat() {
         )}
       </div>
 
+      {searchOpen && (
+        <ChatSearch
+          query={query}
+          onQueryChange={changeQuery}
+          total={search.ids.length}
+          position={shown + 1}
+          onOlder={goOlder}
+          onNewer={goNewer}
+          onClose={closeSearch}
+        />
+      )}
+
       <div className="chat-window" ref={chatWindowRef} onScroll={handleScroll}>
         <div className="chat-messages" ref={messagesRef}>
         {chatMessages.map((msg) => {
@@ -265,14 +306,21 @@ function Chat() {
           return (
             <div
               key={msg.id}
+              data-message-id={msg.id}
               className={`message-row ${isMine ? 'send' : 'get'}`}
             >
-              <div className={`message ${isMine ? 'message-send' : 'message-get'}${msg.decrypt_failed || msg.unsupported ? ' message-undecrypted' : ''}`}>
+              <div className={`message ${isMine ? 'message-send' : 'message-get'}${msg.decrypt_failed || msg.unsupported ? ' message-undecrypted' : ''}${msg.id === activeId ? ' message-search-active' : ''}`}>
                 {msg.decrypt_failed && t('chat.cannotDecrypt')}
                 {msg.unsupported && t('chat.unsupported')}
                 {!msg.decrypt_failed && !msg.unsupported && (
                   <>
-                    {msg.text && <div className="message-text">{msg.text}</div>}
+                    {msg.text && (
+                      <div className="message-text">
+                        {search.hits.get(msg.id)?.ranges.length > 0
+                          ? <HighlightedText text={search.hits.get(msg.id).text} ranges={search.hits.get(msg.id).ranges} />
+                          : msg.text}
+                      </div>
+                    )}
                     {(msg.files ?? []).map((file) => (
                       <Attachment key={file.id} file={file} />
                     ))}

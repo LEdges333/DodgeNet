@@ -1882,3 +1882,62 @@ body,
   .downloads-card { animation: none; }
   .download-bar-fill { transition: none; }
 }
+
+/* Search in a chat (components/ChatSearch.jsx) */
+
+.chat-search {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.chat-search-icon {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.chat-search-input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 4px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+}
+
+.chat-search-count {
+  flex: none;
+  font-size: 13px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.chat-search-button {
+  width: 34px;
+  height: 34px;
+}
+
+.header-icon-button.active {
+  background-color: var(--field);
+}
+
+.search-hit {
+  background: rgba(255, 200, 0, 0.45);
+  color: inherit;
+  border-radius: 2px;
+}
+
+.message-search-active {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.message-search-active .search-hit {
+  background: rgba(255, 150, 0, 0.75);
+}

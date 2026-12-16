@@ -63,7 +63,16 @@
     "blockNo": "取消",
     "unblock": "取消屏蔽",
     "blockedBadge": "已屏蔽",
-    "tapToLoad": "点击加载"
+    "tapToLoad": "点击加载",
+    "search": {
+      "open": "在聊天中搜索",
+      "placeholder": "搜索消息",
+      "position": "第 {{current}} 条，共 {{total}} 条",
+      "none": "未找到结果",
+      "older": "更早的结果",
+      "newer": "更新的结果",
+      "close": "关闭搜索"
+    }
   },
   "chatList": {
     "loading": "正在加载联系人...",

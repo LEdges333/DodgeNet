@@ -63,7 +63,16 @@
     "blockNo": "إلغاء",
     "unblock": "إلغاء الحظر",
     "blockedBadge": "محظور",
-    "tapToLoad": "اضغط للتحميل"
+    "tapToLoad": "اضغط للتحميل",
+    "search": {
+      "open": "البحث في المحادثة",
+      "placeholder": "ابحث في الرسائل",
+      "position": "{{current}} من {{total}}",
+      "none": "لا توجد نتائج",
+      "older": "نتيجة أقدم",
+      "newer": "نتيجة أحدث",
+      "close": "إغلاق البحث"
+    }
   },
   "chatList": {
     "loading": "جارٍ تحميل جهات الاتصال...",
