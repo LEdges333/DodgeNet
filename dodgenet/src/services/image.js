@@ -1,4 +1,5 @@
-// Preparing a profile photo in the browser: any picture -> a square 256x256 WebP (or JPEG).
+// Preparing pictures in the browser: a profile photo (any picture -> a square 256x256 WebP or JPEG) and the tiny preview
+// of a photo that goes into a message (makeThumbnail below).
 // The server only ever receives this small re-encoded image. Re-encoding also removes everything
 // that was hidden in the original file (camera model, GPS position, ...), which is good for privacy.
 
@@ -52,4 +53,66 @@ export async function makeAvatarBlob(file) {
   }
   if (!blob) throw imageError('unreadable');
   return blob;
+}
+
+// A tiny preview of a photo for the message envelope (see "thumb" in envelope.js): the longest side is 160 pixels, the
+// result is a "data:image/webp;base64,..." (JPEG where WebP cannot be written) address of at most THUMB_BUDGET characters.
+// Re-encoding drops everything that was hidden in the original (camera, GPS). Returns null when no preview could be made:
+// the photo is then sent without it, which is only less convenient, not wrong.
+export const THUMB_SIDES = [160, 120, 80];
+export const THUMB_QUALITIES = [0.7, 0.5];
+export const THUMB_BUDGET = 16 * 1024;
+
+function blobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function renderThumb(bitmap, side, type, quality) {
+  const scale = Math.min(1, side / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const context = canvas.getContext('2d');
+  context.imageSmoothingQuality = 'high';
+  if (type === 'image/jpeg') {
+    context.fillStyle = '#ffffff';            // JPEG has no transparency
+    context.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return canvasToBlob(canvas, type, quality);
+}
+
+export async function makeThumbnail(file) {
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  } catch {
+    return null;   // a broken file, or a format this browser cannot open
+  }
+  try {
+    let type = 'image/webp';
+    for (const side of THUMB_SIDES) {
+      for (const quality of THUMB_QUALITIES) {
+        let blob = await renderThumb(bitmap, side, type, quality);
+        if (blob && blob.type !== type && type === 'image/webp') {
+          // this browser cannot write WebP (it silently gives PNG): JPEG from now on
+          type = 'image/jpeg';
+          blob = await renderThumb(bitmap, side, type, quality);
+        }
+        if (!blob || blob.type !== type) return null;
+        const address = await blobToDataUrl(blob);
+        if (address.length <= THUMB_BUDGET) return address;
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  } finally {
+    bitmap.close?.();
+  }
 }

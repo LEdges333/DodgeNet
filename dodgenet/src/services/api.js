@@ -3,7 +3,8 @@ import i18n from '../i18n';
 import { errorMessage } from './errors';
 import { generateKeyPair, encryptMessage, decryptMessage, saveKeyPair, getMyPrivateKey, adoptLegacyKeys, adoptRenamedKeys, renameKeys, importKeyFile, keyError, encryptFile, decryptFile } from './crypto';
 import { reportReachable, reportUnreachable } from './connection';
-import { buildEnvelope, parseEnvelope, sanitizeFileName, MAX_FILES_PER_MESSAGE, MAX_FILE_SIZE, MAX_VOICE_SECONDS } from './envelope';
+import { buildEnvelope, parseEnvelope, sanitizeFileName, isInlineImage, MAX_FILES_PER_MESSAGE, MAX_FILE_SIZE, MAX_VOICE_SECONDS } from './envelope';
+import { makeThumbnail } from './image';
 
 
 
@@ -370,6 +371,11 @@ export const sendMessage = async (receiverId, text, files = [], meta = []) => {
       if (info?.kind === 'voice' && Number.isFinite(info.duration) && info.duration > 0 && info.duration <= MAX_VOICE_SECONDS + 5) {
         entry.kind = 'voice';
         entry.duration = Math.round(info.duration * 10) / 10;
+      }
+      // a photo gets a tiny preview inside the (encrypted) envelope; if one cannot be made, it goes without
+      if (isInlineImage(entry)) {
+        const thumb = await makeThumbnail(file);
+        if (thumb) entry.thumb = thumb;
       }
       attachments.push(entry);
     }

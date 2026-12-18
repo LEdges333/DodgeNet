@@ -419,12 +419,18 @@
     "open": "Jaetut tiedostot ja linkit: {{name}}",
     "close": "Sulje",
     "tabs": {
+      "photos": "Kuvat",
       "files": "Tiedostot",
       "audio": "Puhe ja ääni",
       "links": "Linkit"
     },
     "empty": "Täällä ei ole vielä mitään.",
     "download": "Tallenna tiedosto",
-    "showInChat": "Näytä keskustelussa"
+    "showInChat": "Näytä keskustelussa",
+    "viewer": {
+      "previous": "Edellinen kuva",
+      "next": "Seuraava kuva",
+      "position": "{{current}} / {{total}}"
+    }
   }
 }

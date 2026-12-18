@@ -419,12 +419,18 @@
     "open": "Archivos y enlaces compartidos con {{name}}",
     "close": "Cerrar",
     "tabs": {
+      "photos": "Fotos",
       "files": "Archivos",
       "audio": "Voz y audio",
       "links": "Enlaces"
     },
     "empty": "Todavía no hay nada aquí.",
     "download": "Guardar el archivo",
-    "showInChat": "Mostrar en el chat"
+    "showInChat": "Mostrar en el chat",
+    "viewer": {
+      "previous": "Foto anterior",
+      "next": "Foto siguiente",
+      "position": "{{current}} de {{total}}"
+    }
   }
 }

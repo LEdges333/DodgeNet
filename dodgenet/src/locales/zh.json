@@ -419,12 +419,18 @@
     "open": "与 {{name}} 共享的文件和链接",
     "close": "关闭",
     "tabs": {
+      "photos": "照片",
       "files": "文件",
       "audio": "语音和音频",
       "links": "链接"
     },
     "empty": "这里还没有内容。",
     "download": "保存文件",
-    "showInChat": "在聊天中显示"
+    "showInChat": "在聊天中显示",
+    "viewer": {
+      "previous": "上一张照片",
+      "next": "下一张照片",
+      "position": "{{current}} / {{total}}"
+    }
   }
 }

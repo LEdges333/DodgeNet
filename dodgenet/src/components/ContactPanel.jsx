@@ -3,16 +3,17 @@ import { File as FileIcon, Image as ImageIcon, Link2, MessageSquare, X } from 'l
 import { useTranslation } from 'react-i18next';
 import Avatar from './Avatar';
 import Attachment from './Attachment';
+import PhotoViewer from './PhotoViewer';
 import { collectShared, formatDay, groupByMonth } from '../services/shared';
-import { isInlineImage } from '../services/envelope';
 import { saveAttachment } from '../services/downloads';
 import { formatSize } from '../utils/format';
 
-const TABS = ['files', 'audio', 'links'];
+const TABS = ['photos', 'files', 'audio', 'links'];
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 // The panel of a contact (opened from the header of a chat): everything that was sent in this conversation, in the
-// groups "files", "voice and sound", "links", and in each of them by month, the newest first. See services/shared.js.
+// groups "photos", "files", "voice and sound", "links", and in each of them by month, the newest first.
+// See services/shared.js. A photo opens on the whole screen (PhotoViewer.jsx).
 //   onShow(messageId)  closes the panel and shows that message in the chat
 function ContactPanel({ peer, messages, onClose, onShow }) {
   const { t, i18n } = useTranslation();
@@ -20,6 +21,11 @@ function ContactPanel({ peer, messages, onClose, onShow }) {
   const [tab, setTab] = useState(() => TABS.find((name) => shared[name].length > 0) ?? 'files');
   const panelRef = useRef(null);
   const closeRef = useRef(null);
+  const openerRef = useRef(null);                      // the tile that opened the viewer, to give the focus back to it
+  const [viewerKey, setViewerKey] = useState(null);    // the photo on the whole screen (by key, so a new message does not change it)
+  const viewerIndex = viewerKey === null ? -1 : shared.photos.findIndex((item) => item.key === viewerKey);
+  const openPhoto = (item) => { openerRef.current = document.activeElement; setViewerKey(item.key); };
+  const closePhoto = () => { setViewerKey(null); openerRef.current?.focus(); };
 
   useEffect(() => { closeRef.current?.focus(); }, []);
 
@@ -54,14 +60,26 @@ function ContactPanel({ peer, messages, onClose, onShow }) {
     </button>
   );
 
+  const renderTile = (item) => (
+    <button type="button" className="photo-tile" key={item.key} onClick={() => openPhoto(item)} title={item.file.name} aria-label={item.file.name}>
+      {item.file.thumb
+        ? <img src={item.file.thumb} alt="" loading="lazy" />
+        : (
+          <span className="photo-tile-empty">
+            <ImageIcon size={22} aria-hidden="true" />
+            <span>{formatSize(item.file.size)}</span>
+          </span>
+        )}
+    </button>
+  );
+
   const renderItem = (item) => {
     const day = formatDay(item.time, i18n.language);
     if (tab === 'files') {
-      const Icon = isInlineImage(item.file) ? ImageIcon : FileIcon;
       return (
         <div className="shared-row" key={item.key}>
           <button type="button" className="shared-main" onClick={() => saveAttachment(item.file)} title={t('contact.download')}>
-            <Icon className="shared-icon" size={22} aria-hidden="true" />
+            <FileIcon className="shared-icon" size={22} aria-hidden="true" />
             <span className="shared-text">
               <span className="shared-name">{item.file.name}</span>
               <span className="shared-meta">{formatSize(item.file.size)} · {day}</span>
@@ -99,6 +117,7 @@ function ContactPanel({ peer, messages, onClose, onShow }) {
   };
 
   return (
+    <>
     <div className="contact-panel-backdrop" onClick={onClose}>
       <aside
         className="contact-panel"
@@ -132,12 +151,25 @@ function ContactPanel({ peer, messages, onClose, onShow }) {
           {groups.map((group) => (
             <section key={group.key} className="shared-group">
               {group.label && <h3 className="shared-month">{group.label}</h3>}
-              {group.items.map(renderItem)}
+              {tab === 'photos'
+                ? <div className="photo-grid">{group.items.map(renderTile)}</div>
+                : group.items.map(renderItem)}
             </section>
           ))}
         </div>
       </aside>
     </div>
+
+    {viewerIndex >= 0 && (
+      <PhotoViewer
+        items={shared.photos}
+        index={viewerIndex}
+        onIndexChange={setViewerKey}
+        onClose={closePhoto}
+        onShow={onShow}
+      />
+    )}
+    </>
   );
 }
 

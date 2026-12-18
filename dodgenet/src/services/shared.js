@@ -1,4 +1,4 @@
-import { isInlineAudio } from './envelope';
+import { isInlineAudio, isInlineImage } from './envelope';
 
 // What a conversation has in it besides the plain text: files, voice messages and sound, links. All of it is read from the
 // messages that are already decrypted in the browser (the server cannot see inside them), so nothing is asked from the
@@ -53,11 +53,13 @@ export function extractLinks(text) {
   return links;
 }
 
-// { files, audio, links }, each newest first. Photos are in `files` for now (a separate view of them comes later).
-//   files   { key, messageId, time, file }
+// { photos, files, audio, links }, each newest first.
+//   photos  { key, messageId, time, file } (file.thumb is the preview, when the photo has one)
+//   files   everything else that is attached, the same shape
 //   audio   voice messages and sound files, the same shape
 //   links   { key, messageId, time, href, host }
 export function collectShared(messages) {
+  const photos = [];
   const files = [];
   const audio = [];
   const links = [];
@@ -66,13 +68,16 @@ export function collectShared(messages) {
     const time = messageTime(message);
     for (const file of message.files ?? []) {
       const item = { key: `${message.id}:${file.id}`, messageId: message.id, time, file };
-      (file.kind === 'voice' || isInlineAudio(file) ? audio : files).push(item);
+      let group = files;
+      if (isInlineImage(file)) group = photos;
+      else if (file.kind === 'voice' || isInlineAudio(file)) group = audio;
+      group.push(item);
     }
     extractLinks(message.text).forEach((link, index) => {
       links.push({ key: `${message.id}:link${index}`, messageId: message.id, time, ...link });
     });
   }
-  return { files: files.reverse(), audio: audio.reverse(), links: links.reverse() };
+  return { photos: photos.reverse(), files: files.reverse(), audio: audio.reverse(), links: links.reverse() };
 }
 
 // Items (newest first) in groups by month of the person's own time zone: [{ key, label, items }].

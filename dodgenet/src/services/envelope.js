@@ -2,13 +2,16 @@
 //
 // Everything that goes into a message is put into one small JSON document BEFORE encryption:
 //
-//   { "v": 1, "text": "optional caption", "files": [ { id, key, name, mime, size, kind?, duration? }, ... ], "call"?: { outcome, duration, video } }
-//   (kind: "voice" and duration, in seconds, mark a voice message)
+//   { "v": 1, "text": "optional caption", "files": [ { id, key, name, mime, size, kind?, duration?, thumb? }, ... ], "call"?: { outcome, duration, video } }
+//   (kind: "voice" and duration, in seconds, mark a voice message; thumb is a tiny preview of a photo, see below)
 //
 // - text and files are both optional, but a message needs at least one of them;
 // - for every file: `id` is the encrypted file on the server, `key` decrypts it, and the name, type and
 //   size are known only to the two people in the conversation (the server sees none of them);
 // - "v" is the format version, so the envelope can grow later without breaking old messages.
+// - `thumb` is a tiny preview of a photo (about 160 pixels, a few KB) as a "data:image/..." address. It travels inside the
+//   encrypted envelope, so the grid of photos of a conversation can be shown without downloading the photos themselves.
+//   It is optional: photos sent before it existed, or by an older version of the app, have none.
 //
 // Messages written before envelopes existed are plain strings; parseEnvelope() shows them as text.
 //
@@ -23,6 +26,10 @@ const KEY_PATTERN = /^[A-Za-z0-9_-]{43}$/;      // a 32-byte key in URL-safe bas
 const MAX_NAME_LENGTH = 100;
 const MAX_MIME_LENGTH = 100;
 const MIME_PATTERN = /^[\w.+-]+\/[\w.+-]+$/;
+
+// A preview is shown in an <img>, so only the formats that cannot carry a script (no SVG) and only a plain base64 body.
+export const MAX_THUMB_LENGTH = 24 * 1024;   // characters of the address (about 18 KB of picture): a preview is small
+const THUMB_PATTERN = /^data:image\/(?:jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
 
 // Images that are shown inside the chat. SVG is deliberately not here: it can contain scripts.
 export const INLINE_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
@@ -122,6 +129,13 @@ export function parseEnvelope(plaintext) {
     ) {
       file.kind = 'voice';
       file.duration = Math.round(f.duration * 10) / 10;
+    }
+    // the optional preview of a photo; a wrong one is simply dropped, the photo itself is still fine
+    if (
+      INLINE_IMAGE_TYPES.includes(f.mime) &&
+      typeof f.thumb === 'string' && f.thumb.length <= MAX_THUMB_LENGTH && THUMB_PATTERN.test(f.thumb)
+    ) {
+      file.thumb = f.thumb;
     }
     return file;
   });

@@ -419,12 +419,18 @@
     "open": "{{name}}さんとの共有ファイルとリンク",
     "close": "閉じる",
     "tabs": {
+      "photos": "写真",
       "files": "ファイル",
       "audio": "音声",
       "links": "リンク"
     },
     "empty": "まだ何もありません。",
     "download": "ファイルを保存",
-    "showInChat": "チャットで表示"
+    "showInChat": "チャットで表示",
+    "viewer": {
+      "previous": "前の写真",
+      "next": "次の写真",
+      "position": "{{current}} / {{total}}"
+    }
   }
 }

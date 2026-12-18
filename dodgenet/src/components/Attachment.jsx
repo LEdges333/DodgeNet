@@ -118,11 +118,13 @@ function Attachment({ file, autoload = true }) {
       {isImage && imageUrl && <img className="attachment-image" src={imageUrl} alt={file.name} />}
       {isImage && !wanted && (
         <button type="button" className="attachment-placeholder" onClick={() => setRequested(true)}>
+          {file.thumb && <img className="attachment-thumb" src={file.thumb} alt="" />}
           <Download size={20} aria-hidden="true" />
           <span>{t('chat.tapToLoad')}</span>
           <span className="attachment-size">{formatSize(file.size)}</span>
         </button>
       )}
+      {isImage && wanted && !imageUrl && !failed && file.thumb && <img className="attachment-thumb" src={file.thumb} alt="" />}
       {isImage && wanted && !imageUrl && !failed && <p className="attachment-note">{t('chat.loadingFile')}</p>}
 
       <div className="attachment-file">
