@@ -414,5 +414,17 @@
     "done": "Guardado",
     "failed": "Error",
     "canceled": "Cancelado"
+  },
+  "contact": {
+    "open": "Archivos y enlaces compartidos con {{name}}",
+    "close": "Cerrar",
+    "tabs": {
+      "files": "Archivos",
+      "audio": "Voz y audio",
+      "links": "Enlaces"
+    },
+    "empty": "Todavía no hay nada aquí.",
+    "download": "Guardar el archivo",
+    "showInChat": "Mostrar en el chat"
   }
 }

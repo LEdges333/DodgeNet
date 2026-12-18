@@ -414,5 +414,17 @@
     "done": "Enregistré",
     "failed": "Échec",
     "canceled": "Annulé"
+  },
+  "contact": {
+    "open": "Fichiers et liens partagés avec {{name}}",
+    "close": "Fermer",
+    "tabs": {
+      "files": "Fichiers",
+      "audio": "Vocaux et audio",
+      "links": "Liens"
+    },
+    "empty": "Rien ici pour le moment.",
+    "download": "Enregistrer le fichier",
+    "showInChat": "Afficher dans la conversation"
   }
 }

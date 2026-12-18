@@ -414,5 +414,17 @@
     "done": "Tallennettu",
     "failed": "Epäonnistui",
     "canceled": "Peruutettu"
+  },
+  "contact": {
+    "open": "Jaetut tiedostot ja linkit: {{name}}",
+    "close": "Sulje",
+    "tabs": {
+      "files": "Tiedostot",
+      "audio": "Puhe ja ääni",
+      "links": "Linkit"
+    },
+    "empty": "Täällä ei ole vielä mitään.",
+    "download": "Tallenna tiedosto",
+    "showInChat": "Näytä keskustelussa"
   }
 }

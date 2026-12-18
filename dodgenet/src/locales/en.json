@@ -414,5 +414,17 @@
     "done": "Saved",
     "failed": "Failed",
     "canceled": "Cancelled"
+  },
+  "contact": {
+    "open": "Shared files and links with {{name}}",
+    "close": "Close",
+    "tabs": {
+      "files": "Files",
+      "audio": "Voice and audio",
+      "links": "Links"
+    },
+    "empty": "Nothing here yet.",
+    "download": "Save the file",
+    "showInChat": "Show in the chat"
   }
 }

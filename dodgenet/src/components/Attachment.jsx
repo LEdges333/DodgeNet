@@ -14,7 +14,7 @@ import '../App.css';
 // every other file is only offered for download.
 // The file is downloaded and decrypted in the browser; the name, type and size come from the
 // encrypted message envelope (already validated), never from the server.
-function Attachment({ file }) {
+function Attachment({ file, autoload = true }) {
   const { t } = useTranslation();
   const isImage = isInlineImage(file);
   const isAudio = !isImage && isInlineAudio(file);
@@ -25,7 +25,7 @@ function Attachment({ file }) {
 
   // Whether this file is downloaded by itself is decided once, when the message appears (Settings -> Data): a photo that
   // is already shown does not vanish when the battery gets low a minute later. Otherwise it waits for a tap.
-  const [auto] = useState(() => shouldAutoload(isImage ? 'images' : 'audio', file.size));
+  const [auto] = useState(() => autoload && shouldAutoload(isImage ? 'images' : 'audio', file.size));
   const [requested, setRequested] = useState(false);
   const wanted = auto || requested;
 

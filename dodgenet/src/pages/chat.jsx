@@ -10,6 +10,7 @@ import Attachment from '../components/Attachment';
 import CallEntry from '../components/CallEntry';
 import BlockButton from '../components/BlockButton';
 import ChatSearch from '../components/ChatSearch';
+import ContactPanel from '../components/ContactPanel';
 import HighlightedText from '../components/HighlightedText';
 import {searchMessages} from '../services/search';
 import VoiceBar from '../components/VoiceBar';
@@ -66,7 +67,20 @@ function Chat() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [fromNewest, setFromNewest] = useState(0);
-  useEffect(() => { setSearchOpen(false); setQuery(''); setFromNewest(0); }, [userId]);   // the search belongs to one chat
+
+  // The panel of the contact (files, voice and sound, links) and the message that it asked to show.
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [flashId, setFlashId] = useState(null);
+  const peerRef = useRef(null);
+  const closePanel = () => { setPanelOpen(false); peerRef.current?.focus(); };
+  const showMessage = (id) => { setPanelOpen(false); setFlashId(id); };
+  useEffect(() => {
+    if (flashId === null) return undefined;
+    messagesRef.current?.querySelector(`[data-message-id="${flashId}"]`)?.scrollIntoView({ block: 'center' });
+    const timer = setTimeout(() => setFlashId(null), 2200);
+    return () => clearTimeout(timer);
+  }, [flashId]);
+  useEffect(() => { setSearchOpen(false); setQuery(''); setFromNewest(0); setPanelOpen(false); }, [userId]);   // both belong to one chat
   const search = useMemo(
     () => (searchOpen ? searchMessages(chatMessages, query) : { ids: [], hits: new Map() }),
     [searchOpen, chatMessages, query],
@@ -254,10 +268,29 @@ function Chat() {
   return (
     <div className="messenger-card">
       <div className="chat-header">
-        {peerName && (
-          <Avatar userId={peerName.id} version={peerName.avatar_version} name={peerName.username} size={42} />
-        )}
-        <h2>{peerName ? peerName.username : t('chat.title')}</h2>
+        {/* the person: a tap opens the panel with the files, the sound and the links of this conversation */}
+        <div
+          className={`chat-header-peer${peerName ? ' clickable' : ''}`}
+          ref={peerRef}
+          {...(peerName ? {
+            role: 'button',
+            tabIndex: 0,
+            'aria-label': t('contact.open', { name: peerName.username }),
+            title: t('contact.open', { name: peerName.username }),
+            onClick: () => setPanelOpen(true),
+            onKeyDown: (event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                setPanelOpen(true);
+              }
+            },
+          } : {})}
+        >
+          {peerName && (
+            <Avatar userId={peerName.id} version={peerName.avatar_version} name={peerName.username} size={42} />
+          )}
+          <h2>{peerName ? peerName.username : t('chat.title')}</h2>
+        </div>
         {peerName && (
           <div className="chat-header-actions">
             <button type="button" className={`header-icon-button${searchOpen ? ' active' : ''}`} aria-pressed={searchOpen}
@@ -279,6 +312,10 @@ function Chat() {
           </div>
         )}
       </div>
+
+      {panelOpen && peerName && (
+        <ContactPanel peer={peerName} messages={chatMessages} onClose={closePanel} onShow={showMessage} />
+      )}
 
       {searchOpen && (
         <ChatSearch
@@ -309,7 +346,7 @@ function Chat() {
               data-message-id={msg.id}
               className={`message-row ${isMine ? 'send' : 'get'}`}
             >
-              <div className={`message ${isMine ? 'message-send' : 'message-get'}${msg.decrypt_failed || msg.unsupported ? ' message-undecrypted' : ''}${msg.id === activeId ? ' message-search-active' : ''}`}>
+              <div className={`message ${isMine ? 'message-send' : 'message-get'}${msg.decrypt_failed || msg.unsupported ? ' message-undecrypted' : ''}${msg.id === activeId || msg.id === flashId ? ' message-search-active' : ''}`}>
                 {msg.decrypt_failed && t('chat.cannotDecrypt')}
                 {msg.unsupported && t('chat.unsupported')}
                 {!msg.decrypt_failed && !msg.unsupported && (

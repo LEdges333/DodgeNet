@@ -414,5 +414,17 @@
     "done": "保存済み",
     "failed": "失敗",
     "canceled": "キャンセル済み"
+  },
+  "contact": {
+    "open": "{{name}}さんとの共有ファイルとリンク",
+    "close": "閉じる",
+    "tabs": {
+      "files": "ファイル",
+      "audio": "音声",
+      "links": "リンク"
+    },
+    "empty": "まだ何もありません。",
+    "download": "ファイルを保存",
+    "showInChat": "チャットで表示"
   }
 }

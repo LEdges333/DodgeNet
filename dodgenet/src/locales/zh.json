@@ -414,5 +414,17 @@
     "done": "已保存",
     "failed": "失败",
     "canceled": "已取消"
+  },
+  "contact": {
+    "open": "与 {{name}} 共享的文件和链接",
+    "close": "关闭",
+    "tabs": {
+      "files": "文件",
+      "audio": "语音和音频",
+      "links": "链接"
+    },
+    "empty": "这里还没有内容。",
+    "download": "保存文件",
+    "showInChat": "在聊天中显示"
   }
 }
