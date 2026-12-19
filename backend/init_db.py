@@ -50,6 +50,10 @@ def init_db():
         cursor.execute("ALTER TABLE users ADD COLUMN avatar_type TEXT")
     if 'avatar_version' not in user_columns:
         cursor.execute("ALTER TABLE users ADD COLUMN avatar_version INTEGER NOT NULL DEFAULT 0")
+    # Version of the login tokens of the account: a token works only while its "tv" equals this number.
+    # Logout and password change raise it, which cancels every token given before.
+    if 'token_version' not in user_columns:
+        cursor.execute("ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 0")
 
     # attachments table: metadata only. 
     # The file itself is stored on disk (backend/uploads/<id>)

@@ -288,9 +288,23 @@ export const changePassword = async (oldPassword, newPassword, confirmation) => 
       data: { old_password: oldPassword, new_password: newPassword, confirmation },
       headers: authHeader(),
     });
+    // The server cancels every old token when the password changes (this device's too) and sends a new one.
+    if (response.data.token) {
+      localStorage.setItem('token', response.data.token);
+    }
     return response.data;
   } catch (error) {
     throw new Error(errorMessage(error, 'errors.changePassword'));
+  }
+};
+
+// Logout: the server cancels every token of the account. Call it BEFORE the token is removed from localStorage and do
+// not wait for it: the header is read at once, and an unreachable server must not hold the person back.
+export const logoutUser = async () => {
+  try {
+    await requestWithFailover('/api/logout', { method: 'post', headers: authHeader() });
+  } catch {
+    // The token may be expired already or the server unreachable: the browser forgets the token anyway.
   }
 };
 

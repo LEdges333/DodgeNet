@@ -23,7 +23,20 @@ CORS(app)
 
 
 load_dotenv("key.env")
-app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
+SECRET_KEY = os.getenv('SECRET_KEY')
+# A short or missing key would make every login token forgeable (or break login), so the server refuses to start.
+if not SECRET_KEY or len(SECRET_KEY) < 32:
+    raise RuntimeError(
+        "SECRET_KEY in backend/key.env is missing or shorter than 32 characters. "
+        "Generate one: python -c \"import secrets; print(secrets.token_hex(32))\""
+    )
+app.config['SECRET_KEY'] = SECRET_KEY
+
+# Login tokens (JWT). A token is valid while it is not expired AND its "tv" (token version) equals
+# users.token_version in the database. Raising that number (logout, password change) cancels every
+# token the account has been given so far.
+JWT_ISSUER = "dodgenet"
+JWT_LIFETIME = datetime.timedelta(hours=int(os.getenv('JWT_LIFETIME_HOURS', '24')))
 
 DB_NAME = 'dodgenet.db'
 
@@ -161,40 +174,52 @@ def api_error(code, message, status):
     return jsonify({"code": code, "message": message}), status
 
 
-# Checking validity of user token
+# Issuing a login token. "tv" is the account's token_version at the moment of issue (see token_required).
+def issue_token(user_id, username, token_version):
+    now = datetime.datetime.now(datetime.timezone.utc)
+    payload = {
+        "user_id": user_id,
+        "username": username,
+        "tv": token_version,
+        "iss": JWT_ISSUER,
+        "iat": now,
+        "exp": now + JWT_LIFETIME,
+        "jti": secrets.token_urlsafe(16),
+    }
+    return jwt.encode(payload, app.config['SECRET_KEY'], algorithm='HS256')
 
+
+# Checking validity of user token
 def token_required(f):
     @wraps(f)
     def decorated(*args, **kwargs):
-        token = None
-
-        auth_header = request.headers.get('Authorization')
-
-        if auth_header:
-            parts = auth_header.split()
-            if len(parts) == 2 and parts[0] == "Bearer":
-                token = parts[1]
-            else:
-                token = auth_header 
-
-
-
-        if not auth_header:
+        # Only "Authorization: Bearer <token>" is accepted
+        parts = request.headers.get('Authorization', '').split()
+        if len(parts) != 2 or parts[0].lower() != "bearer":
             return api_error("token_missing", "The token is missing!", 401)
-        
+
         try:
-
-            secret_key = app.config['SECRET_KEY']
-            payload = jwt.decode(token, secret_key, algorithms=["HS256"])
-            
-
-            g.user_id = payload.get('user_id')
-            
+            payload = jwt.decode(
+                parts[1],
+                app.config['SECRET_KEY'],
+                algorithms=["HS256"],          # the algorithm is fixed: a token cannot choose its own ("none" etc.)
+                issuer=JWT_ISSUER,
+                leeway=10,                     # seconds of allowed difference between the clocks
+                options={"require": ["exp", "iat", "iss", "user_id", "tv"]},
+            )
         except jwt.ExpiredSignatureError:
             return api_error("token_expired", "The token has expired. Login again!", 401)
         except jwt.InvalidTokenError:
             return api_error("token_invalid", "The token is not valid!", 401)
-            
+
+        # The account must still exist and the token must not be cancelled (logout, password change)
+        conn = get_db_connection()
+        row = conn.execute("SELECT token_version FROM users WHERE id = ?", (payload["user_id"],)).fetchone()
+        conn.close()
+        if row is None or row["token_version"] != payload["tv"]:
+            return api_error("token_invalid", "The token is not valid!", 401)
+
+        g.user_id = payload["user_id"]
         return f(*args, **kwargs)
     return decorated
 
@@ -499,13 +524,7 @@ def login():
     if user is None or not check_password_hash(user['password_hash'], password):
         return api_error("invalid_credentials", "Incorrect login or password", 401)
 
-    payload = {
-        "user_id": user['id'],
-        "username": user['username'],
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(hours=24)
-    }
-    
-    token = jwt.encode(payload, app.config['SECRET_KEY'], algorithm='HS256')
+    token = issue_token(user['id'], user['username'], user['token_version'])
 
     return jsonify({"status": "success", "token": token, "username": user['username'], "user_id": user['id']}), 200
 
@@ -968,14 +987,32 @@ def change_password():
         conn.close()
         return api_error("wrong_current_password", "Current password is incorrect", 400)
 
+    # Raising token_version cancels every token of this account (also on other devices)
     conn.execute(
-        "UPDATE users SET password_hash = ? WHERE id = ?",
+        "UPDATE users SET password_hash = ?, token_version = token_version + 1 WHERE id = ?",
         (generate_password_hash(new_password), g.user_id)
     )
     conn.commit()
+    row = conn.execute("SELECT username, token_version FROM users WHERE id = ?", (g.user_id,)).fetchone()
     conn.close()
 
-    return jsonify({"status": "success", "message": "Password successfully changed"}), 200
+    # The token the request came with is cancelled too, so this device gets a new one and stays logged in
+    return jsonify({
+        "status": "success",
+        "message": "Password successfully changed",
+        "token": issue_token(g.user_id, row["username"], row["token_version"]),
+    }), 200
+
+
+# Logout: cancels every token of the account (the browser also forgets its own)
+@app.route("/api/logout", methods=["POST"])
+@token_required
+def logout():
+    conn = get_db_connection()
+    conn.execute("UPDATE users SET token_version = token_version + 1 WHERE id = ?", (g.user_id,))
+    conn.commit()
+    conn.close()
+    return jsonify({"status": "success"}), 200
 
 
 # Too big request body (see MAX_CONTENT_LENGTH)

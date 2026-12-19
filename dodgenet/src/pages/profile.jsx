@@ -3,7 +3,7 @@ import {useState, useRef} from 'react';
 import { Link } from 'react-router-dom';
 import {useNavigate} from 'react-router-dom';
 import {useEffect} from 'react';
-import {profilUser, uploadAvatar, deleteAvatar} from '../services/api';
+import {profilUser, uploadAvatar, deleteAvatar, logoutUser} from '../services/api';
 import {makeAvatarBlob, MAX_AVATAR_SOURCE_BYTES} from '../services/image';
 import Avatar from '../components/Avatar';
 import {useTranslation} from 'react-i18next';
@@ -83,6 +83,7 @@ function Profile() {
 
 
 const handleLogout = () => {
+  logoutUser();   // cancels the token on the server; it reads the token at once, so it may be removed below
   localStorage.removeItem("token");
   localStorage.removeItem("username");
   localStorage.removeItem("activeUsername");
