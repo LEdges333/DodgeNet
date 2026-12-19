@@ -33,7 +33,7 @@ backend/uploads/
 dodgenet.db
 
 # Virtual environments 
-venv/
+/venv/
 env/
 
 # Environment variables
