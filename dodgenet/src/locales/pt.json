@@ -217,14 +217,14 @@
       "call": {
         "title": "Quem pode me ligar",
         "contacts": "Meus contatos",
-        "nobody": "Ninguém"
+        "nobody": "Ninguém",
+        "everyone": "Todos"
       },
       "photo": {
         "title": "Quem pode ver minha foto",
         "contacts": "Meus contatos",
         "nobody": "Ninguém"
       },
-      "tipAdd": "Enquanto qualquer pessoa puder adicionar você, qualquer pessoa pode virar seu contato e escrever para você. Para controlar isso, defina «Quem pode me adicionar aos contatos» como Ninguém.",
       "blockedTitle": "Pessoas bloqueadas",
       "blockedHelp": "Uma pessoa bloqueada não pode escrever para você, ligar, adicionar você nem ver sua foto. Ela não é avisada de que foi bloqueada.",
       "blockedNone": "Você não bloqueou ninguém.",
@@ -279,7 +279,8 @@
     "avatarUpload": "Não foi possível salvar a foto",
     "avatarDelete": "Não foi possível remover a foto",
     "updateAccount": "Não foi possível salvar as alterações",
-    "privacy": "Não foi possível alterar a configuração de privacidade"
+    "privacy": "Não foi possível alterar a configuração de privacidade",
+    "removeContact": "Não foi possível remover o contato. Tente novamente."
   },
   "serverErrors": {
     "token_missing": "Sua sessão terminou. Faça login novamente.",
@@ -431,6 +432,8 @@
       "previous": "Foto anterior",
       "next": "Próxima foto",
       "position": "{{current}} de {{total}}"
-    }
+    },
+    "add": "Adicionar aos contatos",
+    "remove": "Remover dos contatos"
   }
 }

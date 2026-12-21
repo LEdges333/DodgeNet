@@ -217,14 +217,14 @@
       "call": {
         "title": "Wer darf mich anrufen",
         "contacts": "Meine Kontakte",
-        "nobody": "Niemand"
+        "nobody": "Niemand",
+        "everyone": "Alle"
       },
       "photo": {
         "title": "Wer darf mein Foto sehen",
         "contacts": "Meine Kontakte",
         "nobody": "Niemand"
       },
-      "tipAdd": "Solange dich jeder hinzufügen kann, kann jeder dein Kontakt werden und dir schreiben. Um das zu steuern, stelle „Wer darf mich zu Kontakten hinzufügen“ auf Niemand.",
       "blockedTitle": "Blockierte Personen",
       "blockedHelp": "Eine blockierte Person kann dir nicht schreiben, dich nicht anrufen, dich nicht hinzufügen und dein Foto nicht sehen. Sie erfährt nicht, dass sie blockiert ist.",
       "blockedNone": "Du hast niemanden blockiert.",
@@ -279,7 +279,8 @@
     "avatarUpload": "Das Foto konnte nicht gespeichert werden",
     "avatarDelete": "Das Foto konnte nicht entfernt werden",
     "updateAccount": "Die Änderungen konnten nicht gespeichert werden",
-    "privacy": "Die Privatsphäre-Einstellung konnte nicht geändert werden"
+    "privacy": "Die Privatsphäre-Einstellung konnte nicht geändert werden",
+    "removeContact": "Der Kontakt konnte nicht entfernt werden. Bitte versuche es erneut."
   },
   "serverErrors": {
     "token_missing": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
@@ -431,6 +432,8 @@
       "previous": "Vorheriges Foto",
       "next": "Nächstes Foto",
       "position": "{{current}} von {{total}}"
-    }
+    },
+    "add": "Zu Kontakten hinzufügen",
+    "remove": "Aus Kontakten entfernen"
   }
 }

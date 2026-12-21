@@ -1607,12 +1607,6 @@ body,
   accent-color: var(--accent);
 }
 
-.privacy-tip {
-  margin: 10px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background-color: var(--field);
-}
 
 .blocked-list {
   list-style: none;

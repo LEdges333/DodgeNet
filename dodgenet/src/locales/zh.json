@@ -217,14 +217,14 @@
       "call": {
         "title": "谁可以给我打电话",
         "contacts": "我的联系人",
-        "nobody": "没有人"
+        "nobody": "没有人",
+        "everyone": "所有人"
       },
       "photo": {
         "title": "谁可以看到我的照片",
         "contacts": "我的联系人",
         "nobody": "没有人"
       },
-      "tipAdd": "只要任何人都能添加你，任何人就都能成为你的联系人并给你发消息。要控制这一点，请把“谁可以把我添加为联系人”设为“没有人”。",
       "blockedTitle": "已屏蔽的人",
       "blockedHelp": "被屏蔽的人不能给你发消息、打电话、添加你或查看你的照片，也不会被告知已被屏蔽。",
       "blockedNone": "你没有屏蔽任何人。",
@@ -279,7 +279,8 @@
     "avatarUpload": "无法保存照片",
     "avatarDelete": "无法删除照片",
     "updateAccount": "无法保存更改",
-    "privacy": "无法更改隐私设置"
+    "privacy": "无法更改隐私设置",
+    "removeContact": "无法删除联系人，请重试。"
   },
   "serverErrors": {
     "token_missing": "登录已失效，请重新登录。",
@@ -431,6 +432,8 @@
       "previous": "上一张照片",
       "next": "下一张照片",
       "position": "{{current}} / {{total}}"
-    }
+    },
+    "add": "添加到联系人",
+    "remove": "从联系人中删除"
   }
 }

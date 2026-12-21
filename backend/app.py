@@ -7,6 +7,7 @@ import re
 import secrets
 import sqlite3
 import time
+import unicodedata
 import jwt
 import datetime
 from flask import Flask, request, jsonify, g, send_file
@@ -68,18 +69,25 @@ EVENT_CHECK_INTERVAL_SECONDS = 0.25
 EVENT_CLEANUP_INTERVAL_SECONDS = 60
 _last_event_cleanup = 0.0
 
-# Privacy. What a person allows others to do; the values are the only ones accepted.
+# Contacts. A contact is an entry in the OWN list of a person (table contacts: user_id has contact_id in his list). Adding
+# somebody needs no approval and the other person is not told, like in Telegram or WhatsApp. "My contacts" in the settings
+# below always means the people I added, never the people who added me. So a stranger (somebody who only added me, or
+# who just wrote to me) gets what the settings give to "everyone" - by default only the right to write.
+#
+# Privacy. What a person allows others to do; the values are the only ones accepted, the first one is the default.
 #   message: who may write to me      everyone | contacts
-#   add:     who may add me           everyone | nobody       (adding is by user name and makes both people contacts)
-#   call:    who may call me          contacts | nobody
+#   add:     who may add me           everyone | nobody       (adding is by user name; "nobody" = cannot be found by name)
+#   call:    who may call me          contacts | everyone | nobody
 #   photo:   who sees my photo        contacts | nobody
+#   group:   who may add me to groups contacts | everyone | nobody
 # A person can also block somebody: that person can then neither write, nor call, nor add him, nor see his photo.
 # A refusal never tells why, and "this person does not want to be added" looks exactly like "no such user".
 PRIVACY_OPTIONS = {
     "message": ("everyone", "contacts"),
     "add": ("everyone", "nobody"),
-    "call": ("contacts", "nobody"),
+    "call": ("contacts", "everyone", "nobody"),
     "photo": ("contacts", "nobody"),
+    "group": ("contacts", "everyone", "nobody"),
 }
 
 # User names and e-mail addresses (registration and changes).
@@ -96,6 +104,10 @@ _profile_check_times = {}
 MAX_CALL_SIGNAL_CHARS = 64 * 1024
 CALL_SIGNALS_PER_MINUTE = 240     # a call is an offer, an answer and a few dozen network addresses
 TURN_CREDENTIAL_TTL_SECONDS = 6 * 3600
+# The first signal of a call ("calling you") is checked against the settings of the person who is called. The signals
+# that follow it (answer, network addresses, "hang up") are passed on only while such a call exists: a record in the
+# table call_sessions, renewed by every signal and forgotten after this many hours without one.
+CALL_SESSION_HOURS = 6
 _call_signal_times = {}           # user id -> when the latest signals were sent (memory of this process is enough)
 
 # Profile photo: the browser sends a 256x256 image of a few tens of KB. The server still checks everything,
@@ -320,6 +332,9 @@ def get_messages(other_user_id):
 
 # contacts user
 
+# The chat list: the people in my contacts AND everybody I have a conversation with. A stranger who wrote to me is not
+# in my contacts, but the conversation has to be there.
+#   is_contact  I have this person in my contacts
 @app.route("/api/contacts", methods=["GET"])
 @token_required
 def contactsUser():
@@ -332,13 +347,15 @@ def contactsUser():
             u.username,
             CASE WHEN u.avatar IS NULL THEN NULL ELSE u.avatar_version END AS avatar_version,
             u.privacy_photo AS privacy_photo,
+            EXISTS (SELECT 1 FROM contacts k WHERE k.user_id = :me AND k.contact_id = u.id) AS is_contact,
+            EXISTS (SELECT 1 FROM contacts k WHERE k.user_id = u.id AND k.contact_id = :me) AS has_me,
             (
                 SELECT text
                 FROM messages m
                 WHERE
-                    (m.sender_id = u.id AND m.receiver_id = ?)
+                    (m.sender_id = u.id AND m.receiver_id = :me)
                     OR
-                    (m.sender_id = ? AND m.receiver_id = u.id)
+                    (m.sender_id = :me AND m.receiver_id = u.id)
                 ORDER BY m.timestamp DESC, m.id DESC
                 LIMIT 1
             ) AS last_message,
@@ -346,9 +363,9 @@ def contactsUser():
                 SELECT nonce
                 FROM messages m
                 WHERE
-                    (m.sender_id = u.id AND m.receiver_id = ?)
+                    (m.sender_id = u.id AND m.receiver_id = :me)
                     OR
-                    (m.sender_id = ? AND m.receiver_id = u.id)
+                    (m.sender_id = :me AND m.receiver_id = u.id)
                 ORDER BY m.timestamp DESC, m.id DESC
                 LIMIT 1
             ) AS last_nonce,
@@ -356,9 +373,9 @@ def contactsUser():
                 SELECT timestamp
                 FROM messages m
                 WHERE
-                    (m.sender_id = u.id AND m.receiver_id = ?)
+                    (m.sender_id = u.id AND m.receiver_id = :me)
                     OR
-                    (m.sender_id = ? AND m.receiver_id = u.id)
+                    (m.sender_id = :me AND m.receiver_id = u.id)
                 ORDER BY m.timestamp DESC, m.id DESC
                 LIMIT 1
             ) AS last_timestamp,
@@ -366,22 +383,28 @@ def contactsUser():
                 SELECT sender_id
                 FROM messages m
                 WHERE
-                    (m.sender_id = u.id AND m.receiver_id = ?)
+                    (m.sender_id = u.id AND m.receiver_id = :me)
                     OR
-                    (m.sender_id = ? AND m.receiver_id = u.id)
+                    (m.sender_id = :me AND m.receiver_id = u.id)
                 ORDER BY m.timestamp DESC, m.id DESC
                 LIMIT 1
             ) AS last_sender_id
 
-        FROM contacts c
-        INNER JOIN users u ON c.contact_id = u.id
-        WHERE c.user_id = ?
+        FROM (
+            SELECT contact_id AS id FROM contacts WHERE user_id = :me
+            UNION
+            SELECT receiver_id FROM messages WHERE sender_id = :me
+            UNION
+            SELECT sender_id FROM messages WHERE receiver_id = :me
+        ) AS p
+        INNER JOIN users u ON u.id = p.id
+        WHERE u.id != :me
 
         ORDER BY
             last_timestamp DESC,
             username ASC
 
-    """, (g.user_id, g.user_id,  g.user_id, g.user_id,  g.user_id, g.user_id,  g.user_id, g.user_id, g.user_id)).fetchall()
+    """, {"me": g.user_id}).fetchall()
 
     # who is blocked: either way, the photo of that person is not shown
     i_blocked = {r[0] for r in conn.execute("SELECT blocked_id FROM blocks WHERE blocker_id = ?", (g.user_id,))}
@@ -393,7 +416,11 @@ def contactsUser():
             "id": c["id"],
             "username": c["username"],
             "blocked": c["id"] in i_blocked,
-            "avatar_version": None if (c["privacy_photo"] == "nobody" or c["id"] in i_blocked or c["id"] in blocked_me) else c["avatar_version"],
+            "is_contact": bool(c["is_contact"]),
+            # the photo is shown only if the owner lets me see it (see photo_allowed)
+            "avatar_version": c["avatar_version"] if (
+                photo_allowed(c["privacy_photo"], c["has_me"]) and c["id"] not in i_blocked and c["id"] not in blocked_me
+            ) else None,
             "last_message": c["last_message"] or "No messages",
             "last_nonce": c["last_nonce"],
             "last_timestamp": c["last_timestamp"],
@@ -436,14 +463,12 @@ def add_contact():
         conn.close()
         return api_error("user_blocked", "You blocked this person. Unblock them first", 403)
 
+    # Only an entry in MY list. The other person is not asked and not told (no event); what a stranger may do is
+    # decided by his own privacy settings.
     try:
         cursor.execute(
             "INSERT INTO contacts (user_id, contact_id) VALUES (?, ?)",
             (g.user_id, contact_id)
-        )
-        cursor.execute(
-            "INSERT INTO contacts (user_id, contact_id) VALUES (?, ?)",
-            (contact_id, g.user_id)
         )
         conn.commit()
     except sqlite3.IntegrityError:
@@ -453,6 +478,18 @@ def add_contact():
 
     conn.close()
     return jsonify({"status": "success", "message": "Contact successfully added"}), 201
+
+
+# Removes somebody from MY contacts. The conversation stays (it stays in the chat list), the other person is not told,
+# and what he may do now is what the settings give to a stranger. Removing somebody who is not there is not an error.
+@app.route("/api/contacts/<int:user_id>", methods=["DELETE"])
+@token_required
+def remove_contact(user_id):
+    conn = get_db_connection()
+    conn.execute("DELETE FROM contacts WHERE user_id = ? AND contact_id = ?", (g.user_id, user_id))
+    conn.commit()
+    conn.close()
+    return jsonify({"status": "success"}), 200
 
 
 # Pages
@@ -602,9 +639,11 @@ def get_avatar(user_id):
     allowed = user_id == g.user_id
     if not allowed:
         owner = conn.execute("SELECT privacy_photo FROM users WHERE id = ?", (user_id,)).fetchone()
+        # the owner decides: his photo is for the people in HIS contacts
         allowed = (
-            owner is not None and owner["privacy_photo"] == "contacts"
-            and are_contacts(conn, g.user_id, user_id) and not blocked_either_way(conn, g.user_id, user_id)
+            owner is not None
+            and photo_allowed(owner["privacy_photo"], are_contacts(conn, user_id, g.user_id))
+            and not blocked_either_way(conn, g.user_id, user_id)
         )
     row = conn.execute("SELECT avatar, avatar_type FROM users WHERE id = ?", (user_id,)).fetchone() if allowed else None
     conn.close()
@@ -634,6 +673,7 @@ def cleanup_events(ttl_minutes=EVENT_TTL_MINUTES):
     deleted = conn.execute(
         "DELETE FROM events WHERE created_at < datetime('now', ?)", (f"-{int(ttl_minutes)} minutes",)
     ).rowcount
+    conn.execute("DELETE FROM call_sessions WHERE updated_at < datetime('now', ?)", (f"-{CALL_SESSION_HOURS} hours",))
     conn.commit()
     conn.close()
     return deleted
@@ -688,9 +728,43 @@ def get_events():
 
 
 def are_contacts(conn, user_a, user_b):
+    """True if user_a has user_b in HIS contacts. The order matters: contacts are not mutual."""
     return conn.execute(
         "SELECT 1 FROM contacts WHERE user_id = ? AND contact_id = ?", (user_a, user_b)
     ).fetchone() is not None
+
+
+def photo_allowed(privacy_photo, owner_has_viewer):
+    """The photo setting of the OWNER: "contacts" = the people he has in his contacts, "nobody" = nobody."""
+    return privacy_photo == "contacts" and bool(owner_has_viewer)
+
+
+def may_call(conn, caller_id, callee_id):
+    """May caller_id start a call to callee_id? The settings of the person who is called decide (blocks are checked
+    separately). "contacts" = the callee has the caller in HIS contacts."""
+    callee = conn.execute("SELECT privacy_call FROM users WHERE id = ?", (callee_id,)).fetchone()
+    if callee is None or callee["privacy_call"] == "nobody":
+        return False
+    return callee["privacy_call"] == "everyone" or are_contacts(conn, callee_id, caller_id)
+
+
+def call_session_active(conn, user_a, user_b):
+    """Was a call between these two people allowed to start, and has there been a signal in the last hours?"""
+    low, high = sorted((user_a, user_b))
+    return conn.execute(
+        "SELECT 1 FROM call_sessions WHERE user_a = ? AND user_b = ? AND updated_at >= datetime('now', ?)",
+        (low, high, f"-{CALL_SESSION_HOURS} hours")
+    ).fetchone() is not None
+
+
+def touch_call_session(conn, user_a, user_b):
+    """Starts or renews the call between two people. The caller commits."""
+    low, high = sorted((user_a, user_b))
+    conn.execute(
+        "INSERT INTO call_sessions (user_a, user_b, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP) "
+        "ON CONFLICT(user_a, user_b) DO UPDATE SET updated_at = CURRENT_TIMESTAMP",
+        (low, high)
+    )
 
 
 # One signal of a call, for another person. Only between contacts, so a stranger cannot make a phone ring.
@@ -719,24 +793,35 @@ def call_signal():
     _call_signal_times[g.user_id] = recent
 
     conn = get_db_connection()
-    # "not a contact", "no such user", "blocked" and "does not take calls" all look the same: the answer must not tell
-    refused = not are_contacts(conn, g.user_id, recipient) or blocked_either_way(conn, g.user_id, recipient)
-    if not refused and data.get("offer") is True:
-        # the signals are encrypted, so the server cannot tell the first one ("calling you") from the others; the
-        # browser says it. A browser that lies only rings the other person's browser, which checks the setting itself.
-        owner = conn.execute("SELECT privacy_call FROM users WHERE id = ?", (recipient,)).fetchone()
-        refused = owner is None or owner["privacy_call"] == "nobody"
+    # "no such user", "blocked", "not allowed" and "does not take calls" all look the same: the answer must not tell
+    refused = recipient == g.user_id or blocked_either_way(conn, g.user_id, recipient)
+    if not refused:
+        if data.get("offer") is True:
+            # The signals are encrypted, so the server cannot tell the first one ("calling you") from the others; the
+            # browser says it. The first one is checked against the settings of the person who is called.
+            refused = not may_call(conn, g.user_id, recipient)
+        else:
+            # Everything else is passed on only inside a call that was allowed to start. A browser that says "this is
+            # not the first signal" about a first one therefore rings nobody.
+            refused = not call_session_active(conn, g.user_id, recipient)
     if refused:
         conn.close()
         return api_error("user_not_found", "User not found", 404)
+    touch_call_session(conn, g.user_id, recipient)
     sender = conn.execute(
-        "SELECT username, CASE WHEN avatar IS NULL OR privacy_photo = 'nobody' THEN NULL ELSE avatar_version END AS avatar_version FROM users WHERE id = ?",
+        "SELECT username, avatar IS NOT NULL AS has_avatar, avatar_version, privacy_photo FROM users WHERE id = ?",
         (g.user_id,)
     ).fetchone()
+    # the caller's photo is shown to the person who is called only if the caller lets him see it
+    sender_photo = (
+        sender["avatar_version"]
+        if sender and sender["has_avatar"] and photo_allowed(sender["privacy_photo"], are_contacts(conn, g.user_id, recipient))
+        else None
+    )
     add_event(conn, recipient, "call", {
         "from": g.user_id,
         "from_username": sender["username"] if sender else "",
-        "avatar_version": sender["avatar_version"] if sender else None,
+        "avatar_version": sender_photo,
         "payload": payload,
         "nonce": nonce,
     })
@@ -820,7 +905,7 @@ def message_refusal(conn, sender_id, receiver_id):
 
 def privacy_answer(conn, user_id):
     row = conn.execute(
-        "SELECT privacy_message, privacy_add, privacy_call, privacy_photo FROM users WHERE id = ?", (user_id,)
+        "SELECT privacy_message, privacy_add, privacy_call, privacy_photo, privacy_group FROM users WHERE id = ?", (user_id,)
     ).fetchone()
     blocked = conn.execute(
         "SELECT u.id, u.username FROM blocks b JOIN users u ON u.id = b.blocked_id "
@@ -828,7 +913,7 @@ def privacy_answer(conn, user_id):
     ).fetchall()
     return {
         "message": row["privacy_message"], "add": row["privacy_add"],
-        "call": row["privacy_call"], "photo": row["privacy_photo"],
+        "call": row["privacy_call"], "photo": row["privacy_photo"], "group": row["privacy_group"],
         "blocked": [{"id": b["id"], "username": b["username"]} for b in blocked],
     }
 
@@ -1169,6 +1254,446 @@ def get_user_key(user_id):
         return api_error("key_not_found", "Key not found", 404)
     return jsonify({"public_key": user["public_key"]}), 200
 
+
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Groups.
+#
+# Every member gets his OWN copy of every message, encrypted in the browser of the sender with crypto_box (sender -> that
+# member), exactly like a personal message. So the group has no key of its own: nothing has to be changed when somebody
+# joins or leaves, and nobody can write in the name of another member (a copy opens only with the keys of its real
+# sender). The sender also sends a copy to himself: that is how he reads his own messages again.
+#   chat_groups, chat_group_members   who is in which group; role "admin" or "member". At first the creator is the only
+#                                     admin; when the last admin leaves, the member who joined first becomes one.
+#   group_messages                    one row per message
+#   group_message_copies              one row per message and member: the ciphertext for that member
+# A member sees only the copies made for him: whoever joins later sees only what is sent after that, and whoever
+# leaves (or is removed) loses his copies. The server sees who writes to which group and when, like in personal chats,
+# and the NAME of the group (it is not encrypted).
+MAX_GROUP_MEMBERS = 30
+MAX_GROUP_NAME_LENGTH = 64
+MAX_GROUP_COPY_CHARS = 256 * 1024       # one copy: the text and the records of up to 5 files with their previews
+MAX_NONCE_CHARS = 64
+GROUP_MESSAGES_PER_MINUTE = 60
+GROUP_CHANGES_PER_MINUTE = 20           # creating, renaming, adding, removing
+_group_message_times = {}
+_group_change_times = {}
+
+
+def json_object():
+    """The JSON body of the request if it is an object, otherwise an empty one (a list or a number is not a body)."""
+    data = request.get_json(silent=True)
+    return data if isinstance(data, dict) else {}
+
+
+def as_user_id(value):
+    """An id from the request as a whole number, or None. A bool, a fraction or a text that is not a number is no id."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str) and value.isascii() and value.isdigit() and len(value) < 12:
+        return int(value)
+    return None
+
+
+def id_list(value):
+    """A list of different ids from the request (at most MAX_GROUP_MEMBERS of them), or None if it is not one."""
+    if not isinstance(value, list) or len(value) > MAX_GROUP_MEMBERS:
+        return None
+    ids = []
+    for item in value:
+        user_id = as_user_id(item)
+        if user_id is None:
+            return None
+        if user_id not in ids:
+            ids.append(user_id)
+    return ids
+
+
+def group_name(value):
+    """The name of a group without the spaces around it, or None if it is not a name."""
+    if not isinstance(value, str):
+        return None
+    name = value.strip()
+    if not 1 <= len(name) <= MAX_GROUP_NAME_LENGTH or any(unicodedata.category(ch).startswith("C") for ch in name):
+        return None
+    return name
+
+
+def too_many_requests(times, user_id, limit, window=60.0):
+    """True if the user has already made `limit` requests in the last `window` seconds; otherwise counts this one."""
+    now = time.monotonic()
+    recent = [t for t in times.get(user_id, []) if now - t < window]
+    if len(recent) >= limit:
+        times[user_id] = recent
+        return True
+    recent.append(now)
+    times[user_id] = recent
+    return False
+
+
+def too_many_answer():
+    return api_error("too_many_requests", "Too many requests, try again in a minute", 429)
+
+
+def group_member_ids(conn, group_id):
+    return {r[0] for r in conn.execute("SELECT user_id FROM chat_group_members WHERE group_id = ?", (group_id,))}
+
+
+def group_role(conn, group_id, user_id):
+    row = conn.execute(
+        "SELECT role FROM chat_group_members WHERE group_id = ? AND user_id = ?", (group_id, user_id)
+    ).fetchone()
+    return row["role"] if row else None
+
+
+def may_add_to_group(conn, adder_id, target_id):
+    """May adder_id put target_id into a group? The settings of the person who is added decide: "contacts" = he has the
+    adder in HIS contacts. A refusal and "no such user" look the same to the adder."""
+    target = conn.execute("SELECT privacy_group FROM users WHERE id = ?", (target_id,)).fetchone()
+    if target is None or target["privacy_group"] == "nobody" or blocked_either_way(conn, adder_id, target_id):
+        return False
+    return target["privacy_group"] == "everyone" or are_contacts(conn, target_id, adder_id)
+
+
+def people_to_add(conn, group_id, adder_id, ids):
+    """(the people who can be added, the number of refusals). People who are in the group already count as neither."""
+    current = group_member_ids(conn, group_id) if group_id else set()
+    allowed, refused = [], 0
+    for user_id in ids:
+        if user_id in current:
+            continue
+        if may_add_to_group(conn, adder_id, user_id):
+            allowed.append(user_id)
+        else:
+            refused += 1
+    return allowed, refused
+
+
+def group_details(conn, group_id, me):
+    """The group as the member `me` sees it, with the members and their public keys (a sender needs them to encrypt)."""
+    group = conn.execute("SELECT id, name, creator_id FROM chat_groups WHERE id = ?", (group_id,)).fetchone()
+    rows = conn.execute("""
+        SELECT u.id, u.username, u.public_key, u.privacy_photo, m.role,
+               CASE WHEN u.avatar IS NULL THEN NULL ELSE u.avatar_version END AS avatar_version
+        FROM chat_group_members m
+        JOIN users u ON u.id = m.user_id
+        WHERE m.group_id = ?
+        ORDER BY (m.role = 'admin') DESC, m.joined_at, u.id
+    """, (group_id,)).fetchall()
+    owners_with_me = {r[0] for r in conn.execute("SELECT user_id FROM contacts WHERE contact_id = ?", (me,))}
+    i_blocked = {r[0] for r in conn.execute("SELECT blocked_id FROM blocks WHERE blocker_id = ?", (me,))}
+    blocked_me = {r[0] for r in conn.execute("SELECT blocker_id FROM blocks WHERE blocked_id = ?", (me,))}
+    members = []
+    for r in rows:
+        photo_shown = r["id"] == me or (
+            photo_allowed(r["privacy_photo"], r["id"] in owners_with_me)
+            and r["id"] not in i_blocked and r["id"] not in blocked_me
+        )
+        members.append({
+            "id": r["id"], "username": r["username"], "role": r["role"], "public_key": r["public_key"],
+            "avatar_version": r["avatar_version"] if photo_shown else None,
+        })
+    return {
+        "id": group["id"], "name": group["name"], "creator_id": group["creator_id"],
+        "my_role": next((m["role"] for m in members if m["id"] == me), None),
+        "member_count": len(members), "members": members,
+    }
+
+
+def tell_group(conn, user_ids, event_type, group_id):
+    """An event about a group for each of the people; the data holds only the id of the group."""
+    for user_id in user_ids:
+        add_event(conn, user_id, event_type, {"group_id": group_id})
+
+
+# Creates a group. Body: {"name": "...", "members": [user ids]}. The people whose settings do not allow it are left out
+# without a word about who and why; "not_added" is only how many. A group needs at least one other person.
+@app.route("/api/groups", methods=["POST"])
+@token_required
+def create_group():
+    if too_many_requests(_group_change_times, g.user_id, GROUP_CHANGES_PER_MINUTE):
+        return too_many_answer()
+    data = json_object()
+    name = group_name(data.get("name"))
+    if name is None:
+        return api_error("group_name_invalid", "The name of the group is not valid", 400)
+    ids = id_list(data.get("members"))
+    if ids is None:
+        return api_error("group_members_invalid", "The list of members is not valid", 400)
+    ids = [i for i in ids if i != g.user_id]
+
+    conn = get_db_connection()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        allowed, refused = people_to_add(conn, None, g.user_id, ids)
+        if not allowed:
+            return api_error("group_members_required", "Nobody could be added to the group", 400)
+        if 1 + len(allowed) > MAX_GROUP_MEMBERS:
+            return api_error("group_full", f"A group has at most {MAX_GROUP_MEMBERS} members", 400)
+        group_id = conn.execute(
+            "INSERT INTO chat_groups (name, creator_id) VALUES (?, ?)", (name, g.user_id)
+        ).lastrowid
+        conn.execute(
+            "INSERT INTO chat_group_members (group_id, user_id, role) VALUES (?, ?, 'admin')", (group_id, g.user_id)
+        )
+        conn.executemany(
+            "INSERT INTO chat_group_members (group_id, user_id, role) VALUES (?, ?, 'member')",
+            [(group_id, user_id) for user_id in allowed]
+        )
+        tell_group(conn, allowed, "group-changed", group_id)
+        conn.commit()
+        answer = group_details(conn, group_id, g.user_id)
+    finally:
+        conn.close()
+    answer["not_added"] = refused
+    return jsonify(answer), 201
+
+
+# The groups of the user, newest activity first. The last message is the copy made for him (the client decrypts it).
+@app.route("/api/groups", methods=["GET"])
+@token_required
+def list_groups():
+    conn = get_db_connection()
+    rows = conn.execute("""
+        SELECT
+            gr.id, gr.name, me.role AS my_role,
+            (SELECT COUNT(*) FROM chat_group_members x WHERE x.group_id = gr.id) AS member_count,
+            (
+                SELECT c.text FROM group_messages m
+                JOIN group_message_copies c ON c.message_id = m.id AND c.recipient_id = :me
+                WHERE m.group_id = gr.id ORDER BY m.timestamp DESC, m.id DESC LIMIT 1
+            ) AS last_message,
+            (
+                SELECT c.nonce FROM group_messages m
+                JOIN group_message_copies c ON c.message_id = m.id AND c.recipient_id = :me
+                WHERE m.group_id = gr.id ORDER BY m.timestamp DESC, m.id DESC LIMIT 1
+            ) AS last_nonce,
+            (
+                SELECT m.timestamp FROM group_messages m
+                JOIN group_message_copies c ON c.message_id = m.id AND c.recipient_id = :me
+                WHERE m.group_id = gr.id ORDER BY m.timestamp DESC, m.id DESC LIMIT 1
+            ) AS last_timestamp,
+            (
+                SELECT m.sender_id FROM group_messages m
+                JOIN group_message_copies c ON c.message_id = m.id AND c.recipient_id = :me
+                WHERE m.group_id = gr.id ORDER BY m.timestamp DESC, m.id DESC LIMIT 1
+            ) AS last_sender_id
+        FROM chat_group_members me
+        JOIN chat_groups gr ON gr.id = me.group_id
+        WHERE me.user_id = :me
+        ORDER BY COALESCE(last_timestamp, gr.created_at) DESC, gr.id DESC
+    """, {"me": g.user_id}).fetchall()
+    conn.close()
+    return jsonify([
+        {
+            "id": r["id"], "name": r["name"], "my_role": r["my_role"], "member_count": r["member_count"],
+            "last_message": r["last_message"], "last_nonce": r["last_nonce"],
+            "last_timestamp": r["last_timestamp"], "last_sender_id": r["last_sender_id"],
+        }
+        for r in rows
+    ]), 200
+
+
+# One group with its members. Only a member may ask (anybody else gets "no such group").
+@app.route("/api/groups/<int:group_id>", methods=["GET"])
+@token_required
+def get_group(group_id):
+    conn = get_db_connection()
+    if group_role(conn, group_id, g.user_id) is None:
+        conn.close()
+        return api_error("group_not_found", "Group not found", 404)
+    answer = group_details(conn, group_id, g.user_id)
+    conn.close()
+    return jsonify(answer), 200
+
+
+# Renames a group. Admins only. Body: {"name": "..."}
+@app.route("/api/groups/<int:group_id>", methods=["PUT"])
+@token_required
+def rename_group(group_id):
+    if too_many_requests(_group_change_times, g.user_id, GROUP_CHANGES_PER_MINUTE):
+        return too_many_answer()
+    name = group_name(json_object().get("name"))
+    if name is None:
+        return api_error("group_name_invalid", "The name of the group is not valid", 400)
+    conn = get_db_connection()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        role = group_role(conn, group_id, g.user_id)
+        if role is None:
+            return api_error("group_not_found", "Group not found", 404)
+        if role != "admin":
+            return api_error("not_group_admin", "Only an admin can do that", 403)
+        conn.execute("UPDATE chat_groups SET name = ? WHERE id = ?", (name, group_id))
+        tell_group(conn, group_member_ids(conn, group_id) - {g.user_id}, "group-changed", group_id)
+        conn.commit()
+        answer = group_details(conn, group_id, g.user_id)
+    finally:
+        conn.close()
+    return jsonify(answer), 200
+
+
+# Adds people to a group. Admins only. Body: {"user_ids": [...]}. Like at creation, the people whose settings do not allow
+# it are left out and only counted ("not_added").
+@app.route("/api/groups/<int:group_id>/members", methods=["POST"])
+@token_required
+def add_group_members(group_id):
+    if too_many_requests(_group_change_times, g.user_id, GROUP_CHANGES_PER_MINUTE):
+        return too_many_answer()
+    ids = id_list(json_object().get("user_ids"))
+    if ids is None:
+        return api_error("group_members_invalid", "The list of members is not valid", 400)
+    conn = get_db_connection()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        role = group_role(conn, group_id, g.user_id)
+        if role is None:
+            return api_error("group_not_found", "Group not found", 404)
+        if role != "admin":
+            return api_error("not_group_admin", "Only an admin can do that", 403)
+        allowed, refused = people_to_add(conn, group_id, g.user_id, ids)
+        current = group_member_ids(conn, group_id)
+        if len(current) + len(allowed) > MAX_GROUP_MEMBERS:
+            return api_error("group_full", f"A group has at most {MAX_GROUP_MEMBERS} members", 400)
+        conn.executemany(
+            "INSERT INTO chat_group_members (group_id, user_id, role) VALUES (?, ?, 'member')",
+            [(group_id, user_id) for user_id in allowed]
+        )
+        if allowed:
+            tell_group(conn, (current | set(allowed)) - {g.user_id}, "group-changed", group_id)
+        conn.commit()
+        answer = group_details(conn, group_id, g.user_id)
+    finally:
+        conn.close()
+    answer["not_added"] = refused
+    return jsonify(answer), 200
+
+
+# Removes a person from a group: an admin removes anybody, a member can remove only himself (leave). The copies that
+# were made for the person are deleted, so he cannot read the group any more. When the last admin goes, the member who
+# joined first becomes the admin; when the last person goes, the group is deleted.
+@app.route("/api/groups/<int:group_id>/members/<int:user_id>", methods=["DELETE"])
+@token_required
+def remove_group_member(group_id, user_id):
+    if too_many_requests(_group_change_times, g.user_id, GROUP_CHANGES_PER_MINUTE):
+        return too_many_answer()
+    conn = get_db_connection()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        role = group_role(conn, group_id, g.user_id)
+        if role is None:
+            return api_error("group_not_found", "Group not found", 404)
+        if user_id != g.user_id and role != "admin":
+            return api_error("not_group_admin", "Only an admin can do that", 403)
+        if group_role(conn, group_id, user_id) is None:
+            conn.rollback()
+            return jsonify({"status": "success", "group_deleted": False}), 200     # he is not in the group: nothing to do
+        conn.execute("DELETE FROM chat_group_members WHERE group_id = ? AND user_id = ?", (group_id, user_id))
+        conn.execute(
+            "DELETE FROM group_message_copies WHERE recipient_id = ? "
+            "AND message_id IN (SELECT id FROM group_messages WHERE group_id = ?)", (user_id, group_id)
+        )
+        conn.execute(
+            "DELETE FROM group_messages WHERE group_id = ? "
+            "AND NOT EXISTS (SELECT 1 FROM group_message_copies c WHERE c.message_id = group_messages.id)", (group_id,)
+        )
+        remaining = group_member_ids(conn, group_id)
+        if not remaining:
+            conn.execute("DELETE FROM chat_groups WHERE id = ?", (group_id,))     # the rest goes with it (ON DELETE CASCADE)
+        else:
+            if conn.execute(
+                "SELECT 1 FROM chat_group_members WHERE group_id = ? AND role = 'admin'", (group_id,)
+            ).fetchone() is None:
+                conn.execute(
+                    "UPDATE chat_group_members SET role = 'admin' WHERE group_id = ? AND user_id = "
+                    "(SELECT user_id FROM chat_group_members WHERE group_id = ? ORDER BY joined_at, user_id LIMIT 1)",
+                    (group_id, group_id)
+                )
+            tell_group(conn, remaining, "group-changed", group_id)
+        tell_group(conn, [user_id], "group-removed", group_id)      # the person (on all his devices) drops the chat
+        conn.commit()
+    finally:
+        conn.close()
+    return jsonify({"status": "success", "group_deleted": not remaining}), 200
+
+
+# Sends a message to a group. Body: {"copies": [{"recipient_id", "text", "nonce"}, ...]}: one copy for EVERY current
+# member, the sender included. The list has to match the members exactly: if somebody joined or left in the meantime the
+# answer is "members_changed" (409), and the client asks for the members again and repeats. That is what keeps a person
+# who left from getting copies and a new member from missing them.
+@app.route("/api/groups/<int:group_id>/messages", methods=["POST"])
+@token_required
+def send_group_message(group_id):
+    if too_many_requests(_group_message_times, g.user_id, GROUP_MESSAGES_PER_MINUTE):
+        return too_many_answer()
+    copies = json_object().get("copies")
+    invalid = api_error("group_message_invalid", "The message could not be sent", 400)
+    if not isinstance(copies, list) or not copies or len(copies) > MAX_GROUP_MEMBERS:
+        return invalid
+    parsed = {}
+    for item in copies:
+        if not isinstance(item, dict):
+            return invalid
+        recipient_id = as_user_id(item.get("recipient_id"))
+        text, nonce = item.get("text"), item.get("nonce")
+        if (recipient_id is None or recipient_id in parsed
+                or not isinstance(text, str) or not 0 < len(text) <= MAX_GROUP_COPY_CHARS
+                or not isinstance(nonce, str) or not 0 < len(nonce) <= MAX_NONCE_CHARS):
+            return invalid
+        parsed[recipient_id] = (text, nonce)
+
+    conn = get_db_connection()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        members = group_member_ids(conn, group_id)
+        if g.user_id not in members:
+            return api_error("group_not_found", "Group not found", 404)
+        if set(parsed) != members:
+            return api_error("members_changed", "The members of the group have changed", 409)
+        message_id = conn.execute(
+            "INSERT INTO group_messages (group_id, sender_id) VALUES (?, ?)", (group_id, g.user_id)
+        ).lastrowid
+        conn.executemany(
+            "INSERT INTO group_message_copies (message_id, recipient_id, text, nonce) VALUES (?, ?, ?, ?)",
+            [(message_id, recipient_id, text, nonce) for recipient_id, (text, nonce) in parsed.items()]
+        )
+        sender = conn.execute("SELECT username FROM users WHERE id = ?", (g.user_id,)).fetchone()
+        for recipient_id in members - {g.user_id}:
+            add_event(conn, recipient_id, "group-message", {
+                "group_id": group_id, "from": g.user_id,
+                "from_username": sender["username"] if sender else "", "message_id": message_id,
+            })
+        timestamp = conn.execute("SELECT timestamp FROM group_messages WHERE id = ?", (message_id,)).fetchone()["timestamp"]
+        conn.commit()
+    finally:
+        conn.close()
+    return jsonify({"id": message_id, "group_id": group_id, "sender_id": g.user_id, "timestamp": timestamp}), 201
+
+
+# The messages of a group as they were made for the user (his own copies), oldest first. Members only.
+@app.route("/api/groups/<int:group_id>/messages", methods=["GET"])
+@token_required
+def get_group_messages(group_id):
+    conn = get_db_connection()
+    if group_role(conn, group_id, g.user_id) is None:
+        conn.close()
+        return api_error("group_not_found", "Group not found", 404)
+    rows = conn.execute("""
+        SELECT m.id, m.sender_id, m.timestamp, c.text, c.nonce
+        FROM group_messages m
+        JOIN group_message_copies c ON c.message_id = m.id AND c.recipient_id = ?
+        WHERE m.group_id = ?
+        ORDER BY m.timestamp ASC, m.id ASC  -- id breaks ties: timestamp has 1 second resolution
+    """, (g.user_id, group_id)).fetchall()
+    conn.close()
+    return jsonify([
+        {"id": r["id"], "group_id": group_id, "sender_id": r["sender_id"], "text": r["text"], "nonce": r["nonce"],
+         "timestamp": r["timestamp"]}
+        for r in rows
+    ]), 200
 
 
 

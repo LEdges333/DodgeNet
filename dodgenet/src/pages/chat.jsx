@@ -9,6 +9,7 @@ import { onEvent } from '../services/events';
 import Attachment from '../components/Attachment';
 import CallEntry from '../components/CallEntry';
 import BlockButton from '../components/BlockButton';
+import ContactButton from '../components/ContactButton';
 import ChatSearch from '../components/ChatSearch';
 import ContactPanel from '../components/ContactPanel';
 import HighlightedText from '../components/HighlightedText';
@@ -298,6 +299,7 @@ function Chat() {
               aria-label={t('chat.search.open')} title={t('chat.search.open')}>
               <Search size={20} aria-hidden="true" />
             </button>
+            <ContactButton peer={peerName} onChange={(isContact) => setPeer((current) => (current ? { ...current, is_contact: isContact } : current))} />
             <BlockButton peer={peerName} blocked={blocked} onChange={setBlocked} />
             {callsSupported() && (<>
             <button type="button" className="header-icon-button" disabled={callBusy || blocked}

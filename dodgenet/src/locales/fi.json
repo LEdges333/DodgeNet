@@ -217,14 +217,14 @@
       "call": {
         "title": "Kuka voi soittaa minulle",
         "contacts": "Yhteystietoni",
-        "nobody": "Ei kukaan"
+        "nobody": "Ei kukaan",
+        "everyone": "Kaikki"
       },
       "photo": {
         "title": "Kuka näkee kuvani",
         "contacts": "Yhteystietoni",
         "nobody": "Ei kukaan"
       },
-      "tipAdd": "Niin kauan kuin kuka tahansa voi lisätä sinut, kuka tahansa voi tulla yhteystiedoksesi ja kirjoittaa sinulle. Hallitse tätä asettamalla ”Kuka voi lisätä minut yhteystiedoiksi” arvoon Ei kukaan.",
       "blockedTitle": "Estetyt henkilöt",
       "blockedHelp": "Estetty henkilö ei voi kirjoittaa sinulle, soittaa sinulle, lisätä sinua tai nähdä kuvaasi. Hänelle ei kerrota, että hänet on estetty.",
       "blockedNone": "Et ole estänyt ketään.",
@@ -279,7 +279,8 @@
     "avatarUpload": "Kuvan tallentaminen epäonnistui",
     "avatarDelete": "Kuvan poistaminen epäonnistui",
     "updateAccount": "Muutosten tallentaminen epäonnistui",
-    "privacy": "Yksityisyysasetuksen muuttaminen epäonnistui"
+    "privacy": "Yksityisyysasetuksen muuttaminen epäonnistui",
+    "removeContact": "Yhteystietoa ei voitu poistaa. Yritä uudelleen."
   },
   "serverErrors": {
     "token_missing": "Istuntosi on päättynyt. Kirjaudu sisään uudelleen.",
@@ -431,6 +432,8 @@
       "previous": "Edellinen kuva",
       "next": "Seuraava kuva",
       "position": "{{current}} / {{total}}"
-    }
+    },
+    "add": "Lisää yhteystietoihin",
+    "remove": "Poista yhteystiedoista"
   }
 }

@@ -611,3 +611,16 @@ export const addContact = async (username) => {
     throw new Error(errorMessage(error, 'errors.addContact'));
   }
 };
+
+// Remove a contact: only from my own list. The conversation stays, and the other person is not told.
+export const removeContact = async (userId) => {
+  try {
+    const response = await requestWithFailover(`/api/contacts/${userId}`, {
+      method: 'delete',
+      headers: authHeader(),
+    });
+    return response.data;
+  } catch (error) {
+    throw new Error(errorMessage(error, 'errors.removeContact'));
+  }
+};

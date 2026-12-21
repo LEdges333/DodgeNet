@@ -7,11 +7,12 @@ import '../../App.css';
 const GROUPS = [
   ['message', ['everyone', 'contacts']],
   ['add', ['everyone', 'nobody']],
-  ['call', ['contacts', 'nobody']],
+  ['call', ['contacts', 'everyone', 'nobody']],
   ['photo', ['contacts', 'nobody']],
 ];
 
 // Who may write to me, add me, call me, see my photo; and the people I blocked. Every choice is saved at once.
+// "My contacts" means the people I added (a contact is an entry in my own list), not the people who added me.
 // A refused person is never told why (see the backend), so these settings do not give anything away.
 function PrivacySettings() {
   const { t } = useTranslation();
@@ -44,9 +45,6 @@ function PrivacySettings() {
     }
   };
 
-  // "Only my contacts may write" does not keep strangers out while anyone can add me and so become a contact
-  const tip = state && state.message === 'contacts' && state.add === 'everyone';
-
   return (
     <div className="privacy-settings">
       {GROUPS.map(([key, values]) => (
@@ -60,7 +58,6 @@ function PrivacySettings() {
           ))}
         </fieldset>
       ))}
-      {tip && <p className="settings-hint privacy-tip">{t('settings.privacy.tipAdd')}</p>}
 
       <h3 className="settings-subtitle">{t('settings.privacy.blockedTitle')}</h3>
       <p className="settings-hint">{t('settings.privacy.blockedHelp')}</p>
