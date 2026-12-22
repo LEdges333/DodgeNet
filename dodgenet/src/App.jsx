@@ -8,6 +8,7 @@ import Profile from './pages/profile';
 import Settings from './pages/settings';
 import ChangePassword from './pages/changepassword';
 import Chat from './pages/chat';
+import GroupChat from './pages/groupchat';
 import ChatList from './pages/chatlist';
 import Registration from './pages/registration';
 import ConnectionStatus from './components/ConnectionStatus';
@@ -76,6 +77,8 @@ function App() {
           <Route path="/chatlist" element={<ChatList />} />
           {/* Chat page with a specific user */}
           <Route path="/chat/:userId" element={<Chat />} />
+          {/* Group chat */}
+          <Route path="/group/:groupId" element={<GroupChat />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/change-password" element={<ChangePassword />} />

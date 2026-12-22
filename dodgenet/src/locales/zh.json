@@ -280,7 +280,10 @@
     "avatarDelete": "无法删除照片",
     "updateAccount": "无法保存更改",
     "privacy": "无法更改隐私设置",
-    "removeContact": "无法删除联系人，请重试。"
+    "removeContact": "无法删除联系人，请重试。",
+    "createGroup": "无法创建群组",
+    "loadGroups": "无法加载群组",
+    "loadGroup": "无法加载该群组"
   },
   "serverErrors": {
     "token_missing": "登录已失效，请重新登录。",
@@ -315,7 +318,15 @@
     "user_blocked": "你已屏蔽此人。请先取消屏蔽",
     "message_not_allowed": "此人不接收你的消息",
     "privacy_invalid": "隐私设置的值无效",
-    "cannot_block_self": "你不能屏蔽自己"
+    "cannot_block_self": "你不能屏蔽自己",
+    "group_not_found": "该群组不存在，或你已不在其中",
+    "group_name_invalid": "群组名称必须为 1 到 64 个字符",
+    "group_members_invalid": "成员列表无效",
+    "group_members_required": "无法添加任何人：所选的人不允许",
+    "group_full": "群组最多有 30 名成员",
+    "not_group_admin": "只有群组管理员可以这样做",
+    "members_changed": "群组成员已变化，请重试",
+    "group_message_invalid": "消息无法发送，请重试。"
   },
   "changePassword": {
     "title": "修改密码",
@@ -435,5 +446,21 @@
     },
     "add": "添加到联系人",
     "remove": "从联系人中删除"
+  },
+  "group": {
+    "new": "新建群组",
+    "namePlaceholder": "群组名称",
+    "chooseMembers": "从联系人中选择成员",
+    "create": "创建群组",
+    "noContacts": "你没有可以组成群组的联系人，请先添加。",
+    "members": "成员：{{count}}",
+    "you": "你",
+    "preview": "{{name}}: {{text}}",
+    "admin": "管理员",
+    "notFound": "该群组不存在，或你已不在其中",
+    "back": "返回聊天",
+    "notAdded": "你选择的人中有 {{count}} 人无法添加：他们的隐私设置不允许",
+    "tooMany": "群组最多有 {{max}} 名成员（包括你）",
+    "removed": "你已不在此群组中"
   }
 }

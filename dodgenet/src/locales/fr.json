@@ -280,7 +280,10 @@
     "avatarDelete": "Impossible de supprimer la photo",
     "updateAccount": "Impossible d’enregistrer les modifications",
     "privacy": "Impossible de modifier le réglage de confidentialité",
-    "removeContact": "Impossible de retirer le contact. Veuillez réessayer."
+    "removeContact": "Impossible de retirer le contact. Veuillez réessayer.",
+    "createGroup": "Impossible de créer le groupe",
+    "loadGroups": "Impossible de charger les groupes",
+    "loadGroup": "Impossible de charger le groupe"
   },
   "serverErrors": {
     "token_missing": "Votre session a expiré. Veuillez vous reconnecter.",
@@ -315,7 +318,15 @@
     "user_blocked": "Vous avez bloqué cette personne. Débloquez-la d’abord",
     "message_not_allowed": "Cette personne n’accepte pas vos messages",
     "privacy_invalid": "Réglage de confidentialité invalide",
-    "cannot_block_self": "Vous ne pouvez pas vous bloquer vous-même"
+    "cannot_block_self": "Vous ne pouvez pas vous bloquer vous-même",
+    "group_not_found": "Ce groupe n'existe pas, ou vous n'en faites plus partie",
+    "group_name_invalid": "Le nom du groupe doit comporter de 1 à 64 caractères",
+    "group_members_invalid": "La liste des membres n'est pas valide",
+    "group_members_required": "Personne n'a pu être ajouté : les personnes choisies ne l'autorisent pas",
+    "group_full": "Un groupe peut avoir au plus 30 membres",
+    "not_group_admin": "Seul l'administrateur du groupe peut faire cela",
+    "members_changed": "Les membres du groupe ont changé. Veuillez réessayer",
+    "group_message_invalid": "Le message n'a pas pu être envoyé. Veuillez réessayer."
   },
   "changePassword": {
     "title": "Changer le mot de passe",
@@ -435,5 +446,21 @@
     },
     "add": "Ajouter aux contacts",
     "remove": "Retirer des contacts"
+  },
+  "group": {
+    "new": "Nouveau groupe",
+    "namePlaceholder": "Nom du groupe",
+    "chooseMembers": "Choisissez les membres parmi vos contacts",
+    "create": "Créer le groupe",
+    "noContacts": "Vous n'avez aucun contact pour former un groupe. Ajoutez-en d'abord.",
+    "members": "Membres : {{count}}",
+    "you": "Vous",
+    "preview": "{{name}}: {{text}}",
+    "admin": "Admin",
+    "notFound": "Ce groupe n'existe pas, ou vous n'en faites plus partie",
+    "back": "Retour aux discussions",
+    "notAdded": "{{count}} des personnes choisies n'ont pas pu être ajoutées : leurs paramètres de confidentialité ne le permettent pas",
+    "tooMany": "Un groupe peut avoir au plus {{max}} membres, vous compris",
+    "removed": "Vous ne faites plus partie de ce groupe"
   }
 }

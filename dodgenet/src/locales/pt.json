@@ -280,7 +280,10 @@
     "avatarDelete": "Não foi possível remover a foto",
     "updateAccount": "Não foi possível salvar as alterações",
     "privacy": "Não foi possível alterar a configuração de privacidade",
-    "removeContact": "Não foi possível remover o contato. Tente novamente."
+    "removeContact": "Não foi possível remover o contato. Tente novamente.",
+    "createGroup": "Não foi possível criar o grupo",
+    "loadGroups": "Não foi possível carregar os grupos",
+    "loadGroup": "Não foi possível carregar o grupo"
   },
   "serverErrors": {
     "token_missing": "Sua sessão terminou. Faça login novamente.",
@@ -315,7 +318,15 @@
     "user_blocked": "Você bloqueou esta pessoa. Desbloqueie-a primeiro",
     "message_not_allowed": "Esta pessoa não aceita mensagens suas",
     "privacy_invalid": "Configuração de privacidade inválida",
-    "cannot_block_self": "Você não pode bloquear a si mesmo"
+    "cannot_block_self": "Você não pode bloquear a si mesmo",
+    "group_not_found": "Este grupo não existe ou você não está mais nele",
+    "group_name_invalid": "O nome do grupo deve ter de 1 a 64 caracteres",
+    "group_members_invalid": "A lista de membros não é válida",
+    "group_members_required": "Ninguém pôde ser adicionado: as pessoas escolhidas não permitem",
+    "group_full": "Um grupo pode ter no máximo 30 membros",
+    "not_group_admin": "Somente o administrador do grupo pode fazer isso",
+    "members_changed": "Os membros do grupo mudaram. Tente novamente",
+    "group_message_invalid": "Não foi possível enviar a mensagem. Tente novamente."
   },
   "changePassword": {
     "title": "Alterar senha",
@@ -435,5 +446,21 @@
     },
     "add": "Adicionar aos contatos",
     "remove": "Remover dos contatos"
+  },
+  "group": {
+    "new": "Novo grupo",
+    "namePlaceholder": "Nome do grupo",
+    "chooseMembers": "Escolha os membros entre seus contatos",
+    "create": "Criar grupo",
+    "noContacts": "Você não tem contatos para formar um grupo. Adicione alguns primeiro.",
+    "members": "Membros: {{count}}",
+    "you": "Você",
+    "preview": "{{name}}: {{text}}",
+    "admin": "Admin",
+    "notFound": "Este grupo não existe ou você não está mais nele",
+    "back": "Voltar às conversas",
+    "notAdded": "{{count}} das pessoas escolhidas não puderam ser adicionadas: as configurações de privacidade delas não permitem",
+    "tooMany": "Um grupo pode ter no máximo {{max}} membros, incluindo você",
+    "removed": "Você não está mais neste grupo"
   }
 }

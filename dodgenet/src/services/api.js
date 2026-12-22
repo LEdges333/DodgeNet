@@ -1,7 +1,7 @@
 import axios from 'axios';
 import i18n from '../i18n';
 import { errorMessage } from './errors';
-import { generateKeyPair, encryptMessage, decryptMessage, saveKeyPair, getMyPrivateKey, adoptLegacyKeys, adoptRenamedKeys, renameKeys, importKeyFile, keyError, encryptFile, decryptFile } from './crypto';
+import { generateKeyPair, encryptMessage, decryptMessage, saveKeyPair, getMyPrivateKey, getMyPublicKey, adoptLegacyKeys, adoptRenamedKeys, renameKeys, importKeyFile, keyError, encryptFile, decryptFile } from './crypto';
 import { reportReachable, reportUnreachable } from './connection';
 import { buildEnvelope, parseEnvelope, sanitizeFileName, isInlineImage, MAX_FILES_PER_MESSAGE, MAX_FILE_SIZE, MAX_VOICE_SECONDS } from './envelope';
 import { makeThumbnail } from './image';
@@ -623,4 +623,142 @@ export const removeContact = async (userId) => {
   } catch (error) {
     throw new Error(errorMessage(error, 'errors.removeContact'));
   }
+};
+
+
+// ---- Groups ---------------------------------------------------------------------------------------------------------
+// Every member gets his OWN copy of every message, encrypted in this browser with crypto_box (me -> that member), like a
+// personal message; the server keeps the copies and hands out to each member only his own (see "Groups" in
+// backend/app.py). So there is no key of the group, and a copy opens only with the keys of its real sender.
+
+// An error that keeps the code of the server (so a screen can tell "no such group" from "no connection").
+function groupError(error, fallbackKey) {
+  const result = new Error(errorMessage(error, fallbackKey));
+  result.code = error.response?.data?.code ?? null;
+  return result;
+}
+
+// The public key that opens a copy sent by `senderId`: his own key. For my own messages it is MY key, because the copy
+// that I make for myself is encrypted to my own key. `members` (from getGroup) saves a request per sender; a person who
+// has left the group is not in it, and his key is asked for.
+async function groupSenderKey(senderId, members = []) {
+  if (senderId === Number(localStorage.getItem('userId'))) return getMyPublicKey();
+  return members.find((member) => member.id === senderId)?.public_key ?? getPublicKeyOf(senderId);
+}
+
+// What a message of a group is, after opening its envelope: the same fields as a personal message has.
+async function openGroupCopy(copy, senderId, members, myPrivateKey) {
+  try {
+    const plaintext = await decryptMessage(copy.text, copy.nonce, await groupSenderKey(senderId, members), myPrivateKey);
+    if (plaintext === null) return { decrypted: false };
+    const { text, files, unsupported } = parseEnvelope(plaintext);
+    return { decrypted: true, text, files, unsupported };
+  } catch {
+    return { decrypted: false };
+  }
+}
+
+// The groups of the person, newest activity first, with the last message opened for the list.
+export const groupsList = async () => {
+  const myPrivateKey = getMyPrivateKey();
+  try {
+    const response = await requestWithFailover('/api/groups', { method: 'get', headers: authHeader() });
+    return await Promise.all(response.data.map(async (group) => {
+      if (!group.last_message || !group.last_nonce) return { ...group, last_message: null };
+      if (!myPrivateKey) return { ...group, last_message: null, decrypt_failed: true };
+      const opened = await openGroupCopy(
+        { text: group.last_message, nonce: group.last_nonce }, group.last_sender_id, [], myPrivateKey
+      );
+      if (!opened.decrypted) return { ...group, last_message: null, decrypt_failed: true };
+      return { ...group, last_message: opened.text || null, last_files: opened.files.length, last_unsupported: opened.unsupported };
+    }));
+  } catch (error) {
+    throw new Error(errorMessage(error, 'errors.loadGroups'));
+  }
+};
+
+// One group with its members (and their public keys). Only a member may ask: otherwise the error has the code
+// "group_not_found".
+export const getGroup = async (groupId) => {
+  try {
+    const response = await requestWithFailover(`/api/groups/${groupId}`, { method: 'get', headers: authHeader() });
+    return response.data;
+  } catch (error) {
+    throw groupError(error, 'errors.loadGroup');
+  }
+};
+
+// Creates a group of the person and the chosen people. The answer is the group and "not_added": how many of the chosen
+// people could not be added (their privacy settings do not allow it; the server does not say who).
+export const createGroup = async (name, memberIds) => {
+  try {
+    const response = await requestWithFailover('/api/groups', {
+      method: 'post',
+      data: { name, members: memberIds },
+      headers: authHeader(),
+    });
+    return response.data;
+  } catch (error) {
+    throw groupError(error, 'errors.createGroup');
+  }
+};
+
+// The messages of a group, opened. `members` is the list from getGroup (it holds the keys of the senders).
+export const getGroupMessages = async (groupId, members = []) => {
+  const myPrivateKey = getMyPrivateKey();
+  try {
+    const response = await requestWithFailover(`/api/groups/${groupId}/messages`, { method: 'get', headers: authHeader() });
+    return await Promise.all(response.data.map(async (message) => {
+      if (!myPrivateKey) return { ...message, text: null, decrypt_failed: true };
+      const opened = await openGroupCopy(message, message.sender_id, members, myPrivateKey);
+      if (!opened.decrypted) return { ...message, text: null, decrypt_failed: true };
+      return { ...message, text: opened.text, files: opened.files, unsupported: opened.unsupported };
+    }));
+  } catch (error) {
+    throw groupError(error, 'errors.loadMessages');
+  }
+};
+
+// Sends a text to a group: one encrypted copy for EVERY member, the sender included. If somebody joined or left in the
+// meantime the server refuses the list ("members_changed") and the members are asked for again, up to three times.
+export const sendGroupMessage = async (groupId, text) => {
+  const myPrivateKey = getMyPrivateKey();
+  const myPublicKey = getMyPublicKey();
+  if (!myPrivateKey || !myPublicKey) throw new Error(i18n.t('errors.noKeys'));
+  if (!text) throw new Error(i18n.t('errors.emptyMessage'));
+  const myId = Number(localStorage.getItem('userId'));
+
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    const group = await getGroup(groupId);
+
+    const copies = [];
+    for (const member of group.members) {
+      const key = member.id === myId ? myPublicKey : member.public_key;
+      if (!key) throw new Error(i18n.t('errors.noRecipientKey'));
+      const { ciphertext, nonce } = await encryptMessage(buildEnvelope(text), key, myPrivateKey);
+      copies.push({ recipient_id: member.id, text: ciphertext, nonce });
+    }
+
+    try {
+      const response = await requestWithFailover(`/api/groups/${groupId}/messages`, {
+        method: 'post',
+        data: { copies },
+        headers: authHeader(),
+      });
+      // The text is returned as it was written, for instant display.
+      return {
+        id: response.data.id,
+        group_id: Number(groupId),
+        text,
+        files: [],
+        sender_id: myId,
+        sender_username: group.members.find((member) => member.id === myId)?.username ?? '',
+        timestamp: response.data.timestamp,
+      };
+    } catch (error) {
+      if (error.response?.data?.code === 'members_changed' && attempt < 3) continue;
+      throw groupError(error, 'errors.channelsUnavailable');
+    }
+  }
+  throw new Error(i18n.t('errors.channelsUnavailable'));
 };

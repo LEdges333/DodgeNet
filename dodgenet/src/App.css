@@ -2362,3 +2362,19 @@ body,
   border-radius: 16px;
   cursor: pointer;
 }
+
+/* Groups */
+.chat-list-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.group-form { margin-bottom: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--border); border-radius: 14px; background-color: var(--surface); }
+.group-form > input[type="text"] { padding: 8px 12px; border-radius: 16px; border: 1px solid var(--input-border); background-color: var(--input-bg); color: var(--text); }
+.group-form .settings-hint { margin: 0; }
+.group-form button[type="submit"] { align-self: flex-start; padding: 8px 16px; background-color: #10b981; color: white; border: none; border-radius: 16px; cursor: pointer; }
+.group-form button[type="submit"]:disabled { opacity: 0.5; cursor: default; }
+.member-picker { list-style: none; margin: 0; padding: 0; max-height: 240px; overflow-y: auto; }
+.member-option { display: flex; align-items: center; gap: 10px; padding: 6px 4px; cursor: pointer; }
+.group-icon { margin-inline-end: 6px; vertical-align: -2px; color: var(--text-muted); }
+.chat-header-titles { display: flex; flex-direction: column; min-width: 0; }
+.chat-header-subtitle { font-size: 12px; color: var(--text-muted); }
+.group-members { flex: none; list-style: none; margin: 0; padding: 6px 16px; max-height: 35%; overflow-y: auto; border-bottom: 1px solid var(--border); background-color: var(--surface); }
+.group-members li { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.message-sender { margin-bottom: 2px; font-size: 12px; font-weight: 600; }

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import i18n from '../i18n';
 import { onEvent } from '../services/events';
-import { getMessage } from '../services/api';
+import { getMessage, getGroupMessages } from '../services/api';
 import { getSetting } from '../services/settings';
 import { playMessageSound } from '../services/audioContext';
 import { desktopNotificationsEnabled, showNotification } from '../services/notifications';
@@ -22,6 +22,18 @@ async function previewOf(senderId, messageId) {
     const file = message.files?.[0];
     if (!file) return null;
     return file.kind === 'voice' ? i18n.t('notifications.voice') : `${i18n.t('notifications.attachment')}: ${file.name}`;
+  } catch {
+    return null;
+  }
+}
+
+// The same for a message of a group (text only for now).
+async function groupPreviewOf(groupId, messageId) {
+  try {
+    const messages = await getGroupMessages(groupId);
+    const message = messages.find((m) => m.id === messageId) ?? messages.at(-1);
+    if (!message || message.decrypt_failed || message.unsupported || !message.text) return null;
+    return message.text.length > PREVIEW_LENGTH ? `${message.text.slice(0, PREVIEW_LENGTH)}?` : message.text;
   } catch {
     return null;
   }
@@ -78,10 +90,35 @@ function Notifier() {
       }
     });
 
+    // A message of a group: the same, the pop-up has the name of the group as its title and "who: text" as its text.
+    const offGroupMessage = onEvent('group-message', async (event) => {
+      const front = windowIsInFront();
+      if (front && path.current === `/group/${event.group_id}`) return;
+
+      if (getSetting('notify-sound') === 'on') playMessageSound();
+      if (front) return;
+
+      unread.current += 1;
+      showCount();
+      if (desktopNotificationsEnabled()) {
+        let body = i18n.t('notifications.newMessage');
+        if (getSetting('notify-preview') === 'on') {
+          const text = await groupPreviewOf(event.group_id, event.message_id);
+          if (text) body = `${event.from_username}: ${text}`;
+        }
+        showNotification(event.group_name || 'DodgeNet', {
+          body,
+          tag: `group-${event.group_id}`,
+          onClick: () => navigate(`/group/${event.group_id}`),
+        });
+      }
+    });
+
     window.addEventListener('focus', seen);
     document.addEventListener('visibilitychange', seen);
     return () => {
       offMessage();
+      offGroupMessage();
       window.removeEventListener('focus', seen);
       document.removeEventListener('visibilitychange', seen);
       document.title = title;

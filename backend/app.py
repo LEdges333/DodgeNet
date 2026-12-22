@@ -1459,7 +1459,7 @@ def list_groups():
     conn = get_db_connection()
     rows = conn.execute("""
         SELECT
-            gr.id, gr.name, me.role AS my_role,
+            gr.id, gr.name, gr.created_at, me.role AS my_role,
             (SELECT COUNT(*) FROM chat_group_members x WHERE x.group_id = gr.id) AS member_count,
             (
                 SELECT c.text FROM group_messages m
@@ -1480,7 +1480,13 @@ def list_groups():
                 SELECT m.sender_id FROM group_messages m
                 JOIN group_message_copies c ON c.message_id = m.id AND c.recipient_id = :me
                 WHERE m.group_id = gr.id ORDER BY m.timestamp DESC, m.id DESC LIMIT 1
-            ) AS last_sender_id
+            ) AS last_sender_id,
+            (
+                SELECT u.username FROM group_messages m
+                JOIN group_message_copies c ON c.message_id = m.id AND c.recipient_id = :me
+                JOIN users u ON u.id = m.sender_id
+                WHERE m.group_id = gr.id ORDER BY m.timestamp DESC, m.id DESC LIMIT 1
+            ) AS last_sender_username
         FROM chat_group_members me
         JOIN chat_groups gr ON gr.id = me.group_id
         WHERE me.user_id = :me
@@ -1489,9 +1495,11 @@ def list_groups():
     conn.close()
     return jsonify([
         {
-            "id": r["id"], "name": r["name"], "my_role": r["my_role"], "member_count": r["member_count"],
+            "id": r["id"], "name": r["name"], "created_at": r["created_at"], "my_role": r["my_role"],
+            "member_count": r["member_count"],
             "last_message": r["last_message"], "last_nonce": r["last_nonce"],
             "last_timestamp": r["last_timestamp"], "last_sender_id": r["last_sender_id"],
+            "last_sender_username": r["last_sender_username"],
         }
         for r in rows
     ]), 200
@@ -1661,9 +1669,10 @@ def send_group_message(group_id):
             [(message_id, recipient_id, text, nonce) for recipient_id, (text, nonce) in parsed.items()]
         )
         sender = conn.execute("SELECT username FROM users WHERE id = ?", (g.user_id,)).fetchone()
+        group = conn.execute("SELECT name FROM chat_groups WHERE id = ?", (group_id,)).fetchone()
         for recipient_id in members - {g.user_id}:
             add_event(conn, recipient_id, "group-message", {
-                "group_id": group_id, "from": g.user_id,
+                "group_id": group_id, "group_name": group["name"], "from": g.user_id,
                 "from_username": sender["username"] if sender else "", "message_id": message_id,
             })
         timestamp = conn.execute("SELECT timestamp FROM group_messages WHERE id = ?", (message_id,)).fetchone()["timestamp"]
@@ -1682,16 +1691,17 @@ def get_group_messages(group_id):
         conn.close()
         return api_error("group_not_found", "Group not found", 404)
     rows = conn.execute("""
-        SELECT m.id, m.sender_id, m.timestamp, c.text, c.nonce
+        SELECT m.id, m.sender_id, u.username AS sender_username, m.timestamp, c.text, c.nonce
         FROM group_messages m
         JOIN group_message_copies c ON c.message_id = m.id AND c.recipient_id = ?
+        JOIN users u ON u.id = m.sender_id
         WHERE m.group_id = ?
         ORDER BY m.timestamp ASC, m.id ASC  -- id breaks ties: timestamp has 1 second resolution
     """, (g.user_id, group_id)).fetchall()
     conn.close()
     return jsonify([
-        {"id": r["id"], "group_id": group_id, "sender_id": r["sender_id"], "text": r["text"], "nonce": r["nonce"],
-         "timestamp": r["timestamp"]}
+        {"id": r["id"], "group_id": group_id, "sender_id": r["sender_id"], "sender_username": r["sender_username"],
+         "text": r["text"], "nonce": r["nonce"], "timestamp": r["timestamp"]}
         for r in rows
     ]), 200
 

@@ -280,7 +280,10 @@
     "avatarDelete": "Das Foto konnte nicht entfernt werden",
     "updateAccount": "Die Änderungen konnten nicht gespeichert werden",
     "privacy": "Die Privatsphäre-Einstellung konnte nicht geändert werden",
-    "removeContact": "Der Kontakt konnte nicht entfernt werden. Bitte versuche es erneut."
+    "removeContact": "Der Kontakt konnte nicht entfernt werden. Bitte versuche es erneut.",
+    "createGroup": "Die Gruppe konnte nicht erstellt werden",
+    "loadGroups": "Gruppen konnten nicht geladen werden",
+    "loadGroup": "Die Gruppe konnte nicht geladen werden"
   },
   "serverErrors": {
     "token_missing": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
@@ -315,7 +318,15 @@
     "user_blocked": "Du hast diese Person blockiert. Hebe zuerst die Blockierung auf",
     "message_not_allowed": "Diese Person nimmt keine Nachrichten von dir an",
     "privacy_invalid": "Ungültige Privatsphäre-Einstellung",
-    "cannot_block_self": "Du kannst dich nicht selbst blockieren"
+    "cannot_block_self": "Du kannst dich nicht selbst blockieren",
+    "group_not_found": "Diese Gruppe gibt es nicht, oder du bist nicht mehr darin",
+    "group_name_invalid": "Der Gruppenname muss 1 bis 64 Zeichen lang sein",
+    "group_members_invalid": "Die Mitgliederliste ist ungültig",
+    "group_members_required": "Niemand konnte hinzugefügt werden: Die gewählten Personen erlauben es nicht",
+    "group_full": "Eine Gruppe kann höchstens 30 Mitglieder haben",
+    "not_group_admin": "Das kann nur der Admin der Gruppe",
+    "members_changed": "Die Mitglieder der Gruppe haben sich geändert. Bitte versuche es erneut",
+    "group_message_invalid": "Die Nachricht konnte nicht gesendet werden. Bitte versuche es erneut."
   },
   "changePassword": {
     "title": "Passwort ändern",
@@ -435,5 +446,21 @@
     },
     "add": "Zu Kontakten hinzufügen",
     "remove": "Aus Kontakten entfernen"
+  },
+  "group": {
+    "new": "Neue Gruppe",
+    "namePlaceholder": "Gruppenname",
+    "chooseMembers": "Wähle die Mitglieder aus deinen Kontakten",
+    "create": "Gruppe erstellen",
+    "noContacts": "Du hast keine Kontakte für eine Gruppe. Füge zuerst welche hinzu.",
+    "members": "Mitglieder: {{count}}",
+    "you": "Du",
+    "preview": "{{name}}: {{text}}",
+    "admin": "Admin",
+    "notFound": "Diese Gruppe gibt es nicht, oder du bist nicht mehr darin",
+    "back": "Zurück zu den Chats",
+    "notAdded": "{{count}} der ausgewählten Personen konnten nicht hinzugefügt werden: Ihre Datenschutzeinstellungen erlauben es nicht",
+    "tooMany": "Eine Gruppe kann höchstens {{max}} Mitglieder haben, dich eingeschlossen",
+    "removed": "Du bist nicht mehr in dieser Gruppe"
   }
 }

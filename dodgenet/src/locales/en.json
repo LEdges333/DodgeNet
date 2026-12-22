@@ -280,7 +280,10 @@
     "avatarDelete": "Could not remove the photo",
     "updateAccount": "Could not save the changes",
     "privacy": "Could not change the privacy setting",
-    "removeContact": "Could not remove the contact. Please try again."
+    "removeContact": "Could not remove the contact. Please try again.",
+    "createGroup": "Could not create the group",
+    "loadGroups": "Failed to load groups",
+    "loadGroup": "Failed to load the group"
   },
   "serverErrors": {
     "token_missing": "Your session has ended. Please sign in again.",
@@ -315,7 +318,15 @@
     "user_blocked": "You blocked this person. Unblock them first",
     "message_not_allowed": "This person does not accept messages from you",
     "privacy_invalid": "Wrong privacy setting",
-    "cannot_block_self": "You cannot block yourself"
+    "cannot_block_self": "You cannot block yourself",
+    "group_not_found": "This group does not exist, or you are no longer in it",
+    "group_name_invalid": "The name of the group must be 1 to 64 characters",
+    "group_members_invalid": "The list of members is not valid",
+    "group_members_required": "Nobody could be added: the people you chose do not allow it",
+    "group_full": "A group can have at most 30 members",
+    "not_group_admin": "Only the admin of the group can do that",
+    "members_changed": "The members of the group have changed. Please try again",
+    "group_message_invalid": "The message could not be sent. Please try again."
   },
   "changePassword": {
     "title": "Change password",
@@ -435,5 +446,21 @@
     },
     "add": "Add to contacts",
     "remove": "Remove from contacts"
+  },
+  "group": {
+    "new": "New group",
+    "namePlaceholder": "Group name",
+    "chooseMembers": "Choose the members from your contacts",
+    "create": "Create group",
+    "noContacts": "You have no contacts to make a group of. Add some first.",
+    "members": "Members: {{count}}",
+    "you": "You",
+    "preview": "{{name}}: {{text}}",
+    "admin": "Admin",
+    "notFound": "This group does not exist, or you are no longer in it",
+    "back": "Back to the chats",
+    "notAdded": "{{count}} of the people you chose could not be added: their privacy settings do not allow it",
+    "tooMany": "A group can have at most {{max}} members, including you",
+    "removed": "You are no longer in this group"
   }
 }

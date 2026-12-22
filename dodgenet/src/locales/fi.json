@@ -280,7 +280,10 @@
     "avatarDelete": "Kuvan poistaminen epäonnistui",
     "updateAccount": "Muutosten tallentaminen epäonnistui",
     "privacy": "Yksityisyysasetuksen muuttaminen epäonnistui",
-    "removeContact": "Yhteystietoa ei voitu poistaa. Yritä uudelleen."
+    "removeContact": "Yhteystietoa ei voitu poistaa. Yritä uudelleen.",
+    "createGroup": "Ryhmää ei voitu luoda",
+    "loadGroups": "Ryhmien lataaminen epäonnistui",
+    "loadGroup": "Ryhmän lataaminen epäonnistui"
   },
   "serverErrors": {
     "token_missing": "Istuntosi on päättynyt. Kirjaudu sisään uudelleen.",
@@ -315,7 +318,15 @@
     "user_blocked": "Olet estänyt tämän henkilön. Poista ensin esto",
     "message_not_allowed": "Tämä henkilö ei ota vastaan viestejäsi",
     "privacy_invalid": "Virheellinen yksityisyysasetus",
-    "cannot_block_self": "Et voi estää itseäsi"
+    "cannot_block_self": "Et voi estää itseäsi",
+    "group_not_found": "Tätä ryhmää ei ole, tai et ole enää siinä",
+    "group_name_invalid": "Ryhmän nimen on oltava 1–64 merkkiä",
+    "group_members_invalid": "Jäsenluettelo ei kelpaa",
+    "group_members_required": "Ketään ei voitu lisätä: valitut henkilöt eivät salli sitä",
+    "group_full": "Ryhmässä voi olla enintään 30 jäsentä",
+    "not_group_admin": "Vain ryhmän ylläpitäjä voi tehdä tämän",
+    "members_changed": "Ryhmän jäsenet ovat muuttuneet. Yritä uudelleen",
+    "group_message_invalid": "Viestiä ei voitu lähettää. Yritä uudelleen."
   },
   "changePassword": {
     "title": "Salasanan vaihto",
@@ -435,5 +446,21 @@
     },
     "add": "Lisää yhteystietoihin",
     "remove": "Poista yhteystiedoista"
+  },
+  "group": {
+    "new": "Uusi ryhmä",
+    "namePlaceholder": "Ryhmän nimi",
+    "chooseMembers": "Valitse jäsenet yhteystiedoistasi",
+    "create": "Luo ryhmä",
+    "noContacts": "Sinulla ei ole yhteystietoja ryhmää varten. Lisää ensin joitakin.",
+    "members": "Jäseniä: {{count}}",
+    "you": "Sinä",
+    "preview": "{{name}}: {{text}}",
+    "admin": "Ylläpitäjä",
+    "notFound": "Tätä ryhmää ei ole, tai et ole enää siinä",
+    "back": "Takaisin keskusteluihin",
+    "notAdded": "{{count}} valituista henkilöistä ei voitu lisätä: heidän tietosuoja-asetuksensa eivät salli sitä",
+    "tooMany": "Ryhmässä voi olla enintään {{max}} jäsentä, sinä mukaan lukien",
+    "removed": "Et ole enää tässä ryhmässä"
   }
 }
