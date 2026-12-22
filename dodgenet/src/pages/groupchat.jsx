@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
-import { Send } from 'lucide-react';
+import { Send, Paperclip, X, Mic, File as FileIcon } from 'lucide-react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n';
@@ -9,10 +9,21 @@ import { toast } from '../services/toast';
 import { senderColor } from '../services/groups';
 import { useSetting } from '../services/settings';
 import Avatar from '../components/Avatar';
+import Attachment from '../components/Attachment';
+import VoiceBar from '../components/VoiceBar';
+import { useVoiceRecorder } from '../hooks/useVoiceRecorder';
+import { formatSize, formatDuration } from '../utils/format';
+import { MAX_FILE_SIZE, MAX_FILES_PER_MESSAGE } from '../services/envelope';
 import '../App.css';
 
-// A group chat (text only for now). Every message was written for this person as his own encrypted copy, see
-// "Groups" in backend/app.py and sendGroupMessage() in services/api.js.
+// The text for a recording problem. For a general failure the technical name is added in brackets, as in a personal chat.
+function voiceErrorMessage(code = 'failed', detail = null) {
+  return { key: `chat.voice.errors.${code}`, suffix: code === 'failed' && detail ? ` (${detail})` : '' };
+}
+
+// A group chat: text, files and voice messages, like a personal one. Every message was written for this person as his
+// own encrypted copy, see "Groups" in backend/app.py and sendGroupMessage() in services/api.js; a file is uploaded once
+// for the whole group and its key is in every copy.
 function GroupChatView({ groupId }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -29,7 +40,10 @@ function GroupChatView({ groupId }) {
 
   // Messages that are being sent or could not be sent are shown at the end like any message (as in a personal chat);
   // a failed one stays with its text and can be sent again.
-  const [pending, setPending] = useState([]);     // { localId, text, status: 'sending' | 'failed', error }
+  const [pending, setPending] = useState([]);     // { localId, text, files: File[], meta: [], status: 'sending' | 'failed', error }
+  const [attachedFiles, setAttachedFiles] = useState([]);
+  const [attachError, setAttachError] = useState(null);   // { key, params, suffix }: a translation key, so it follows the language
+  const fileInputRef = useRef(null);
   const sendQueue = useRef(Promise.resolve());
   const lastLocalId = useRef(0);
 
@@ -86,7 +100,7 @@ function GroupChatView({ groupId }) {
     sendQueue.current = sendQueue.current.then(async () => {
       setPending((list) => list.map((p) => (p.localId === item.localId ? { ...p, status: 'sending', error: null } : p)));
       try {
-        const message = await sendGroupMessage(id, item.text);
+        const message = await sendGroupMessage(id, item.text, item.files, item.meta);
         setPending((list) => list.filter((p) => p.localId !== item.localId));
         stickToBottom.current = true;
         setMessages((prev) => (prev.some((m) => m.id === message.id) ? prev : [...prev, message]));
@@ -96,16 +110,66 @@ function GroupChatView({ groupId }) {
     });
   };
 
-  const handleSend = () => {
-    // Spaces alone are not a message.
-    const text = input.trim() ? input : '';
-    if (!text) return;
-    setInput('');
-    const item = { localId: ++lastLocalId.current, text, status: 'sending', error: null };
+  // Puts a message in the chat as "sending" and starts sending it. `meta[i]` describes files[i] (a voice message).
+  const enqueue = (text, files, meta = []) => {
+    const item = { localId: ++lastLocalId.current, text, files, meta, status: 'sending', error: null };
     stickToBottom.current = true;
     setPending((list) => [...list, item]);
     runSend(item);
   };
+
+  const handleSend = () => {
+    // A message needs text or at least one file. Spaces alone are not a message.
+    const text = input.trim() ? input : '';
+    if (!text && attachedFiles.length === 0) return;
+    // The field and the files are free again at once: the message now lives in the chat (as "sending").
+    const files = attachedFiles;
+    setInput('');
+    setAttachedFiles([]);
+    setAttachError(null);
+    enqueue(text, files);
+  };
+
+  // Files chosen with the paperclip. Wrong ones are skipped with an explanation, the rest are kept.
+  const handleFilesChosen = (event) => {
+    const chosen = Array.from(event.target.files ?? []);
+    event.target.value = '';   // so that the same file can be chosen again later
+    setAttachError(null);
+    const next = [...attachedFiles];
+    for (const file of chosen) {
+      if (file.size === 0) {
+        setAttachError({ key: 'chat.errors.emptyFile', params: { name: file.name } });
+      } else if (file.size > MAX_FILE_SIZE) {
+        setAttachError({ key: 'chat.errors.fileTooLarge', params: { name: file.name, max: MAX_FILE_SIZE / (1024 * 1024) } });
+      } else if (next.length >= MAX_FILES_PER_MESSAGE) {
+        setAttachError({ key: 'chat.errors.tooManyFiles', params: { max: MAX_FILES_PER_MESSAGE } });
+        break;
+      } else {
+        next.push(file);
+      }
+    }
+    setAttachedFiles(next);
+  };
+
+  const removeFile = (index) => {
+    setAttachError(null);
+    setAttachedFiles((files) => files.filter((_, i) => i !== index));
+  };
+
+  // Voice messages: record, listen, send. The recording is an ordinary file marked as "voice".
+  const voice = useVoiceRecorder();
+  const startVoice = async () => {
+    setAttachError(null);
+    try {
+      await voice.start();
+    } catch (error) {
+      setAttachError(voiceErrorMessage(error.code, error.detail));
+    }
+  };
+  const sendVoice = (file, meta) => enqueue('', [file], [meta]);
+  const voiceError = voice.error ? voiceErrorMessage(voice.error.code, voice.error.detail) : null;
+  const shownError = attachError ?? voiceError;
+  const canSend = input.trim() !== '' || attachedFiles.length > 0;
 
   const discardPending = (item) => setPending((list) => list.filter((p) => p.localId !== item.localId));
 
@@ -172,7 +236,7 @@ function GroupChatView({ groupId }) {
             const isMine = msg.sender_id === myId;
             // the name of the sender above the first message of a row of messages of one person
             const showName = !isMine && (index === 0 || messages[index - 1].sender_id !== msg.sender_id);
-            const unreadable = msg.decrypt_failed || msg.unsupported || (!msg.text && (msg.files ?? []).length > 0);
+            const unreadable = msg.decrypt_failed || msg.unsupported;
             return (
               <div key={msg.id} data-message-id={msg.id} className={`message-row ${isMine ? 'send' : 'get'}`}>
                 <div className={`message ${isMine ? 'message-send' : 'message-get'}${unreadable ? ' message-undecrypted' : ''}`}>
@@ -180,8 +244,9 @@ function GroupChatView({ groupId }) {
                     <div className="message-sender" style={{ color: senderColor(msg.sender_username) }}>{msg.sender_username}</div>
                   )}
                   {msg.decrypt_failed && t('chat.cannotDecrypt')}
-                  {!msg.decrypt_failed && unreadable && t('chat.unsupported')}
-                  {!msg.decrypt_failed && !unreadable && msg.text && <div className="message-text">{msg.text}</div>}
+                  {msg.unsupported && t('chat.unsupported')}
+                  {!unreadable && msg.text && <div className="message-text">{msg.text}</div>}
+                  {!unreadable && (msg.files ?? []).map((file) => <Attachment key={file.id} file={file} />)}
                 </div>
               </div>
             );
@@ -190,7 +255,24 @@ function GroupChatView({ groupId }) {
           {pending.map((p) => (
             <div key={`pending-${p.localId}`} className="message-row send">
               <div className={`message message-send message-pending${p.status === 'failed' ? ' message-failed' : ''}`}>
-                <div className="message-text">{p.text}</div>
+                {p.text && <div className="message-text">{p.text}</div>}
+                {p.files.map((file, i) => (
+                  <div className="attachment" key={i}>
+                    {p.meta?.[i]?.kind === 'voice' ? (
+                      <div className="attachment-file">
+                        <Mic size={18} aria-hidden="true" />
+                        <span className="attachment-name">{t('chat.voice.message')}</span>
+                        <span className="attachment-size">{formatDuration(p.meta[i].duration)}</span>
+                      </div>
+                    ) : (
+                      <div className="attachment-file">
+                        <FileIcon size={18} aria-hidden="true" />
+                        <span className="attachment-name" title={file.name}>{file.name}</span>
+                        <span className="attachment-size">{formatSize(file.size)}</span>
+                      </div>
+                    )}
+                  </div>
+                ))}
                 <div className="message-status" role={p.status === 'failed' ? 'alert' : 'status'}>
                   {p.status === 'sending' ? t('chat.sending') : (
                     <>
@@ -207,18 +289,64 @@ function GroupChatView({ groupId }) {
       </div>
 
       <div className="composer">
+        {(attachedFiles.length > 0 || shownError) && (
+          <div className="attachment-bar">
+            {attachedFiles.length > 0 && (
+              <div className="attachment-chips">
+                {attachedFiles.map((file, index) => (
+                  <span className="attachment-chip" key={`${file.name}-${index}`}>
+                    <span className="attachment-chip-name" title={file.name}>{file.name}</span>
+                    <button
+                      type="button"
+                      className="attachment-chip-remove"
+                      onClick={() => removeFile(index)}
+                      aria-label={`${t('chat.removeFile')}: ${file.name}`}
+                      title={t('chat.removeFile')}
+                    >
+                      <X size={14} aria-hidden="true" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+            {shownError && <p className="error-text">{t(shownError.key, shownError.params)}{shownError.suffix ?? ''}</p>}
+          </div>
+        )}
+
         <div className="input-area">
-          <input
-            className="message-input"
-            spellCheck={spellcheck}
-            value={input}
-            onChange={(event) => setInput(event.target.value)}
-            placeholder={t('chat.placeholder')}
-            onKeyDown={(event) => event.key === 'Enter' && handleSend()}
-          />
-          <button className="send-button" onClick={handleSend} aria-label={t('chat.send')} disabled={input.trim() === ''}>
-            <Send />
-          </button>
+          {voice.phase !== 'idle' ? (
+            <VoiceBar voice={voice} onSend={sendVoice} />
+          ) : (
+            <>
+              <input ref={fileInputRef} type="file" multiple hidden onChange={handleFilesChosen} />
+              <button
+                type="button"
+                className="attach-button"
+                onClick={() => fileInputRef.current?.click()}
+                aria-label={t('chat.attach')}
+                title={t('chat.attach')}
+              >
+                <Paperclip />
+              </button>
+              <input
+                className="message-input"
+                spellCheck={spellcheck}
+                value={input}
+                onChange={(event) => { setInput(event.target.value); voice.clearError(); }}
+                placeholder={t('chat.placeholder')}
+                onKeyDown={(event) => event.key === 'Enter' && handleSend()}
+              />
+              {canSend ? (
+                <button className="send-button" onClick={handleSend} aria-label={t('chat.send')}>
+                  <Send />
+                </button>
+              ) : (
+                <button className="send-button mic-button" onClick={startVoice} aria-label={t('chat.voice.record')} title={t('chat.voice.record')}>
+                  <Mic />
+                </button>
+              )}
+            </>
+          )}
         </div>
       </div>
     </div>

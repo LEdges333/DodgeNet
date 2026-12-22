@@ -461,6 +461,7 @@
     "back": "Voltar às conversas",
     "notAdded": "{{count}} das pessoas escolhidas não puderam ser adicionadas: as configurações de privacidade delas não permitem",
     "tooMany": "Um grupo pode ter no máximo {{max}} membros, incluindo você",
-    "removed": "Você não está mais neste grupo"
+    "removed": "Você não está mais neste grupo",
+    "tooLong": "A mensagem é longa demais para ser enviada a um grupo"
   }
 }

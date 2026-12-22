@@ -1,6 +1,7 @@
 import axios from 'axios';
 import i18n from '../i18n';
 import { errorMessage } from './errors';
+import { MAX_GROUP_COPY_CHARS } from './groups';
 import { generateKeyPair, encryptMessage, decryptMessage, saveKeyPair, getMyPrivateKey, getMyPublicKey, adoptLegacyKeys, adoptRenamedKeys, renameKeys, importKeyFile, keyError, encryptFile, decryptFile } from './crypto';
 import { reportReachable, reportUnreachable } from './connection';
 import { buildEnvelope, parseEnvelope, sanitizeFileName, isInlineImage, MAX_FILES_PER_MESSAGE, MAX_FILE_SIZE, MAX_VOICE_SECONDS } from './envelope';
@@ -331,17 +332,9 @@ export const importKeys = async (file, passphrase) => {
 };
 
 
-// Sending a message - encrypts it before sending.
-// A message can contain text, files, or both. `files` is an array of browser File objects.
-// Each file is encrypted in the browser and uploaded first; its id and key then go into the
-// message envelope, which is encrypted like any other message.
-export const sendMessage = async (receiverId, text, files = [], meta = []) => {
-  const myPrivateKey = getMyPrivateKey();
- 
-  if (!myPrivateKey) {
-    throw new Error(i18n.t('errors.noKeys'));
-  }
-
+// The checks that every message goes through before anything is encrypted or sent: there is something to send, and the
+// files are not too many, not empty and not too big.
+function checkFilesToSend(text, files) {
   if (!text && files.length === 0) {
     throw new Error(i18n.t('errors.emptyMessage'));
   }
@@ -354,6 +347,52 @@ export const sendMessage = async (receiverId, text, files = [], meta = []) => {
       throw new Error(i18n.t('chat.errors.fileTooLarge', { name: file.name, max: MAX_FILE_SIZE / (1024 * 1024) }));
     }
   }
+}
+
+// Encrypts the files and uploads them one by one (so only one file is in memory at a time). `target` says for whom:
+// { recipientId } for a personal message, { groupId } for a group. The envelope entries go to `attachments` and the
+// ids of the uploads to `uploadedIds` AS THEY ARE MADE, so that the caller can delete the uploads if a later step fails.
+async function prepareFiles(files, meta, target, attachments, uploadedIds) {
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    const { data, key } = await encryptFile(new Uint8Array(await file.arrayBuffer()));
+    const id = await uploadAttachment(target, data);
+    uploadedIds.push(id);
+    const entry = {
+      id,
+      key,
+      name: sanitizeFileName(file.name),
+      // the plain type only: a recorder says "audio/webm;codecs=opus", the envelope wants "audio/webm"
+      mime: (file.type || 'application/octet-stream').split(';')[0].trim().toLowerCase(),
+      size: file.size,
+    };
+    // `meta[i]` describes the i-th file; {kind: 'voice', duration} makes it a voice message
+    const info = meta[i];
+    if (info?.kind === 'voice' && Number.isFinite(info.duration) && info.duration > 0 && info.duration <= MAX_VOICE_SECONDS + 5) {
+      entry.kind = 'voice';
+      entry.duration = Math.round(info.duration * 10) / 10;
+    }
+    // a photo gets a tiny preview inside the (encrypted) envelope; if one cannot be made, it goes without
+    if (isInlineImage(entry)) {
+      const thumb = await makeThumbnail(file);
+      if (thumb) entry.thumb = thumb;
+    }
+    attachments.push(entry);
+  }
+}
+
+// Sending a message - encrypts it before sending.
+// A message can contain text, files, or both. `files` is an array of browser File objects.
+// Each file is encrypted in the browser and uploaded first; its id and key then go into the
+// message envelope, which is encrypted like any other message.
+export const sendMessage = async (receiverId, text, files = [], meta = []) => {
+  const myPrivateKey = getMyPrivateKey();
+ 
+  if (!myPrivateKey) {
+    throw new Error(i18n.t('errors.noKeys'));
+  }
+
+  checkFilesToSend(text, files);
  
   const recipientPublicKey = await getPublicKeyOf(receiverId);
   if (!recipientPublicKey) {
@@ -366,33 +405,7 @@ export const sendMessage = async (receiverId, text, files = [], meta = []) => {
   const attachments = [];
   const uploadedIds = [];
   try {
-    // Encrypt and upload the files one by one (so only one file is in memory at a time).
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      const { data, key } = await encryptFile(new Uint8Array(await file.arrayBuffer()));
-      const id = await uploadAttachment(receiverId, data);
-      uploadedIds.push(id);
-      const entry = {
-        id,
-        key,
-        name: sanitizeFileName(file.name),
-        // the plain type only: a recorder says "audio/webm;codecs=opus", the envelope wants "audio/webm"
-        mime: (file.type || 'application/octet-stream').split(';')[0].trim().toLowerCase(),
-        size: file.size,
-      };
-      // `meta[i]` describes the i-th file; {kind: 'voice', duration} makes it a voice message
-      const info = meta[i];
-      if (info?.kind === 'voice' && Number.isFinite(info.duration) && info.duration > 0 && info.duration <= MAX_VOICE_SECONDS + 5) {
-        entry.kind = 'voice';
-        entry.duration = Math.round(info.duration * 10) / 10;
-      }
-      // a photo gets a tiny preview inside the (encrypted) envelope; if one cannot be made, it goes without
-      if (isInlineImage(entry)) {
-        const thumb = await makeThumbnail(file);
-        if (thumb) entry.thumb = thumb;
-      }
-      attachments.push(entry);
-    }
+    await prepareFiles(files, meta, { recipientId: receiverId }, attachments, uploadedIds);
 
     const { ciphertext, nonce } = await encryptMessage(
       buildEnvelope(text, attachments), recipientPublicKey, myPrivateKey
@@ -452,9 +465,14 @@ function discardUploads(ids) {
 }
 
 // Uploads an encrypted file. The server only gets ciphertext and learns nothing about the file.
-async function uploadAttachment(recipientId, encryptedBytes) {
+// `target` is { recipientId } (a personal message: only the two people can download it) or { groupId } (a group: every
+// member can).
+async function uploadAttachment(target, encryptedBytes) {
+  const query = target.groupId !== undefined
+    ? `group_id=${encodeURIComponent(target.groupId)}`
+    : `recipient_id=${encodeURIComponent(target.recipientId)}`;
   try {
-    const response = await requestWithFailover(`/api/attachments?recipient_id=${encodeURIComponent(recipientId)}`, {
+    const response = await requestWithFailover(`/api/attachments?${query}`, {
       method: 'post',
       data: encryptedBytes,
       headers: { ...authHeader(), 'Content-Type': 'application/octet-stream' },
@@ -719,46 +737,60 @@ export const getGroupMessages = async (groupId, members = []) => {
   }
 };
 
-// Sends a text to a group: one encrypted copy for EVERY member, the sender included. If somebody joined or left in the
-// meantime the server refuses the list ("members_changed") and the members are asked for again, up to three times.
-export const sendGroupMessage = async (groupId, text) => {
+// Sends a message to a group: text, files (and voice messages), or both. One encrypted copy for EVERY member, the sender
+// included. The files are encrypted and uploaded ONCE for the whole group (the key of each file is in the envelope, so in
+// every copy). If somebody joined or left in the meantime the server refuses the list ("members_changed"): the members are
+// asked for again and the same files are sent, up to three times.
+export const sendGroupMessage = async (groupId, text, files = [], meta = []) => {
   const myPrivateKey = getMyPrivateKey();
   const myPublicKey = getMyPublicKey();
   if (!myPrivateKey || !myPublicKey) throw new Error(i18n.t('errors.noKeys'));
-  if (!text) throw new Error(i18n.t('errors.emptyMessage'));
+  checkFilesToSend(text, files);
   const myId = Number(localStorage.getItem('userId'));
 
-  for (let attempt = 1; attempt <= 3; attempt += 1) {
-    const group = await getGroup(groupId);
+  // As in a personal message: the uploads that belong to no message (a failure in between) are deleted again.
+  const attachments = [];
+  const uploadedIds = [];
+  try {
+    await prepareFiles(files, meta, { groupId }, attachments, uploadedIds);
 
-    const copies = [];
-    for (const member of group.members) {
-      const key = member.id === myId ? myPublicKey : member.public_key;
-      if (!key) throw new Error(i18n.t('errors.noRecipientKey'));
-      const { ciphertext, nonce } = await encryptMessage(buildEnvelope(text), key, myPrivateKey);
-      copies.push({ recipient_id: member.id, text: ciphertext, nonce });
-    }
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      const group = await getGroup(groupId);
+      const envelope = buildEnvelope(text, attachments);
 
-    try {
-      const response = await requestWithFailover(`/api/groups/${groupId}/messages`, {
-        method: 'post',
-        data: { copies },
-        headers: authHeader(),
-      });
-      // The text is returned as it was written, for instant display.
-      return {
-        id: response.data.id,
-        group_id: Number(groupId),
-        text,
-        files: [],
-        sender_id: myId,
-        sender_username: group.members.find((member) => member.id === myId)?.username ?? '',
-        timestamp: response.data.timestamp,
-      };
-    } catch (error) {
-      if (error.response?.data?.code === 'members_changed' && attempt < 3) continue;
-      throw groupError(error, 'errors.channelsUnavailable');
+      const copies = [];
+      for (const member of group.members) {
+        const key = member.id === myId ? myPublicKey : member.public_key;
+        if (!key) throw new Error(i18n.t('errors.noRecipientKey'));
+        const { ciphertext, nonce } = await encryptMessage(envelope, key, myPrivateKey);
+        if (ciphertext.length > MAX_GROUP_COPY_CHARS) throw new Error(i18n.t('group.tooLong'));
+        copies.push({ recipient_id: member.id, text: ciphertext, nonce });
+      }
+
+      try {
+        const response = await requestWithFailover(`/api/groups/${groupId}/messages`, {
+          method: 'post',
+          data: { copies, attachments: uploadedIds },
+          headers: authHeader(),
+        });
+        // The text and the files are returned as they were written, for instant display.
+        return {
+          id: response.data.id,
+          group_id: Number(groupId),
+          text,
+          files: attachments,
+          sender_id: myId,
+          sender_username: group.members.find((member) => member.id === myId)?.username ?? '',
+          timestamp: response.data.timestamp,
+        };
+      } catch (error) {
+        if (error.response?.data?.code === 'members_changed' && attempt < 3) continue;
+        throw groupError(error, 'errors.channelsUnavailable');
+      }
     }
+    throw new Error(i18n.t('errors.channelsUnavailable'));
+  } catch (error) {
+    discardUploads(uploadedIds);   // not awaited: the person should see "not sent" at once
+    throw error;
   }
-  throw new Error(i18n.t('errors.channelsUnavailable'));
 };

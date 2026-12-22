@@ -461,6 +461,7 @@
     "back": "Takaisin keskusteluihin",
     "notAdded": "{{count}} valituista henkilöistä ei voitu lisätä: heidän tietosuoja-asetuksensa eivät salli sitä",
     "tooMany": "Ryhmässä voi olla enintään {{max}} jäsentä, sinä mukaan lukien",
-    "removed": "Et ole enää tässä ryhmässä"
+    "removed": "Et ole enää tässä ryhmässä",
+    "tooLong": "Viesti on liian pitkä lähetettäväksi ryhmään"
   }
 }

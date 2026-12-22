@@ -54,6 +54,17 @@ ATTACHMENT_ID_PATTERN = re.compile(r'^[A-Za-z0-9_-]{16,64}$')
 # A message may contain at most this many files (the client has the same limit).
 MAX_ATTACHMENTS_PER_MESSAGE = 5
 
+def attachment_id_list(value):
+    """The ids of the files of a message from the request, or None if the list is not valid (not a list, too long,
+    a repeated id, or something that cannot be an id)."""
+    ids = value or []
+    if (not isinstance(ids, list) or len(ids) > MAX_ATTACHMENTS_PER_MESSAGE
+            or len(set(map(str, ids))) != len(ids)
+            or not all(isinstance(i, str) and ATTACHMENT_ID_PATTERN.match(i) for i in ids)):
+        return None
+    return ids
+
+
 # An upload that is not part of a sent message after this time is a leftover (the connection was lost between
 # the upload and the message, the browser was closed...) and is deleted. A normal send needs seconds.
 ORPHAN_ATTACHMENT_TTL_MINUTES = 60
@@ -256,10 +267,8 @@ def send_message():
 
     # Files uploaded for this message. The server cannot see inside the encrypted message, so the client lists
     # their ids here: the message and the files are tied together, and the files stop being "leftovers".
-    attachment_ids = data.get("attachments") or []
-    if (not isinstance(attachment_ids, list) or len(attachment_ids) > MAX_ATTACHMENTS_PER_MESSAGE
-            or len(set(map(str, attachment_ids))) != len(attachment_ids)
-            or not all(isinstance(i, str) and ATTACHMENT_ID_PATTERN.match(i) for i in attachment_ids)):
+    attachment_ids = attachment_id_list(data.get("attachments"))
+    if attachment_ids is None:
         return api_error("attachment_invalid", "An attachment is not valid or was already used", 400)
 
     conn = get_db_connection()
@@ -279,7 +288,7 @@ def send_message():
     for attachment_id in attachment_ids:
         claimed = cursor.execute(
             "UPDATE attachments SET claimed = 1 "
-            "WHERE id = ? AND uploader_id = ? AND recipient_id = ? AND claimed = 0",
+            "WHERE id = ? AND uploader_id = ? AND recipient_id = ? AND group_id IS NULL AND claimed = 0",
             (attachment_id, g.user_id, receiver_id)
         )
         if claimed.rowcount != 1:
@@ -1109,20 +1118,28 @@ def request_too_large(_error):
 # Upload of an encrypted attachment.
 # The body is the raw ciphertext (Content-Type: application/octet-stream), the recipient is in the query:
 # POST /api/attachments?recipient_id=<id>. Only the uploader and the recipient can download it later.
+# POST /api/attachments?group_id=<id> (a member of the group): the file of a group message; every member can download it.
 @app.route("/api/attachments", methods=["POST"])
 @token_required
 def upload_attachment():
     cleanup_orphans_if_due()
 
     recipient_id = request.args.get("recipient_id", type=int)
-    if not recipient_id:
+    group_id = request.args.get("group_id", type=int)
+    if bool(recipient_id) == bool(group_id):        # exactly one of them
         return api_error("recipient_required", "Recipient is required", 400)
 
     conn = get_db_connection()
-    refusal = message_refusal(conn, g.user_id, recipient_id)
-    if refusal:
-        conn.close()
-        return refusal
+    if group_id:
+        if group_role(conn, group_id, g.user_id) is None:
+            conn.close()
+            return api_error("group_not_found", "Group not found", 404)
+        recipient_id = g.user_id        # the column cannot be empty; for a group file the recipient does not matter
+    else:
+        refusal = message_refusal(conn, g.user_id, recipient_id)
+        if refusal:
+            conn.close()
+            return refusal
 
     data = request.get_data()   # raises 413 (handled above) if the body exceeds MAX_CONTENT_LENGTH
     if not data:
@@ -1135,8 +1152,8 @@ def upload_attachment():
         f.write(data)
 
     conn.execute(
-        "INSERT INTO attachments (id, uploader_id, recipient_id, size, claimed) VALUES (?, ?, ?, ?, 0)",
-        (attachment_id, g.user_id, recipient_id, len(data))
+        "INSERT INTO attachments (id, uploader_id, recipient_id, group_id, size, claimed) VALUES (?, ?, ?, ?, ?, 0)",
+        (attachment_id, g.user_id, recipient_id, group_id, len(data))
     )
     conn.commit()
     conn.close()
@@ -1212,7 +1229,7 @@ def cleanup_orphans_if_due():
         cleanup_orphan_attachments()
 
 
-# Download of an encrypted attachment (only for its uploader and its recipient).
+# Download of an encrypted attachment (only for its uploader and its recipient; a file of a group: for its members).
 # Someone else gets the same 404 as for an id that does not exist, so ids cannot be probed.
 @app.route("/api/attachments/<attachment_id>", methods=["GET"])
 @token_required
@@ -1222,11 +1239,17 @@ def download_attachment(attachment_id):
 
     conn = get_db_connection()
     row = conn.execute(
-        "SELECT uploader_id, recipient_id FROM attachments WHERE id = ?", (attachment_id,)
+        "SELECT uploader_id, recipient_id, group_id FROM attachments WHERE id = ?", (attachment_id,)
     ).fetchone()
+    if row is None:
+        allowed = False
+    elif row["group_id"] is None:
+        allowed = g.user_id in (row["uploader_id"], row["recipient_id"])
+    else:
+        allowed = group_role(conn, row["group_id"], g.user_id) is not None      # a member of the group, today
     conn.close()
 
-    if row is None or g.user_id not in (row["uploader_id"], row["recipient_id"]):
+    if not allowed:
         return api_error("attachment_not_found", "Attachment not found", 404)
 
     path = os.path.join(UPLOAD_DIR, attachment_id)   # safe: the id matched the pattern and exists in the DB
@@ -1588,6 +1611,7 @@ def add_group_members(group_id):
 def remove_group_member(group_id, user_id):
     if too_many_requests(_group_change_times, g.user_id, GROUP_CHANGES_PER_MINUTE):
         return too_many_answer()
+    doomed_files = []       # the files of a group that is deleted now (removed from the disk after the commit)
     conn = get_db_connection()
     try:
         conn.execute("BEGIN IMMEDIATE")
@@ -1610,6 +1634,8 @@ def remove_group_member(group_id, user_id):
         )
         remaining = group_member_ids(conn, group_id)
         if not remaining:
+            doomed_files = [r[0] for r in conn.execute("SELECT id FROM attachments WHERE group_id = ?", (group_id,))]
+            conn.execute("DELETE FROM attachments WHERE group_id = ?", (group_id,))
             conn.execute("DELETE FROM chat_groups WHERE id = ?", (group_id,))     # the rest goes with it (ON DELETE CASCADE)
         else:
             if conn.execute(
@@ -1625,6 +1651,8 @@ def remove_group_member(group_id, user_id):
         conn.commit()
     finally:
         conn.close()
+    for attachment_id in doomed_files:
+        remove_upload_file(attachment_id)
     return jsonify({"status": "success", "group_deleted": not remaining}), 200
 
 
@@ -1637,8 +1665,14 @@ def remove_group_member(group_id, user_id):
 def send_group_message(group_id):
     if too_many_requests(_group_message_times, g.user_id, GROUP_MESSAGES_PER_MINUTE):
         return too_many_answer()
-    copies = json_object().get("copies")
+    body = json_object()
+    copies = body.get("copies")
     invalid = api_error("group_message_invalid", "The message could not be sent", 400)
+    # The files of the message (uploaded with ?group_id=...): the server cannot look inside the copies, so the client
+    # lists their ids, exactly like in a personal message.
+    attachment_ids = attachment_id_list(body.get("attachments"))
+    if attachment_ids is None:
+        return api_error("attachment_invalid", "An attachment is not valid or was already used", 400)
     if not isinstance(copies, list) or not copies or len(copies) > MAX_GROUP_MEMBERS:
         return invalid
     parsed = {}
@@ -1668,6 +1702,16 @@ def send_group_message(group_id):
             "INSERT INTO group_message_copies (message_id, recipient_id, text, nonce) VALUES (?, ?, ?, ?)",
             [(message_id, recipient_id, text, nonce) for recipient_id, (text, nonce) in parsed.items()]
         )
+        # Every file must be an unclaimed upload of this user for THIS group. All or nothing: if one is wrong, nothing is
+        # stored (closing the connection without a commit undoes the message). A "members_changed" answer came before
+        # this, so the files stay unclaimed and the client can send the message again with the same files.
+        for attachment_id in attachment_ids:
+            claimed = conn.execute(
+                "UPDATE attachments SET claimed = 1 WHERE id = ? AND uploader_id = ? AND group_id = ? AND claimed = 0",
+                (attachment_id, g.user_id, group_id)
+            )
+            if claimed.rowcount != 1:
+                return api_error("attachment_invalid", "An attachment is not valid or was already used", 400)
         sender = conn.execute("SELECT username FROM users WHERE id = ?", (g.user_id,)).fetchone()
         group = conn.execute("SELECT name FROM chat_groups WHERE id = ?", (group_id,)).fetchone()
         for recipient_id in members - {g.user_id}:

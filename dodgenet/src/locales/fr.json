@@ -461,6 +461,7 @@
     "back": "Retour aux discussions",
     "notAdded": "{{count}} des personnes choisies n'ont pas pu être ajoutées : leurs paramètres de confidentialité ne le permettent pas",
     "tooMany": "Un groupe peut avoir au plus {{max}} membres, vous compris",
-    "removed": "Vous ne faites plus partie de ce groupe"
+    "removed": "Vous ne faites plus partie de ce groupe",
+    "tooLong": "Le message est trop long pour être envoyé à un groupe"
   }
 }

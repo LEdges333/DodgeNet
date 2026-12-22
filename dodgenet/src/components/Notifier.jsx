@@ -27,13 +27,16 @@ async function previewOf(senderId, messageId) {
   }
 }
 
-// The same for a message of a group (text only for now).
+// The same for a message of a group.
 async function groupPreviewOf(groupId, messageId) {
   try {
     const messages = await getGroupMessages(groupId);
     const message = messages.find((m) => m.id === messageId) ?? messages.at(-1);
-    if (!message || message.decrypt_failed || message.unsupported || !message.text) return null;
-    return message.text.length > PREVIEW_LENGTH ? `${message.text.slice(0, PREVIEW_LENGTH)}?` : message.text;
+    if (!message || message.decrypt_failed || message.unsupported) return null;
+    if (message.text) return message.text.length > PREVIEW_LENGTH ? `${message.text.slice(0, PREVIEW_LENGTH)}?` : message.text;
+    const file = message.files?.[0];
+    if (!file) return null;
+    return file.kind === 'voice' ? i18n.t('notifications.voice') : `${i18n.t('notifications.attachment')}: ${file.name}`;
   } catch {
     return null;
   }

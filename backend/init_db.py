@@ -167,6 +167,12 @@ def init_db():
     if 'claimed' not in attachment_columns:
         cursor.execute("ALTER TABLE attachments ADD COLUMN claimed INTEGER NOT NULL DEFAULT 1")
 
+    # The file of a group message: group_id is the group (NULL for a personal message). The file is stored once and every
+    # member of the group may download it; the key that opens it is inside the encrypted copy of the message that each
+    # member has. recipient_id is NOT NULL, so for a group file it holds the uploader and means nothing.
+    if 'group_id' not in attachment_columns:
+        cursor.execute("ALTER TABLE attachments ADD COLUMN group_id INTEGER")
+
     conn.commit()
     conn.close()
 

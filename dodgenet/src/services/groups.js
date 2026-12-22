@@ -4,6 +4,11 @@
 // before the request, not after it.
 export const MAX_GROUP_MEMBERS = 30;
 
+// The longest copy of a message that the server takes (MAX_GROUP_COPY_CHARS in the backend), in characters of the
+// encrypted text. A message with the text, up to five previews of photos and the keys of the files is far below it;
+// only a huge text is not.
+export const MAX_GROUP_COPY_CHARS = 256 * 1024;
+
 // The colour of the name above a message of another member: the same name always gets the same colour, and it is light
 // enough to be read on both the light and the dark bubbles.
 export function senderColor(name) {

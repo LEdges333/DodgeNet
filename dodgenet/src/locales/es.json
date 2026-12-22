@@ -461,6 +461,7 @@
     "back": "Volver a los chats",
     "notAdded": "No se pudo añadir a {{count}} de las personas elegidas: su configuración de privacidad no lo permite",
     "tooMany": "Un grupo puede tener como máximo {{max}} miembros, incluyéndote",
-    "removed": "Ya no estás en este grupo"
+    "removed": "Ya no estás en este grupo",
+    "tooLong": "El mensaje es demasiado largo para enviarlo a un grupo"
   }
 }
