@@ -104,7 +104,9 @@
     "submit": "Cadastrar-se",
     "hasAccount": "Já tem uma conta?",
     "signIn": "Entrar",
-    "created": "Sua conta foi criada. Faça login, por favor."
+    "created": "Sua conta foi criada. Faça login, por favor.",
+    "usernameHint": "De 2 a 32 caracteres: letras de um só alfabeto, dígitos, pontos, hifens e sublinhados",
+    "passwordHint": "Pelo menos 10 caracteres. Não uma senha comum"
   },
   "profile": {
     "loading": "Carregando dados do usuário...",
@@ -333,7 +335,14 @@
     "group_full": "Um grupo pode ter no máximo 30 membros",
     "not_group_admin": "Somente o administrador do grupo pode fazer isso",
     "members_changed": "Os membros do grupo mudaram. Tente novamente",
-    "group_message_invalid": "Não foi possível enviar a mensagem. Tente novamente."
+    "group_message_invalid": "Não foi possível enviar a mensagem. Tente novamente.",
+    "password_too_short": "A senha deve ter pelo menos 10 caracteres",
+    "password_too_long": "A senha deve ter no máximo 128 caracteres",
+    "password_too_simple": "Esta senha é simples demais: repete ou encadeia os mesmos caracteres",
+    "password_too_common": "Esta senha é comum demais. Escolha outra",
+    "password_has_username": "A senha não pode conter seu login nem a primeira parte do seu e-mail",
+    "username_mixed_script": "Use no nome letras de um só alfabeto, por exemplo só latinas ou só cirílicas",
+    "username_too_similar": "Este nome é parecido demais com um nome já em uso"
   },
   "changePassword": {
     "title": "Alterar senha",

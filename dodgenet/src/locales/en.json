@@ -104,7 +104,9 @@
     "submit": "Sign up",
     "hasAccount": "Already have an account?",
     "signIn": "Sign in",
-    "created": "Your account has been created. Please sign in."
+    "created": "Your account has been created. Please sign in.",
+    "usernameHint": "2–32 characters: letters of one alphabet, digits, dots, hyphens and underscores",
+    "passwordHint": "At least 10 characters. Not a common password"
   },
   "profile": {
     "loading": "Loading user data...",
@@ -333,7 +335,14 @@
     "group_full": "A group can have at most 30 members",
     "not_group_admin": "Only the admin of the group can do that",
     "members_changed": "The members of the group have changed. Please try again",
-    "group_message_invalid": "The message could not be sent. Please try again."
+    "group_message_invalid": "The message could not be sent. Please try again.",
+    "password_too_short": "The password must be at least 10 characters long",
+    "password_too_long": "The password must be at most 128 characters long",
+    "password_too_simple": "This password is too simple: it repeats or runs through the same characters",
+    "password_too_common": "This password is too common. Choose another one",
+    "password_has_username": "The password must not contain your login or the first part of your e-mail address",
+    "username_mixed_script": "Use letters of one alphabet in a name, for example only Latin or only Cyrillic",
+    "username_too_similar": "This name is too similar to a name that is already taken"
   },
   "changePassword": {
     "title": "Change password",

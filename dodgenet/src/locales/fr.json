@@ -104,7 +104,9 @@
     "submit": "S’inscrire",
     "hasAccount": "Vous avez déjà un compte ?",
     "signIn": "Se connecter",
-    "created": "Votre compte a été créé. Veuillez vous connecter."
+    "created": "Votre compte a été créé. Veuillez vous connecter.",
+    "usernameHint": "De 2 à 32 caractères : lettres d'un seul alphabet, chiffres, points, tirets et tirets bas",
+    "passwordHint": "Au moins 10 caractères. Pas un mot de passe courant"
   },
   "profile": {
     "loading": "Chargement des données utilisateur...",
@@ -333,7 +335,14 @@
     "group_full": "Un groupe peut avoir au plus 30 membres",
     "not_group_admin": "Seul l'administrateur du groupe peut faire cela",
     "members_changed": "Les membres du groupe ont changé. Veuillez réessayer",
-    "group_message_invalid": "Le message n'a pas pu être envoyé. Veuillez réessayer."
+    "group_message_invalid": "Le message n'a pas pu être envoyé. Veuillez réessayer.",
+    "password_too_short": "Le mot de passe doit comporter au moins 10 caractères",
+    "password_too_long": "Le mot de passe doit comporter au plus 128 caractères",
+    "password_too_simple": "Ce mot de passe est trop simple : il répète ou enchaîne les mêmes caractères",
+    "password_too_common": "Ce mot de passe est trop courant. Choisissez-en un autre",
+    "password_has_username": "Le mot de passe ne doit contenir ni votre identifiant ni la première partie de votre adresse e-mail",
+    "username_mixed_script": "Utilisez dans un nom des lettres d'un seul alphabet, par exemple uniquement latines ou uniquement cyrilliques",
+    "username_too_similar": "Ce nom ressemble trop à un nom déjà pris"
   },
   "changePassword": {
     "title": "Changer le mot de passe",

@@ -1,4 +1,4 @@
-import React from 'react'; 
+import React, { useSyncExternalStore } from 'react'; 
 import './App.css';
 import { Routes, Route, Link, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -16,15 +16,20 @@ import Login from './pages/login';
 import RealtimeBridge from './components/RealtimeBridge';
 import Notifier from './components/Notifier';
 import CallOverlay from './components/CallOverlay';
+import Toaster from './components/Toaster';
+import { isSignedIn, subscribeAuth } from './services/auth';
 
 function App() {
   const { t } = useTranslation();
 
-  const isLoggedIn = Boolean(localStorage.getItem('token'));
+  // Drawn again when somebody signs in or out (see services/auth.js)
+  const isLoggedIn = useSyncExternalStore(subscribeAuth, isSignedIn);
 
   if (!isLoggedIn) {
     return (
       <div className="app-container">
+        {/* the notifications (an error at sign-in or registration, "welcome") are drawn here: nothing else draws them */}
+        <Toaster />
         <div className="side-bar">
           <div className="side-bar-brand">
             <h2>DodgeNet</h2>
@@ -48,6 +53,7 @@ function App() {
     
   return (
     <div className="app-container">
+      <Toaster />
       <RealtimeBridge />
       <Notifier />
       <CallOverlay />
@@ -82,8 +88,9 @@ function App() {
           <Route path="/profile" element={<Profile />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/change-password" element={<ChangePassword />} />
-          <Route path="/registration" element={<Registration />} /> 
-          <Route path="/login" element={<Login />} />        
+          {/* somebody who is signed in has no business on the sign-in screens */}
+          <Route path="/registration" element={<Navigate to="/" replace />} />
+          <Route path="/login" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
     </div>

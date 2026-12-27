@@ -64,6 +64,7 @@ function ChangePassword() {
           autoComplete="new-password"
           required
         />
+        <p className="form-hint">{t('registration.passwordHint')}</p>
         <input
           type="password"
           placeholder={t('changePassword.confirmPlaceholder')}

@@ -8,6 +8,7 @@ import {makeAvatarBlob, MAX_AVATAR_SOURCE_BYTES} from '../services/image';
 import Avatar from '../components/Avatar';
 import {useTranslation} from 'react-i18next';
 import i18n from '../i18n';
+import {notifyAuthChanged} from '../services/auth';
 import '../App.css';
 
 function Profile() {
@@ -88,6 +89,7 @@ const handleLogout = () => {
   localStorage.removeItem("username");
   localStorage.removeItem("activeUsername");
   localStorage.removeItem("userId");
+  notifyAuthChanged();   // the screens change to "sign in" (see services/auth.js)
   navigate("/login");
 };
 

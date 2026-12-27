@@ -104,7 +104,9 @@
     "submit": "Rekisteröidy",
     "hasAccount": "Onko sinulla jo tili?",
     "signIn": "Kirjaudu sisään",
-    "created": "Tilisi on luotu. Kirjaudu sisään."
+    "created": "Tilisi on luotu. Kirjaudu sisään.",
+    "usernameHint": "2–32 merkkiä: yhden aakkoston kirjaimia, numeroita, pisteitä, viivoja ja alaviivoja",
+    "passwordHint": "Vähintään 10 merkkiä. Ei yleinen salasana"
   },
   "profile": {
     "loading": "Ladataan käyttäjätietoja...",
@@ -333,7 +335,14 @@
     "group_full": "Ryhmässä voi olla enintään 30 jäsentä",
     "not_group_admin": "Vain ryhmän ylläpitäjä voi tehdä tämän",
     "members_changed": "Ryhmän jäsenet ovat muuttuneet. Yritä uudelleen",
-    "group_message_invalid": "Viestiä ei voitu lähettää. Yritä uudelleen."
+    "group_message_invalid": "Viestiä ei voitu lähettää. Yritä uudelleen.",
+    "password_too_short": "Salasanan on oltava vähintään 10 merkkiä pitkä",
+    "password_too_long": "Salasana saa olla enintään 128 merkkiä pitkä",
+    "password_too_simple": "Salasana on liian yksinkertainen: se toistaa tai luettelee samoja merkkejä",
+    "password_too_common": "Salasana on liian yleinen. Valitse toinen",
+    "password_has_username": "Salasana ei saa sisältää tunnustasi tai sähköpostiosoitteesi alkuosaa",
+    "username_mixed_script": "Käytä nimessä yhden aakkoston kirjaimia, esimerkiksi vain latinalaisia tai vain kyrillisiä",
+    "username_too_similar": "Tämä nimi on liian samankaltainen jo käytössä olevan nimen kanssa"
   },
   "changePassword": {
     "title": "Salasanan vaihto",

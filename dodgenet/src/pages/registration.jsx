@@ -60,8 +60,10 @@ function Registration() {
           placeholder={t('registration.usernamePlaceholder')} 
           value={username}
           onChange={(e) => setUsername(e.target.value)} // Updating the status
+          autoComplete="username"
           required
         />
+        <p className="form-hint">{t('registration.usernameHint')}</p>
         <input 
           type="email" 
           placeholder={t('registration.emailPlaceholder')} 
@@ -74,8 +76,10 @@ function Registration() {
           placeholder={t('registration.passwordPlaceholder')} 
           value={password}
           onChange={(e) => setPassword(e.target.value)} // Updating the status
+          autoComplete="new-password"
           required
         />
+        <p className="form-hint">{t('registration.passwordHint')}</p>
         <button type="submit">{t('registration.submit')}</button>
       </form>
       <p>

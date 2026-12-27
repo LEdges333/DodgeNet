@@ -1,5 +1,7 @@
 import sqlite3
 
+from account_rules import username_skeleton
+
 def init_db():
     conn = sqlite3.connect('dodgenet.db')
     cursor = conn.cursor()
@@ -54,6 +56,24 @@ def init_db():
     # Logout and password change raise it, which cancels every token given before.
     if 'token_version' not in user_columns:
         cursor.execute("ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 0")
+
+    # The "skeleton" of the name (see account_rules.py): two names with the same skeleton look like one name, so the column
+    # is UNIQUE. Old accounts get theirs here. If two old accounts look alike, the older one keeps the plain skeleton and
+    # the other gets "<skeleton>~<id>" ("~" cannot be in a name, so nobody can ask for it): both can still sign in, and
+    # nobody new can take a name that looks like either of them.
+    if 'username_key' not in user_columns:
+        cursor.execute("ALTER TABLE users ADD COLUMN username_key TEXT")
+    unkeyed = cursor.execute("SELECT id, username FROM users WHERE username_key IS NULL ORDER BY id").fetchall()
+    if unkeyed:
+        taken = {row[0] for row in cursor.execute("SELECT username_key FROM users WHERE username_key IS NOT NULL")}
+        for user_id, username in unkeyed:
+            key = username_skeleton(username)
+            if key in taken:
+                print(f"init_db: the name {username!r} (id {user_id}) looks like the name of another account")
+                key = f"{key}~{user_id}"
+            taken.add(key)
+            cursor.execute("UPDATE users SET username_key = ? WHERE id = ?", (key, user_id))
+    cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_key ON users (username_key)")
 
     # attachments table: metadata only. 
     # The file itself is stored on disk (backend/uploads/<id>)

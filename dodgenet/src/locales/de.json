@@ -104,7 +104,9 @@
     "submit": "Registrieren",
     "hasAccount": "Hast du bereits ein Konto?",
     "signIn": "Anmelden",
-    "created": "Dein Konto wurde erstellt. Bitte melde dich an."
+    "created": "Dein Konto wurde erstellt. Bitte melde dich an.",
+    "usernameHint": "2 bis 32 Zeichen: Buchstaben eines Alphabets, Ziffern, Punkte, Bindestriche und Unterstriche",
+    "passwordHint": "Mindestens 10 Zeichen. Kein gängiges Passwort"
   },
   "profile": {
     "loading": "Benutzerdaten werden geladen...",
@@ -333,7 +335,14 @@
     "group_full": "Eine Gruppe kann höchstens 30 Mitglieder haben",
     "not_group_admin": "Das kann nur der Admin der Gruppe",
     "members_changed": "Die Mitglieder der Gruppe haben sich geändert. Bitte versuche es erneut",
-    "group_message_invalid": "Die Nachricht konnte nicht gesendet werden. Bitte versuche es erneut."
+    "group_message_invalid": "Die Nachricht konnte nicht gesendet werden. Bitte versuche es erneut.",
+    "password_too_short": "Das Passwort muss mindestens 10 Zeichen lang sein",
+    "password_too_long": "Das Passwort darf höchstens 128 Zeichen lang sein",
+    "password_too_simple": "Dieses Passwort ist zu einfach: Es wiederholt oder reiht gleiche Zeichen aneinander",
+    "password_too_common": "Dieses Passwort ist zu gängig. Wähle ein anderes",
+    "password_has_username": "Das Passwort darf weder deinen Login noch den ersten Teil deiner E-Mail-Adresse enthalten",
+    "username_mixed_script": "Verwende in einem Namen Buchstaben eines Alphabets, zum Beispiel nur lateinische oder nur kyrillische",
+    "username_too_similar": "Dieser Name ist einem bereits vergebenen Namen zu ähnlich"
   },
   "changePassword": {
     "title": "Passwort ändern",

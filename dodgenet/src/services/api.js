@@ -2,6 +2,7 @@ import axios from 'axios';
 import i18n from '../i18n';
 import { errorMessage } from './errors';
 import { MAX_GROUP_COPY_CHARS } from './groups';
+import { notifyAuthChanged } from './auth';
 import { generateKeyPair, encryptMessage, decryptMessage, saveKeyPair, getMyPrivateKey, getMyPublicKey, adoptLegacyKeys, adoptRenamedKeys, renameKeys, importKeyFile, keyError, encryptFile, decryptFile } from './crypto';
 import { reportReachable, reportUnreachable } from './connection';
 import { buildEnvelope, parseEnvelope, sanitizeFileName, isInlineImage, MAX_FILES_PER_MESSAGE, MAX_FILE_SIZE, MAX_VOICE_SECONDS } from './envelope';
@@ -108,7 +109,10 @@ export async function getPublicKeyOf(userId) {
 }
 
 // Registration - generates a key pair locally; the private key never leaves the client.
-export const registerUser = async (username, email, password) => {
+export const registerUser = async (typedName, email, password) => {
+  // The server keeps names in their normal form (NFKC: full-width letters become ordinary ones and so on), so the keys are
+  // saved under that name too.
+  const username = typedName.normalize('NFKC').trim();
   try {
     const { publicKey, privateKey } = await generateKeyPair();
 
@@ -148,6 +152,8 @@ export const loginUser = async (username, password) => {
       } catch (e) {
         console.warn('Could not check the local keys:', e);
       }
+      // Everything is saved: the screens may change from "sign in" to the messenger now (see services/auth.js)
+      notifyAuthChanged();
     }
  
     return response.data;

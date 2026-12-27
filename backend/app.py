@@ -16,6 +16,9 @@ from flask_cors import CORS
 from dotenv import load_dotenv
 from functools import wraps
 from werkzeug.security import generate_password_hash, check_password_hash
+from account_rules import (
+    normalize_username, username_problem, username_skeleton, password_problem, MESSAGES as RULE_MESSAGES,
+)
 from init_db import init_db;
 
 app = Flask(__name__)
@@ -113,8 +116,7 @@ PRIVACY_OPTIONS = {
     "group": ("contacts", "everyone", "nobody"),
 }
 
-# User names and e-mail addresses (registration and changes).
-USERNAME_PATTERN = re.compile(r"^[\w.\-]{2,32}$")       # letters of any language, digits, _ . -
+# User names and e-mail addresses (registration and changes). The rules for names and passwords are in account_rules.py.
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 MAX_EMAIL_LENGTH = 254
 PROFILE_CHECKS_PER_MINUTE = 10       # changing the name or e-mail asks for the password: no guessing it here
@@ -455,16 +457,21 @@ def contactsUser():
 @app.route("/api/contacts/add", methods=["POST"])
 @token_required
 def add_contact():
-    data = request.json or {}
-    username = data.get("username")
+    username = json_object().get("username")
 
-    if not username:
+    if not isinstance(username, str) or not username.strip():
         return api_error("username_required", "Enter username", 400)
+    # The name as it was typed or in its normal form (names are kept normalized, but an old account may have an old form)
+    typed = username.strip()
+    username = normalize_username(username)
 
     conn = get_db_connection()
     cursor = conn.cursor()
 
-    target_user = cursor.execute("SELECT id, privacy_add FROM users WHERE username = ?", (username,)).fetchone()
+    target_user = cursor.execute(
+        "SELECT id, privacy_add FROM users WHERE username IN (?, ?) ORDER BY username = ? DESC LIMIT 1",
+        (typed, username, typed)
+    ).fetchone()
 
     if not target_user:
         conn.close()
@@ -519,20 +526,24 @@ def remove_contact(user_id):
 def registration():
     # Create new account
 
-    data = request.json or {}
-    username = data.get("username")
+    data = json_object()
     password = data.get("password")
     email = data.get("email")
     public_key = data.get("public_key")
+    username = normalize_username(data.get("username"))
 
-    if not username or not email or not password:
+    if not username or not email or not isinstance(password, str) or not password:
         return api_error("registration_fields_required", "Fill in all the fields", 400)
 
-    username, email = str(username).strip(), str(email).strip()
-    if not USERNAME_PATTERN.match(username):
-        return api_error("username_invalid", "The name must be 2 to 32 characters: letters, digits, dots, hyphens and underscores", 400)
+    email = str(email).strip()
+    problem = username_problem(username)
+    if problem:
+        return api_error(problem, RULE_MESSAGES[problem], 400)
     if len(email) > MAX_EMAIL_LENGTH or not EMAIL_PATTERN.match(email):
         return api_error("email_invalid", "Enter a valid e-mail address", 400)
+    problem = password_problem(password, username, email)
+    if problem:
+        return api_error(problem, RULE_MESSAGES[problem], 400)
 
     hashed_password = generate_password_hash(password)
     # Saving to database
@@ -540,16 +551,24 @@ def registration():
     conn = get_db_connection()
     cursor = conn.cursor()
 
-    # "Alice" and "alice" are the same name for a person, so they cannot both exist (it would allow impersonation)
-    if cursor.execute("SELECT 1 FROM users WHERE lower(username) = lower(?)", (username,)).fetchone():
+    # Two names that look like one cannot both exist (it would allow impersonation): "Alice" and "alice", "Иван" and
+    # "иван", a Latin name and the same name with a Cyrillic letter, and so on. See account_rules.py.
+    key = username_skeleton(username)
+    clash = cursor.execute("SELECT username FROM users WHERE username_key = ?", (key,)).fetchone()
+    if clash:
         conn.close()
-        return api_error("user_exists", "User with such name already exist", 400)
+        if clash["username"].casefold() == username.casefold():
+            return api_error("user_exists", "User with such name already exist", 400)
+        return api_error("username_too_similar", RULE_MESSAGES["username_too_similar"], 400)
     if cursor.execute("SELECT 1 FROM users WHERE lower(email) = lower(?)", (email,)).fetchone():
         conn.close()
         return api_error("email_exists", "User with such email already exist", 400)
 
     try:
-        cursor.execute('INSERT INTO users (username, email, password_hash, public_key) VALUES (?, ?, ?, ?)', (username, email, hashed_password, public_key))
+        cursor.execute(
+            'INSERT INTO users (username, email, password_hash, public_key, username_key) VALUES (?, ?, ?, ?, ?)',
+            (username, email, hashed_password, public_key, key)
+        )
         conn.commit()
     except sqlite3.IntegrityError as e:
         # SQLite reports which UNIQUE column failed, e.g. "UNIQUE constraint failed: users.email"
@@ -564,19 +583,26 @@ def registration():
 
 @app.route("/login", methods=["POST"])
 def login():
-    data = request.json or {}
+    data = json_object()
     username = data.get("username")
     password = data.get("password")
 
     # checking
 
-    if not username or not password:
+    if not isinstance(username, str) or not username.strip() or not isinstance(password, str) or not password:
         return api_error("login_fields_required", "Fill in the fields", 400)
+
+    # The name as it was typed, or in its normal form (names are kept normalized: the same name typed with full-width
+    # letters, or with an accent typed in the other way, is the same name). An old account may still have an old form.
+    typed = username.strip()
+    username = normalize_username(username)
 
     conn = get_db_connection()
     cursor = conn.cursor()
 
-    user = cursor.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
+    user = cursor.execute(
+        "SELECT * FROM users WHERE username IN (?, ?) ORDER BY username = ? DESC LIMIT 1", (typed, username, typed)
+    ).fetchone()
     conn.close()
 
     if user is None or not check_password_hash(user['password_hash'], password):
@@ -1056,15 +1082,21 @@ def update_profile():
         return api_error("wrong_current_password", "Current password is incorrect", 400)
 
     username, email = user["username"], user["email"]
+    new_key = None      # the skeleton of the new name, if the name changes (see account_rules.py)
     if data.get("username") is not None:
-        wanted = str(data["username"]).strip()
+        wanted = normalize_username(data["username"])
         if wanted != username:
-            if not USERNAME_PATTERN.match(wanted):
+            problem = username_problem(wanted)
+            if problem:
                 conn.close()
-                return api_error("username_invalid", "The name must be 2 to 32 characters: letters, digits, dots, hyphens and underscores", 400)
-            if conn.execute("SELECT 1 FROM users WHERE lower(username) = lower(?) AND id != ?", (wanted, g.user_id)).fetchone():
+                return api_error(problem, RULE_MESSAGES[problem], 400)
+            new_key = username_skeleton(wanted)
+            clash = conn.execute("SELECT username FROM users WHERE username_key = ? AND id != ?", (new_key, g.user_id)).fetchone()
+            if clash:
                 conn.close()
-                return api_error("user_exists", "User with such name already exist", 400)
+                if clash["username"].casefold() == wanted.casefold():
+                    return api_error("user_exists", "User with such name already exist", 400)
+                return api_error("username_too_similar", RULE_MESSAGES["username_too_similar"], 400)
             username = wanted
     if data.get("email") is not None:
         wanted = str(data["email"]).strip()
@@ -1078,7 +1110,10 @@ def update_profile():
             email = wanted
 
     try:
-        conn.execute("UPDATE users SET username = ?, email = ? WHERE id = ?", (username, email, g.user_id))
+        conn.execute(
+            "UPDATE users SET username = ?, email = ?, username_key = COALESCE(?, username_key) WHERE id = ?",
+            (username, email, new_key, g.user_id)
+        )
         conn.commit()
     except sqlite3.IntegrityError as e:       # somebody took the name at the same moment
         conn.rollback()
@@ -1099,7 +1134,8 @@ def change_password():
     confirmation = data.get("confirmation")
 
     # Checking correctness of the input
-    if not old_password or not new_password or not confirmation:
+    if (not isinstance(old_password, str) or not isinstance(new_password, str) or not isinstance(confirmation, str)
+            or not old_password or not new_password or not confirmation):
         return api_error("password_fields_required", "All fields are required", 400)
     if old_password == new_password:
         return api_error("password_same_as_old", "New password must be different from the old one", 400)
@@ -1107,7 +1143,7 @@ def change_password():
         return api_error("password_mismatch", "Passwords do not match", 400)
 
     conn = get_db_connection()
-    user = conn.execute("SELECT password_hash FROM users WHERE id = ?", (g.user_id,)).fetchone()
+    user = conn.execute("SELECT username, email, password_hash FROM users WHERE id = ?", (g.user_id,)).fetchone()
 
     if user is None:
         conn.close()
@@ -1118,6 +1154,13 @@ def change_password():
     if not check_password_hash(user["password_hash"], old_password):
         conn.close()
         return api_error("wrong_current_password", "Current password is incorrect", 400)
+
+    # The new password has to be a good one (after the old password is checked: the answer tells nothing to somebody
+    # who does not know it)
+    problem = password_problem(new_password, user["username"], user["email"])
+    if problem:
+        conn.close()
+        return api_error(problem, RULE_MESSAGES[problem], 400)
 
     # Raising token_version cancels every token of this account (also on other devices)
     conn.execute(

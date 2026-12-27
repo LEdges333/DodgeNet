@@ -2385,3 +2385,6 @@ body,
 .group-members .group-form { margin: 8px 0; }
 .group-members .group-form button[type="submit"] { align-self: auto; }
 .message-sender { margin-bottom: 2px; font-size: 12px; font-weight: 600; }
+
+/* The rules shown under a field of a form */
+.form-hint { margin: -6px 4px 0; font-size: 12px; color: var(--text-muted); }

@@ -104,7 +104,9 @@
     "submit": "Registrarse",
     "hasAccount": "¿Ya tienes una cuenta?",
     "signIn": "Iniciar sesión",
-    "created": "Tu cuenta ha sido creada. Inicia sesión, por favor."
+    "created": "Tu cuenta ha sido creada. Inicia sesión, por favor.",
+    "usernameHint": "De 2 a 32 caracteres: letras de un solo alfabeto, dígitos, puntos, guiones y guiones bajos",
+    "passwordHint": "Al menos 10 caracteres. Que no sea una contraseña común"
   },
   "profile": {
     "loading": "Cargando datos del usuario...",
@@ -333,7 +335,14 @@
     "group_full": "Un grupo puede tener como máximo 30 miembros",
     "not_group_admin": "Solo el administrador del grupo puede hacer eso",
     "members_changed": "Los miembros del grupo han cambiado. Inténtalo de nuevo",
-    "group_message_invalid": "No se pudo enviar el mensaje. Inténtalo de nuevo."
+    "group_message_invalid": "No se pudo enviar el mensaje. Inténtalo de nuevo.",
+    "password_too_short": "La contraseña debe tener al menos 10 caracteres",
+    "password_too_long": "La contraseña debe tener como máximo 128 caracteres",
+    "password_too_simple": "Esta contraseña es demasiado simple: repite o encadena los mismos caracteres",
+    "password_too_common": "Esta contraseña es demasiado común. Elige otra",
+    "password_has_username": "La contraseña no debe contener tu nombre de usuario ni la primera parte de tu correo",
+    "username_mixed_script": "Usa en un nombre letras de un solo alfabeto, por ejemplo solo latinas o solo cirílicas",
+    "username_too_similar": "Este nombre se parece demasiado a un nombre que ya está en uso"
   },
   "changePassword": {
     "title": "Cambiar contraseña",
