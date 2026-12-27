@@ -228,7 +228,13 @@
       "blockedTitle": "已屏蔽的人",
       "blockedHelp": "被屏蔽的人不能给你发消息、打电话、添加你或查看你的照片，也不会被告知已被屏蔽。",
       "blockedNone": "你没有屏蔽任何人。",
-      "unblock": "取消屏蔽"
+      "unblock": "取消屏蔽",
+      "group": {
+        "title": "谁可以把我加入群组",
+        "contacts": "我的联系人",
+        "everyone": "所有人",
+        "nobody": "没有人"
+      }
     },
     "spellcheck": "拼写检查",
     "spellcheckHelp": "在消息输入框中为拼写错误的单词加下划线。检查语言由浏览器或系统决定。",
@@ -283,7 +289,8 @@
     "removeContact": "无法删除联系人，请重试。",
     "createGroup": "无法创建群组",
     "loadGroups": "无法加载群组",
-    "loadGroup": "无法加载该群组"
+    "loadGroup": "无法加载该群组",
+    "changeGroup": "无法更改群组，请重试。"
   },
   "serverErrors": {
     "token_missing": "登录已失效，请重新登录。",
@@ -462,6 +469,17 @@
     "notAdded": "你选择的人中有 {{count}} 人无法添加：他们的隐私设置不允许",
     "tooMany": "群组最多有 {{max}} 名成员（包括你）",
     "removed": "你已不在此群组中",
-    "tooLong": "消息太长，无法发送到群组"
+    "tooLong": "消息太长，无法发送到群组",
+    "rename": "重命名群组",
+    "save": "保存",
+    "addMembers": "添加成员",
+    "addNobody": "你的联系人都已在此群组中",
+    "addDo": "添加到群组",
+    "removeMember": "从群组中移除",
+    "removeQuestion": "要将 {{name}} 移出群组吗？",
+    "removeYes": "是，移除",
+    "leave": "退出群组",
+    "leaveQuestion": "退出此群组？你将不再看到其中的消息。",
+    "leaveYes": "是，退出"
   }
 }

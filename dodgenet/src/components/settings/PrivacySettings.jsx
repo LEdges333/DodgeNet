@@ -9,14 +9,15 @@ const GROUPS = [
   ['add', ['everyone', 'nobody']],
   ['call', ['contacts', 'everyone', 'nobody']],
   ['photo', ['contacts', 'nobody']],
+  ['group', ['contacts', 'everyone', 'nobody']],
 ];
 
-// Who may write to me, add me, call me, see my photo; and the people I blocked. Every choice is saved at once.
+// Who may write to me, add me, call me, see my photo, add me to groups; and the people I blocked. Every choice is saved at once.
 // "My contacts" means the people I added (a contact is an entry in my own list), not the people who added me.
 // A refused person is never told why (see the backend), so these settings do not give anything away.
 function PrivacySettings() {
   const { t } = useTranslation();
-  const [state, setState] = useState(null);          // { message, add, call, photo, blocked }
+  const [state, setState] = useState(null);          // { message, add, call, photo, group, blocked }
   const [error, setError] = useState(null);
 
   useEffect(() => {

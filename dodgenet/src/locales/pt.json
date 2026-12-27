@@ -228,7 +228,13 @@
       "blockedTitle": "Pessoas bloqueadas",
       "blockedHelp": "Uma pessoa bloqueada não pode escrever para você, ligar, adicionar você nem ver sua foto. Ela não é avisada de que foi bloqueada.",
       "blockedNone": "Você não bloqueou ninguém.",
-      "unblock": "Desbloquear"
+      "unblock": "Desbloquear",
+      "group": {
+        "title": "Quem pode me adicionar a grupos",
+        "contacts": "Meus contatos",
+        "everyone": "Todos",
+        "nobody": "Ninguém"
+      }
     },
     "spellcheck": "Verificação ortográfica",
     "spellcheckHelp": "Sublinha palavras escritas incorretamente no campo de mensagem. O idioma é escolhido pelo seu navegador ou sistema.",
@@ -283,7 +289,8 @@
     "removeContact": "Não foi possível remover o contato. Tente novamente.",
     "createGroup": "Não foi possível criar o grupo",
     "loadGroups": "Não foi possível carregar os grupos",
-    "loadGroup": "Não foi possível carregar o grupo"
+    "loadGroup": "Não foi possível carregar o grupo",
+    "changeGroup": "Não foi possível alterar o grupo. Tente novamente."
   },
   "serverErrors": {
     "token_missing": "Sua sessão terminou. Faça login novamente.",
@@ -462,6 +469,17 @@
     "notAdded": "{{count}} das pessoas escolhidas não puderam ser adicionadas: as configurações de privacidade delas não permitem",
     "tooMany": "Um grupo pode ter no máximo {{max}} membros, incluindo você",
     "removed": "Você não está mais neste grupo",
-    "tooLong": "A mensagem é longa demais para ser enviada a um grupo"
+    "tooLong": "A mensagem é longa demais para ser enviada a um grupo",
+    "rename": "Renomear grupo",
+    "save": "Salvar",
+    "addMembers": "Adicionar membros",
+    "addNobody": "Todos os seus contatos já estão neste grupo",
+    "addDo": "Adicionar ao grupo",
+    "removeMember": "Remover do grupo",
+    "removeQuestion": "Remover {{name}} do grupo?",
+    "removeYes": "Sim, remover",
+    "leave": "Sair do grupo",
+    "leaveQuestion": "Sair deste grupo? Você não verá mais as mensagens dele.",
+    "leaveYes": "Sim, sair"
   }
 }

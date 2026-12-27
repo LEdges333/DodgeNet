@@ -794,3 +794,46 @@ export const sendGroupMessage = async (groupId, text, files = [], meta = []) => 
     throw error;
   }
 };
+
+// Renames a group (admins only). The answer is the group.
+export const renameGroup = async (groupId, name) => {
+  try {
+    const response = await requestWithFailover(`/api/groups/${groupId}`, {
+      method: 'put',
+      data: { name },
+      headers: authHeader(),
+    });
+    return response.data;
+  } catch (error) {
+    throw groupError(error, 'errors.changeGroup');
+  }
+};
+
+// Adds people to a group (admins only). The answer is the group and "not_added": how many of the chosen people could not
+// be added (their privacy settings do not allow it; the server does not say who).
+export const addGroupMembers = async (groupId, userIds) => {
+  try {
+    const response = await requestWithFailover(`/api/groups/${groupId}/members`, {
+      method: 'post',
+      data: { user_ids: userIds },
+      headers: authHeader(),
+    });
+    return response.data;
+  } catch (error) {
+    throw groupError(error, 'errors.changeGroup');
+  }
+};
+
+// Removes a person from a group: an admin can remove anybody, a member only himself (that is leaving). When the last
+// person leaves, the group and its files are deleted ("group_deleted").
+export const removeGroupMember = async (groupId, userId) => {
+  try {
+    const response = await requestWithFailover(`/api/groups/${groupId}/members/${userId}`, {
+      method: 'delete',
+      headers: authHeader(),
+    });
+    return response.data;
+  } catch (error) {
+    throw groupError(error, 'errors.changeGroup');
+  }
+};

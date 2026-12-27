@@ -228,7 +228,13 @@
       "blockedTitle": "Personas bloqueadas",
       "blockedHelp": "Una persona bloqueada no puede escribirte, llamarte, añadirte ni ver tu foto. No se le avisa de que está bloqueada.",
       "blockedNone": "No has bloqueado a nadie.",
-      "unblock": "Desbloquear"
+      "unblock": "Desbloquear",
+      "group": {
+        "title": "Quién puede añadirme a grupos",
+        "contacts": "Mis contactos",
+        "everyone": "Todos",
+        "nobody": "Nadie"
+      }
     },
     "spellcheck": "Corrector ortográfico",
     "spellcheckHelp": "Subraya las palabras mal escritas en el campo de mensaje. El idioma lo elige tu navegador o tu sistema.",
@@ -283,7 +289,8 @@
     "removeContact": "No se pudo quitar el contacto. Inténtalo de nuevo.",
     "createGroup": "No se pudo crear el grupo",
     "loadGroups": "No se pudieron cargar los grupos",
-    "loadGroup": "No se pudo cargar el grupo"
+    "loadGroup": "No se pudo cargar el grupo",
+    "changeGroup": "No se pudo cambiar el grupo. Inténtalo de nuevo."
   },
   "serverErrors": {
     "token_missing": "Tu sesión ha terminado. Inicia sesión de nuevo.",
@@ -462,6 +469,17 @@
     "notAdded": "No se pudo añadir a {{count}} de las personas elegidas: su configuración de privacidad no lo permite",
     "tooMany": "Un grupo puede tener como máximo {{max}} miembros, incluyéndote",
     "removed": "Ya no estás en este grupo",
-    "tooLong": "El mensaje es demasiado largo para enviarlo a un grupo"
+    "tooLong": "El mensaje es demasiado largo para enviarlo a un grupo",
+    "rename": "Cambiar el nombre del grupo",
+    "save": "Guardar",
+    "addMembers": "Añadir miembros",
+    "addNobody": "Todos tus contactos ya están en este grupo",
+    "addDo": "Añadir al grupo",
+    "removeMember": "Quitar del grupo",
+    "removeQuestion": "¿Quitar a {{name}} del grupo?",
+    "removeYes": "Sí, quitar",
+    "leave": "Salir del grupo",
+    "leaveQuestion": "¿Salir de este grupo? Ya no verás sus mensajes.",
+    "leaveYes": "Sí, salir"
   }
 }

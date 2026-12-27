@@ -9,6 +9,7 @@ import { toast } from '../services/toast';
 import { senderColor } from '../services/groups';
 import { useSetting } from '../services/settings';
 import Avatar from '../components/Avatar';
+import GroupManage from '../components/GroupManage';
 import Attachment from '../components/Attachment';
 import VoiceBar from '../components/VoiceBar';
 import { useVoiceRecorder } from '../hooks/useVoiceRecorder';
@@ -219,15 +220,7 @@ function GroupChatView({ groupId }) {
       </div>
 
       {membersOpen && (
-        <ul className="group-members">
-          {group.members.map((member) => (
-            <li key={member.id}>
-              <Avatar userId={member.id} version={member.avatar_version} name={member.username} size={32} />
-              <span>{member.username}{member.id === myId ? ` (${t('group.you')})` : ''}</span>
-              {member.role === 'admin' && <span className="blocked-badge">{t('group.admin')}</span>}
-            </li>
-          ))}
-        </ul>
+        <GroupManage group={group} myId={myId} onChanged={setGroup} onLeft={() => navigate('/')} />
       )}
 
       <div className="chat-window" ref={chatWindowRef} onScroll={handleScroll}>

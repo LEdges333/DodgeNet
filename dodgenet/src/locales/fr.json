@@ -228,7 +228,13 @@
       "blockedTitle": "Personnes bloquées",
       "blockedHelp": "Une personne bloquée ne peut ni vous écrire, ni vous appeler, ni vous ajouter, ni voir votre photo. Elle n’est pas informée qu’elle est bloquée.",
       "blockedNone": "Vous n’avez bloqué personne.",
-      "unblock": "Débloquer"
+      "unblock": "Débloquer",
+      "group": {
+        "title": "Qui peut m'ajouter à des groupes",
+        "contacts": "Mes contacts",
+        "everyone": "Tout le monde",
+        "nobody": "Personne"
+      }
     },
     "spellcheck": "Correction orthographique",
     "spellcheckHelp": "Souligne les mots mal orthographiés dans le champ de message. La langue est choisie par votre navigateur ou votre système.",
@@ -283,7 +289,8 @@
     "removeContact": "Impossible de retirer le contact. Veuillez réessayer.",
     "createGroup": "Impossible de créer le groupe",
     "loadGroups": "Impossible de charger les groupes",
-    "loadGroup": "Impossible de charger le groupe"
+    "loadGroup": "Impossible de charger le groupe",
+    "changeGroup": "Impossible de modifier le groupe. Veuillez réessayer."
   },
   "serverErrors": {
     "token_missing": "Votre session a expiré. Veuillez vous reconnecter.",
@@ -462,6 +469,17 @@
     "notAdded": "{{count}} des personnes choisies n'ont pas pu être ajoutées : leurs paramètres de confidentialité ne le permettent pas",
     "tooMany": "Un groupe peut avoir au plus {{max}} membres, vous compris",
     "removed": "Vous ne faites plus partie de ce groupe",
-    "tooLong": "Le message est trop long pour être envoyé à un groupe"
+    "tooLong": "Le message est trop long pour être envoyé à un groupe",
+    "rename": "Renommer le groupe",
+    "save": "Enregistrer",
+    "addMembers": "Ajouter des membres",
+    "addNobody": "Tous vos contacts sont déjà dans ce groupe",
+    "addDo": "Ajouter au groupe",
+    "removeMember": "Retirer du groupe",
+    "removeQuestion": "Retirer {{name}} du groupe ?",
+    "removeYes": "Oui, retirer",
+    "leave": "Quitter le groupe",
+    "leaveQuestion": "Quitter ce groupe ? Vous ne verrez plus ses messages.",
+    "leaveYes": "Oui, quitter"
   }
 }

@@ -228,7 +228,13 @@
       "blockedTitle": "Estetyt henkilöt",
       "blockedHelp": "Estetty henkilö ei voi kirjoittaa sinulle, soittaa sinulle, lisätä sinua tai nähdä kuvaasi. Hänelle ei kerrota, että hänet on estetty.",
       "blockedNone": "Et ole estänyt ketään.",
-      "unblock": "Poista esto"
+      "unblock": "Poista esto",
+      "group": {
+        "title": "Kuka voi lisätä minut ryhmiin",
+        "contacts": "Yhteystietoni",
+        "everyone": "Kaikki",
+        "nobody": "Ei kukaan"
+      }
     },
     "spellcheck": "Oikoluku",
     "spellcheckHelp": "Alleviivaa väärin kirjoitetut sanat viestikentässä. Kielen valitsee selaimesi tai järjestelmäsi.",
@@ -283,7 +289,8 @@
     "removeContact": "Yhteystietoa ei voitu poistaa. Yritä uudelleen.",
     "createGroup": "Ryhmää ei voitu luoda",
     "loadGroups": "Ryhmien lataaminen epäonnistui",
-    "loadGroup": "Ryhmän lataaminen epäonnistui"
+    "loadGroup": "Ryhmän lataaminen epäonnistui",
+    "changeGroup": "Ryhmää ei voitu muuttaa. Yritä uudelleen."
   },
   "serverErrors": {
     "token_missing": "Istuntosi on päättynyt. Kirjaudu sisään uudelleen.",
@@ -462,6 +469,17 @@
     "notAdded": "{{count}} valituista henkilöistä ei voitu lisätä: heidän tietosuoja-asetuksensa eivät salli sitä",
     "tooMany": "Ryhmässä voi olla enintään {{max}} jäsentä, sinä mukaan lukien",
     "removed": "Et ole enää tässä ryhmässä",
-    "tooLong": "Viesti on liian pitkä lähetettäväksi ryhmään"
+    "tooLong": "Viesti on liian pitkä lähetettäväksi ryhmään",
+    "rename": "Nimeä ryhmä uudelleen",
+    "save": "Tallenna",
+    "addMembers": "Lisää jäseniä",
+    "addNobody": "Kaikki yhteystietosi ovat jo tässä ryhmässä",
+    "addDo": "Lisää ryhmään",
+    "removeMember": "Poista ryhmästä",
+    "removeQuestion": "Poistetaanko {{name}} ryhmästä?",
+    "removeYes": "Kyllä, poista",
+    "leave": "Poistu ryhmästä",
+    "leaveQuestion": "Poistutaanko tästä ryhmästä? Et enää näe sen viestejä.",
+    "leaveYes": "Kyllä, poistu"
   }
 }

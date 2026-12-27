@@ -228,7 +228,13 @@
       "blockedTitle": "Blockierte Personen",
       "blockedHelp": "Eine blockierte Person kann dir nicht schreiben, dich nicht anrufen, dich nicht hinzufügen und dein Foto nicht sehen. Sie erfährt nicht, dass sie blockiert ist.",
       "blockedNone": "Du hast niemanden blockiert.",
-      "unblock": "Blockierung aufheben"
+      "unblock": "Blockierung aufheben",
+      "group": {
+        "title": "Wer kann mich zu Gruppen hinzufügen",
+        "contacts": "Meine Kontakte",
+        "everyone": "Alle",
+        "nobody": "Niemand"
+      }
     },
     "spellcheck": "Rechtschreibprüfung",
     "spellcheckHelp": "Unterstreicht falsch geschriebene Wörter im Nachrichtenfeld. Die Sprache wählt dein Browser oder System.",
@@ -283,7 +289,8 @@
     "removeContact": "Der Kontakt konnte nicht entfernt werden. Bitte versuche es erneut.",
     "createGroup": "Die Gruppe konnte nicht erstellt werden",
     "loadGroups": "Gruppen konnten nicht geladen werden",
-    "loadGroup": "Die Gruppe konnte nicht geladen werden"
+    "loadGroup": "Die Gruppe konnte nicht geladen werden",
+    "changeGroup": "Die Gruppe konnte nicht geändert werden. Bitte versuche es erneut."
   },
   "serverErrors": {
     "token_missing": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
@@ -462,6 +469,17 @@
     "notAdded": "{{count}} der ausgewählten Personen konnten nicht hinzugefügt werden: Ihre Datenschutzeinstellungen erlauben es nicht",
     "tooMany": "Eine Gruppe kann höchstens {{max}} Mitglieder haben, dich eingeschlossen",
     "removed": "Du bist nicht mehr in dieser Gruppe",
-    "tooLong": "Die Nachricht ist zu lang, um an eine Gruppe gesendet zu werden"
+    "tooLong": "Die Nachricht ist zu lang, um an eine Gruppe gesendet zu werden",
+    "rename": "Gruppe umbenennen",
+    "save": "Speichern",
+    "addMembers": "Mitglieder hinzufügen",
+    "addNobody": "Alle deine Kontakte sind schon in dieser Gruppe",
+    "addDo": "Zur Gruppe hinzufügen",
+    "removeMember": "Aus der Gruppe entfernen",
+    "removeQuestion": "{{name}} aus der Gruppe entfernen?",
+    "removeYes": "Ja, entfernen",
+    "leave": "Gruppe verlassen",
+    "leaveQuestion": "Diese Gruppe verlassen? Du siehst ihre Nachrichten dann nicht mehr.",
+    "leaveYes": "Ja, verlassen"
   }
 }
