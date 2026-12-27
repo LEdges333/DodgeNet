@@ -55,6 +55,8 @@ async function requestWithFailover(path, options = {}) {
 
 // The events for the logged-in person (see services/events.js). With wait > 0 the server keeps the request open
 // until there is an event or the time is up ("long polling"), so the request timeout must be longer than the wait.
+// The answer has "superseded": true if a newer waiting request of the same person (another tab, a reload) ended this one:
+// the server keeps at most two of them (MAX_POLLS_PER_USER), see services/events.js.
 export const fetchEvents = async (after, { wait = 25, signal } = {}) => {
   const response = await requestWithFailover(`/api/events?after=${after}&wait=${wait}`, {
     method: 'get',

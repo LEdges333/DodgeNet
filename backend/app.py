@@ -6,6 +6,7 @@ import os
 import re
 import secrets
 import sqlite3
+import threading
 import time
 import unicodedata
 import jwt
@@ -79,6 +80,17 @@ MAX_EVENT_WAIT_SECONDS = 25
 EVENT_CHECK_INTERVAL_SECONDS = 0.25
 EVENT_CLEANUP_INTERVAL_SECONDS = 60
 _last_event_cleanup = 0.0
+
+# A waiting request holds a server thread (and a database connection) for up to MAX_EVENT_WAIT_SECONDS, and the server
+# notices that the browser has gone only when it answers. A person needs one such request at a time; a reload or a second
+# tab leaves one more for a moment. Without a limit one token could open requests until the server has no threads left.
+# So at most MAX_POLLS_PER_USER requests of one person wait at the same time, and a new one ENDS THE OLDEST at once
+# (that one answers with "superseded": true): the newest request is the one that is still wanted, so nobody is refused,
+# a reload included. The count is kept in the memory of the process: with several worker processes the limit is per
+# process (the advice for SQLite is one process with threads anyway).
+MAX_POLLS_PER_USER = 2
+_polls = {}                         # user id -> the waiting requests, oldest first; each one is {"superseded": False}
+_polls_lock = threading.Lock()
 
 # Contacts. A contact is an entry in the OWN list of a person (table contacts: user_id has contact_id in his list). Adding
 # somebody needs no approval and the other person is not told, like in Telegram or WhatsApp. "My contacts" in the settings
@@ -699,7 +711,8 @@ def cleanup_events_if_due():
 #   GET /api/events?after=-1                the first call of a client: answers at once with the current cursor
 #   GET /api/events?after=<cursor>&wait=25  the events newer than the cursor; waits up to `wait` seconds for the first one
 # Answer: {"events": [{"id", "type", "data", "age"}], "cursor": <id of the last event>, "reset": <true if the cursor was
-# from before the database was recreated>}. The client keeps the cursor and sends it with the next call.
+# from before the database was recreated>, "superseded": <true if a newer waiting request of the same person ended this
+# one, see MAX_POLLS_PER_USER>}. The client keeps the cursor and sends it with the next call.
 @app.route("/api/events", methods=["GET"])
 @token_required
 def get_events():
@@ -717,23 +730,48 @@ def get_events():
         conn.close()
         return jsonify({"events": [], "cursor": latest, "reset": after > latest})
 
-    deadline = time.monotonic() + wait
-    while True:
-        rows = conn.execute(
-            "SELECT id, type, data, CAST(strftime('%s','now') AS INTEGER) - CAST(strftime('%s', created_at) AS INTEGER) AS age "
-            "FROM events WHERE user_id = ? AND id > ? ORDER BY id LIMIT 100",
-            (g.user_id, after)
-        ).fetchall()
-        if rows or time.monotonic() >= deadline:
-            break
-        time.sleep(EVENT_CHECK_INTERVAL_SECONDS)
-    conn.close()
+    # A request that waits takes a place among the waiting requests of this person (see MAX_POLLS_PER_USER); a request
+    # that does not wait (wait=0) is over at once and is not counted.
+    poll = {"superseded": False}
+    if wait > 0:
+        with _polls_lock:
+            waiting = _polls.setdefault(g.user_id, [])
+            waiting.append(poll)
+            while len(waiting) > MAX_POLLS_PER_USER:
+                waiting.pop(0)["superseded"] = True
+
+    try:
+        deadline = time.monotonic() + wait
+        while True:
+            rows = conn.execute(
+                "SELECT id, type, data, CAST(strftime('%s','now') AS INTEGER) - CAST(strftime('%s', created_at) AS INTEGER) AS age "
+                "FROM events WHERE user_id = ? AND id > ? ORDER BY id LIMIT 100",
+                (g.user_id, after)
+            ).fetchall()
+            if rows or poll["superseded"] or time.monotonic() >= deadline:
+                break
+            time.sleep(EVENT_CHECK_INTERVAL_SECONDS)
+    finally:
+        # whatever happens, the place is given back and the connection closed (a leak here would end in a refusal)
+        conn.close()
+        if wait > 0:
+            with _polls_lock:
+                waiting = _polls.get(g.user_id, [])
+                if poll in waiting:
+                    waiting.remove(poll)
+                if not waiting:
+                    _polls.pop(g.user_id, None)
 
     # "age": how many seconds ago the event happened, by the clock of the SERVER. A phone that was off for a minute gets
     # an old "someone is calling" event when it connects: the client must not ring for it, and it cannot compare
     # clocks of two different devices, so the server tells the age.
     events = [{"id": r["id"], "type": r["type"], "data": json.loads(r["data"]), "age": max(0, r["age"])} for r in rows]
-    return jsonify({"events": events, "cursor": events[-1]["id"] if events else after, "reset": False})
+    # "superseded": a newer request of this person took the place of this one (another tab, or a reload). The client waits
+    # a few seconds before it asks again, so that two tabs do not take turns in ending each other's request at once.
+    return jsonify({
+        "events": events, "cursor": events[-1]["id"] if events else after, "reset": False,
+        "superseded": poll["superseded"],
+    })
 
 
 def are_contacts(conn, user_a, user_b):

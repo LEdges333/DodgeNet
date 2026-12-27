@@ -1,0 +1,24 @@
+# Security headers of the site. Cloudflare Pages and Netlify read this file; for Render see the README ("Security headers").
+#
+# The page keeps the login token and the private key of the person in localStorage, so a single injected script would
+# have everything. The policy below is what limits it: scripts only from this site (no inline ones, no eval), nothing
+# can be sent anywhere but to this site, and the page cannot be put in a frame of another site.
+#
+# - 'wasm-unsafe-eval': libsodium (the encryption) is WebAssembly. It allows WebAssembly only, not eval().
+# - img-src / media-src with blob: and data: are the photos, avatars and voice messages that the page decrypts itself,
+#   and the small previews inside messages.
+# - connect-src 'self': the API must be on the same address as the page (a proxy or a rewrite rule). If the API is on
+#   ANOTHER address (the value of FRONTS in src/services/api.js), add that address here, for example
+#   connect-src 'self' https://dodgenet-api.example.com
+#   Every address added here is also an address a stolen script could send data to, so add only your own.
+# - The Content-Security-Policy line below is also copied into index.html at build time (see vite.config.js), for the
+#   hosts that do not read this file. A <meta> copy cannot hold frame-ancestors, so that part is dropped there.
+# - Permissions-Policy: only this site may use the camera and the microphone (calls, voice messages); the rest is off.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), midi=(), display-capture=()
+  Cross-Origin-Opener-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains

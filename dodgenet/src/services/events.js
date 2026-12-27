@@ -50,6 +50,10 @@ const sleep = (ms) => new Promise((resolve) => {
   document.addEventListener('visibilitychange', onVisible);
 });
 const MAX_RETRY_DELAY_MS = 15000;
+// The server keeps at most two waiting requests of a person and ends the oldest when a third arrives (another tab, or a
+// reload). The tab whose request was ended waits a little before it asks again, so that three tabs do not end each
+// other's requests all the time; coming back to that tab (or the network coming back) ends the pause at once.
+const SUPERSEDED_PAUSE_MS = 5000;
 
 let running = false;
 let generation = 0;            // changes at every start/stop, so a loop that was replaced knows that it must end
@@ -95,6 +99,7 @@ async function loop(mine) {
       cursor = data.cursor;
       if (recovered) emit('resync', {});
       for (const event of data.events) emit(event.type, event.data, { id: event.id, age: event.age ?? 0 });
+      if (data.superseded) await sleep(SUPERSEDED_PAUSE_MS + Math.random() * 2000);
     } catch (error) {
       if (mine !== generation || axios.isCancel(error)) return;
       if (error.response?.status === 401) {     // not logged in any more (the token expired)
