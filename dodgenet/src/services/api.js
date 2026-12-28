@@ -10,7 +10,7 @@ import { makeThumbnail } from './image';
 
 
 
-const FRONTS = [''];
+const FRONTS = ['https://dodgenet.onrender.com'];
 /* 
 const FRONTS = [
   'http://localhost:5000',
