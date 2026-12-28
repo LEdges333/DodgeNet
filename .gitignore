@@ -34,7 +34,9 @@ dodgenet.db
 
 # Virtual environments 
 /venv/
+/backend/venv/
 env/
+.venv/
 
 # Environment variables
 *.env
