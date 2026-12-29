@@ -1,9 +1,24 @@
+import os
 import sqlite3
+
+from dotenv import load_dotenv
 
 from account_rules import username_skeleton
 
+load_dotenv("key.env")      # DODGENET_DATA_DIR may be set there (the same file as the other settings)
+
+# Where the data is kept (the database here, the uploaded files in app.py). DODGENET_DATA_DIR is a folder that survives a
+# restart: on Render the mount path of a Persistent Disk (paid instances only), for example /var/data. Without it the
+# database is in the folder the server is started from, as before. A free Render instance has no such folder: whatever is
+# written to its disk is lost at every deploy, restart and after 15 minutes without requests.
+DATA_DIR = os.getenv("DODGENET_DATA_DIR", "")
+DB_NAME = os.path.join(DATA_DIR, "dodgenet.db")
+
+
 def init_db():
-    conn = sqlite3.connect('dodgenet.db')
+    if DATA_DIR:
+        os.makedirs(DATA_DIR, exist_ok=True)
+    conn = sqlite3.connect(DB_NAME)
     cursor = conn.cursor()
 
     

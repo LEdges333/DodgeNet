@@ -19,7 +19,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from account_rules import (
     normalize_username, username_problem, username_skeleton, password_problem, MESSAGES as RULE_MESSAGES,
 )
-from init_db import init_db;
+from init_db import init_db, DB_NAME, DATA_DIR
 
 app = Flask(__name__)
 CORS(app) 
@@ -43,10 +43,8 @@ app.config['SECRET_KEY'] = SECRET_KEY
 JWT_ISSUER = "dodgenet"
 JWT_LIFETIME = datetime.timedelta(hours=int(os.getenv('JWT_LIFETIME_HOURS', '24')))
 
-DB_NAME = 'dodgenet.db'
-
 # Encrypted attachments are stored here, one file per attachment, named by its random id.
-UPLOAD_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'uploads')
+UPLOAD_DIR = os.path.join(DATA_DIR or os.path.dirname(os.path.abspath(__file__)), 'uploads')
 
 # The client limits a file to 10 MiB; the encrypted file is a little bigger (24-byte header
 # + 17 bytes per 64 KiB chunk), so the server limit leaves 64 KiB of room for that overhead.
@@ -1832,8 +1830,25 @@ def get_group_messages(group_id):
 
 
 
-if __name__ == "__main__":
+# For the health check of a host (Render: Settings, Health Check Path = /healthz). It answers while the server is up and
+# touches nothing.
+@app.route("/healthz", methods=["GET", "HEAD"])
+def healthz():
+    return jsonify({"status": "ok"}), 200
+
+
+def prepare_server():
+    """What has to be done before the first request, HOWEVER the server is started: `python app.py`, `flask run` or
+    gunicorn (which never runs the block under __name__ == "__main__": without this the tables were not created and
+    every request failed). Safe to run again; start gunicorn with --preload, so that it runs once and not in every worker."""
     init_db()
     cleanup_orphan_attachments()   # leftovers of failed sends from before the server was stopped
     cleanup_events()
-    app.run(debug=True, port=5000)
+
+
+prepare_server()
+
+if __name__ == "__main__":
+    # Only for working on the project. The debugger of Flask lets anybody who can reach the port run code, so it is
+    # off unless FLASK_DEBUG=1 is set; a real server is started with gunicorn (see the README).
+    app.run(debug=os.getenv("FLASK_DEBUG") == "1", port=int(os.getenv("PORT", "5000")))
